@@ -510,15 +510,15 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'niloy-mrt',
     title: 'Niloy MRT',
     tagline:
-      'Dhaka Metro Rail (MRT Line 6) fare calculator across all 17 stations with Web NFC contactless card balance inspection.',
+      'Dhaka Metro Rail (MRT Line 6) fare calculator across all 16 operational stations with official DMTCL fares, 10% MRT/Rapid Pass discounts, and Web NFC card inspection.',
     category: 'Transit Utility',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://niloy-mrt.vercel.app/',
-    techStack: ['React 19', 'Vite', 'Tailwind CSS v4', 'Framer Motion', 'Web NFC API'],
+    techStack: ['React 19', 'JavaScript', 'Vite', 'Tailwind CSS v4', 'Framer Motion', 'Web NFC API'],
     architectureHighlights: [
-      'Calculates exact fares and stop counts across all 17 MRT Line 6 stations with instant origin/destination swap',
+      'Calculates official DMTCL single-journey fares (৳20–৳100) and 10% MRT Pass / Rapid Pass discounts across all 16 operational MRT Line 6 stations (Uttara North to Motijheel)',
       'Integrates browser Web NFC NDEF card scanning on supported Android Chrome devices with desktop mock presets',
-      'Zero-latency client routing and trip eligibility validation packaged in a mobile-first utility UI',
+      'Mobile-first utility UI built with React 19 Error Boundaries, reduced-motion support, and zero-latency client-side trip eligibility checks',
     ],
     featured: false,
     description: 'Dhaka Metro Fare & NFC Card Checker',
@@ -528,7 +528,7 @@ const VERCEL_PROJECT_CATALOG = {
       problemSolved:
         'Daily MRT Line 6 commuters needed a fast offline-capable fare matrix and quick contactless card balance reader.',
       architecture:
-        'React 19 and Tailwind CSS v4 frontend paired with deterministic station graph lookups and Web NFC NDEF readers.',
+        'React 19, JavaScript, Vite, and Tailwind CSS v4 frontend paired with an official 16-station DMTCL fare matrix, React Error Boundaries, and Web NFC NDEF readers.',
       performanceChallenges:
         'Provided graceful fallback simulation on non-NFC desktop browsers while keeping initial bundle size minimal.',
     },

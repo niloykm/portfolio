@@ -496,38 +496,39 @@
       "id": "handson",
       "slug": "handson",
       "title": "HandsOn",
-      "tagline": "Community workshop and developer event platform with atomic seat capacity constraints and multi-track scheduling.",
-      "category": "EdTech & Events",
+      "tagline": "Community volunteering and mutual aid platform with transactional Prisma seat capacity, organizer hour verification, and map-based event discovery.",
+      "category": "Civic & Community",
       "filterCategory": "EdTech & Health",
       "liveUrl": "https://handsoncom.vercel.app/",
       "url": "https://handsoncom.vercel.app/",
       "techStack": [
         "Next.js",
-        "React.js",
+        "React",
         "TypeScript",
         "Node.js",
         "Express.js",
-        "MongoDB"
+        "Prisma",
+        "SQLite"
       ],
       "architectureHighlights": [
-        "Real-time workshop seat reservations protected by atomic capacity counters and waitlist queues",
-        "Organizer RBAC dashboard for publishing multi-track technical sessions and tracking attendance",
-        "Responsive schedule filters with optimistic registration mutations and zero mobile overflow"
+        "Transactional Prisma seat reservations enforcing event capacity limits and preventing duplicate registrations",
+        "Organizer and admin RBAC hour-verification workflow blocking self-approval, backed by expiring JWT auth and server-verified Google OAuth",
+        "Responsive grid and Leaflet map discovery for local volunteer events, neighborhood mutual aid requests, and volunteer teams"
       ],
       "highlights": [
-        "Real-time workshop seat reservations protected by atomic capacity counters and waitlist queues",
-        "Organizer RBAC dashboard for publishing multi-track technical sessions and tracking attendance",
-        "Responsive schedule filters with optimistic registration mutations and zero mobile overflow"
+        "Transactional Prisma seat reservations enforcing event capacity limits and preventing duplicate registrations",
+        "Organizer and admin RBAC hour-verification workflow blocking self-approval, backed by expiring JWT auth and server-verified Google OAuth",
+        "Responsive grid and Leaflet map discovery for local volunteer events, neighborhood mutual aid requests, and volunteer teams"
       ],
       "image": "/projects/handson.webp",
       "bgImageName": "handsOn",
       "featured": false,
-      "description": "Developer Workshop & Event Platform",
-      "longDescription": "Event management and hands-on workshop platform enabling organizers to coordinate community workshops, enforce seat capacity, and manage multi-track schedules.",
+      "description": "Community Volunteering & Mutual Aid Platform",
+      "longDescription": "Full-stack community volunteering and mutual aid platform enabling organizers to publish local events, enforce seat capacity with Prisma transactions, verify volunteer hours with RBAC, and coordinate neighborhood support.",
       "teardown": {
-        "problemSolved": "Community organizers lacked a unified system to coordinate volunteer workshops, enforce seat limits, and sync multi-track schedules.",
-        "architecture": "Node.js and Express.js REST API backed by normalized MongoDB collections for event registrations, RBAC guards, and atomic seat counters.",
-        "performanceChallenges": "Eliminated redundant client re-renders across filterable event feeds using memoized selectors and optimistic UI mutations."
+        "problemSolved": "Community organizers needed a unified system to coordinate local volunteer drives, enforce event capacity, verify contributed hours, and triage neighborhood mutual aid requests.",
+        "architecture": "Node.js and Express.js REST API backed by Prisma and SQLite with transactional seat reservations, organizer/admin RBAC guards, and a Next.js App Router frontend.",
+        "performanceChallenges": "Maintained responsive grid and Leaflet map filtering across volunteer events, teams, and mutual aid feeds while enforcing atomic seat-capacity checks."
       }
     },
     {
@@ -570,27 +571,28 @@
       "id": "niloy-mrt",
       "slug": "niloy-mrt",
       "title": "Niloy MRT",
-      "tagline": "Dhaka Metro Rail (MRT Line 6) fare calculator across all 17 stations with Web NFC contactless card balance inspection.",
+      "tagline": "Dhaka Metro Rail (MRT Line 6) fare calculator across all 16 operational stations with official DMTCL fares, 10% MRT/Rapid Pass discounts, and Web NFC card inspection.",
       "category": "Transit Utility",
       "filterCategory": "Consumer & Utilities",
       "liveUrl": "https://niloy-mrt.vercel.app/",
       "url": "https://niloy-mrt.vercel.app/",
       "techStack": [
         "React 19",
+        "JavaScript",
         "Vite",
         "Tailwind CSS v4",
         "Framer Motion",
         "Web NFC API"
       ],
       "architectureHighlights": [
-        "Calculates exact fares and stop counts across all 17 MRT Line 6 stations with instant origin/destination swap",
+        "Calculates official DMTCL single-journey fares (৳20–৳100) and 10% MRT Pass / Rapid Pass discounts across all 16 operational MRT Line 6 stations (Uttara North to Motijheel)",
         "Integrates browser Web NFC NDEF card scanning on supported Android Chrome devices with desktop mock presets",
-        "Zero-latency client routing and trip eligibility validation packaged in a mobile-first utility UI"
+        "Mobile-first utility UI built with React 19 Error Boundaries, reduced-motion support, and zero-latency client-side trip eligibility checks"
       ],
       "highlights": [
-        "Calculates exact fares and stop counts across all 17 MRT Line 6 stations with instant origin/destination swap",
+        "Calculates official DMTCL single-journey fares (৳20–৳100) and 10% MRT Pass / Rapid Pass discounts across all 16 operational MRT Line 6 stations (Uttara North to Motijheel)",
         "Integrates browser Web NFC NDEF card scanning on supported Android Chrome devices with desktop mock presets",
-        "Zero-latency client routing and trip eligibility validation packaged in a mobile-first utility UI"
+        "Mobile-first utility UI built with React 19 Error Boundaries, reduced-motion support, and zero-latency client-side trip eligibility checks"
       ],
       "image": "/projects/niloy-mrt.webp",
       "bgImageName": "niloy-mrt",
@@ -599,7 +601,7 @@
       "longDescription": "Transit utility built for Dhaka Metro Rail commuters offering instant station-to-station fare lookup and contactless Web NFC card balance inspection.",
       "teardown": {
         "problemSolved": "Daily MRT Line 6 commuters needed a fast offline-capable fare matrix and quick contactless card balance reader.",
-        "architecture": "React 19 and Tailwind CSS v4 frontend paired with deterministic station graph lookups and Web NFC NDEF readers.",
+        "architecture": "React 19, JavaScript, Vite, and Tailwind CSS v4 frontend paired with an official 16-station DMTCL fare matrix, React Error Boundaries, and Web NFC NDEF readers.",
         "performanceChallenges": "Provided graceful fallback simulation on non-NFC desktop browsers while keeping initial bundle size minimal."
       }
     },
