@@ -18,13 +18,16 @@ import {
 import { useToast } from "@/components/ui/Toast";
 import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
 import {
-  ICON_SWAP_TRANSITION,
   MICRO_TRANSITION,
   REVEAL_TRANSITION,
-  TACTILE_TAP,
   VIEWPORT_CONFIG,
 } from "@/lib/motion";
-import { Reveal } from "@/components/ui/MotionPrimitives";
+import {
+  MotionButton,
+  MotionLink,
+  Reveal,
+  StateSwap,
+} from "@/components/ui/MotionPrimitives";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -249,10 +252,9 @@ const Contact = () => {
                     <Mail className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                     <span className="truncate">niloykumarmohonta@gmail.com</span>
                   </a>
-                  <motion.button
+                  <MotionButton
                     type="button"
                     onClick={handleCopyEmail}
-                    whileTap={TACTILE_TAP}
                     aria-label="Copy email address"
                     className={`relative overflow-hidden px-2.5 py-1.5 min-h-[34px] min-w-[82px] inline-flex items-center justify-center gap-1.5 rounded font-mono text-xs font-semibold border transition-colors duration-150 flex-shrink-0 ${
                       copied
@@ -260,63 +262,52 @@ const Contact = () => {
                         : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600"
                     }`}
                   >
-                    <AnimatePresence mode="popLayout" initial={false}>
+                    <StateSwap
+                      activeKey={copied ? "check" : "copy"}
+                      className="inline-flex items-center gap-1 whitespace-nowrap"
+                    >
                       {copied ? (
-                        <motion.span
-                          key="check"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={ICON_SWAP_TRANSITION}
-                          className="inline-flex items-center gap-1 whitespace-nowrap"
-                        >
+                        <>
                           <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           <span>Copied!</span>
-                        </motion.span>
+                        </>
                       ) : (
-                        <motion.span
-                          key="copy"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={ICON_SWAP_TRANSITION}
-                          className="inline-flex items-center gap-1 whitespace-nowrap"
-                        >
+                        <>
                           <Copy className="w-3.5 h-3.5" />
                           <span>Copy</span>
-                        </motion.span>
+                        </>
                       )}
-                    </AnimatePresence>
-                  </motion.button>
+                    </StateSwap>
+                  </MotionButton>
                 </div>
 
-                <a
+                <MotionLink
                   href={GITHUB_PROFILE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Visit Niloy's GitHub profile (${GITHUB_PROFILE_URL})`}
-                  className="group flex items-center justify-between p-3.5 min-h-[48px] rounded-md bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 border border-zinc-200 dark:border-zinc-800 font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-200 interactive-btn"
+                  className="group flex items-center justify-between p-3.5 min-h-[48px] rounded-md bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 border border-zinc-200 dark:border-zinc-800 font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-200 transition-colors duration-150"
                 >
                   <span className="flex items-center gap-2.5 truncate">
                     <Github className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                     <span className="truncate">github.com/{GITHUB_USERNAME}</span>
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-zinc-500 dark:text-zinc-400 flex-shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
+                </MotionLink>
 
-                <a
+                <MotionLink
                   href="https://www.linkedin.com/in/niloykumarmohonta000/"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Visit Niloy's LinkedIn profile"
-                  className="group flex items-center justify-between p-3.5 min-h-[48px] rounded-md bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 border border-zinc-200 dark:border-zinc-800 font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-200 interactive-btn"
+                  className="group flex items-center justify-between p-3.5 min-h-[48px] rounded-md bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 border border-zinc-200 dark:border-zinc-800 font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-200 transition-colors duration-150"
                 >
                   <span className="flex items-center gap-2.5 truncate">
                     <Linkedin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                     <span className="truncate">linkedin.com/in/niloykumarmohonta000</span>
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-zinc-500 dark:text-zinc-400 flex-shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
+                </MotionLink>
               </div>
             </div>
 
@@ -326,17 +317,17 @@ const Contact = () => {
                 Dhaka, Bangladesh · UTC+6 · Replies within 24h
               </div>
 
-              <a
+              <MotionLink
                 href="/niloy.pdf"
                 download="Niloy_Kumar_Mohonta_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Download Resume PDF"
-                className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-emerald-600/50 dark:hover:border-emerald-500/50 hover:-translate-y-0.5 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-zinc-100 font-mono text-xs sm:text-sm font-semibold rounded-md interactive-btn flex-shrink-0"
+                className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-emerald-600/50 dark:hover:border-emerald-500/50 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-zinc-100 font-mono text-xs sm:text-sm font-semibold rounded-md transition-colors duration-150 flex-shrink-0"
               >
                 <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0.5" />
                 <span>Resume (PDF)</span>
-              </a>
+              </MotionLink>
             </div>
           </motion.div>
 
@@ -491,27 +482,31 @@ const Contact = () => {
                   Direct dispatch to inbox
                 </span>
 
-                <motion.button
+                <MotionButton
                   type="submit"
                   disabled={isSubmitting}
-                  whileTap={isSubmitting ? undefined : TACTILE_TAP}
                   aria-label={isSubmitting ? "Sending message" : "Send message"}
-                  className={`group inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold rounded-md transition-colors duration-150 text-xs sm:text-sm flex-shrink-0 ${
+                  className={`group relative overflow-hidden inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] min-w-[164px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold rounded-md transition-colors duration-150 text-xs sm:text-sm flex-shrink-0 ${
                     isSubmitting ? "opacity-75 cursor-not-allowed" : ""
                   }`}
                 >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Sending...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      <span>Send Message</span>
-                    </>
-                  )}
-                </motion.button>
+                  <StateSwap
+                    activeKey={isSubmitting ? "sending" : "idle"}
+                    className="inline-flex items-center gap-2 whitespace-nowrap"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Sending...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <span>Send Message</span>
+                      </>
+                    )}
+                  </StateSwap>
+                </MotionButton>
               </div>
 
               <div aria-live="polite" aria-atomic="true">

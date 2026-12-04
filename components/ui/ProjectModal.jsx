@@ -22,8 +22,9 @@ import { assets } from "@/assets/assets";
 import {
   MICRO_TRANSITION,
   MODAL_TRANSITION,
-  TACTILE_TAP,
+  TACTILE_HOVER_SUBTLE,
 } from "@/lib/motion";
+import { MotionButton, MotionLink } from "@/components/ui/MotionPrimitives";
 
 const getTechBadgeIcon = (tech) => {
   const lower = tech.toLowerCase();
@@ -83,12 +84,16 @@ const ProjectModal = ({
   return (
     <AnimatePresence>
       {isOpen && project && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div
+          className={`fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto ${
+            isOpen ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        >
           {/* Backdrop with crisp transition & clean blur */}
           <motion.div
             initial={useViewTransition ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, pointerEvents: "none" }}
             transition={shouldReduceMotion ? { duration: 0.01 } : MODAL_TRANSITION}
             className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={onClose}
@@ -140,15 +145,15 @@ const ProjectModal = ({
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/65 to-zinc-950/20" />
 
               {/* Close Button */}
-              <motion.button
+              <MotionButton
                 type="button"
                 onClick={onClose}
-                whileTap={TACTILE_TAP}
+                hover={TACTILE_HOVER_SUBTLE}
                 aria-label="Close technical teardown modal"
                 className="absolute top-3.5 right-3.5 p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md bg-zinc-950/95 hover:bg-zinc-800 text-white border border-zinc-700 transition-colors duration-150 z-10"
               >
                 <X className="w-4 h-4" />
-              </motion.button>
+              </MotionButton>
 
               {/* Title Overlay */}
               <div className="absolute bottom-4 left-5 right-5">
@@ -259,32 +264,30 @@ const ProjectModal = ({
             <div className="p-4 sm:p-5 bg-zinc-50 dark:bg-[#111114] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2.5 flex-wrap">
                 {liveLink && (
-                  <motion.a
+                  <MotionLink
                     href={liveLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    whileTap={TACTILE_TAP}
                     aria-label={`Open live demo for ${project.title}`}
                     className="group inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono text-xs font-semibold rounded-md transition-colors duration-150"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Live Demo</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </motion.a>
+                  </MotionLink>
                 )}
 
                 {repoLink ? (
-                  <motion.a
+                  <MotionLink
                     href={repoLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    whileTap={TACTILE_TAP}
                     aria-label={`View ${project.title} source code on GitHub`}
                     className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-white dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 font-mono text-xs font-semibold rounded-md transition-colors duration-150"
                   >
                     <Github className="w-3.5 h-3.5" />
                     <span>Source Code</span>
-                  </motion.a>
+                  </MotionLink>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-zinc-600 dark:text-zinc-400 font-mono text-xs border border-dashed border-zinc-300 dark:border-zinc-700 rounded-md">
                     <Lock className="w-3.5 h-3.5" />
@@ -293,15 +296,15 @@ const ProjectModal = ({
                 )}
               </div>
 
-              <motion.button
+              <MotionButton
                 type="button"
                 onClick={onClose}
-                whileTap={TACTILE_TAP}
+                hover={TACTILE_HOVER_SUBTLE}
                 aria-label="Close modal"
                 className="text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors duration-150"
               >
                 ESC
-              </motion.button>
+              </MotionButton>
             </div>
           </motion.div>
         </div>

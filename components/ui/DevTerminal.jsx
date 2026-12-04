@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Terminal,
   Copy,
@@ -13,7 +13,17 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
-import { MICRO_TRANSITION, ICON_SWAP_TRANSITION } from "@/lib/motion";
+import {
+  FILTER_EXIT_TRANSITION,
+  MICRO_TRANSITION,
+  TACTILE_HOVER_SUBTLE,
+} from "@/lib/motion";
+import {
+  InteractiveChip,
+  MotionButton,
+  MotionLink,
+  StateSwap,
+} from "@/components/ui/MotionPrimitives";
 
 const QUICK_COMMANDS = [
   "help",
@@ -25,6 +35,7 @@ const QUICK_COMMANDS = [
 ];
 
 const DevTerminal = ({ autoFocusOnMount = false }) => {
+  const shouldReduceMotion = useReducedMotion();
   const [history, setHistory] = useState([
     {
       type: "output",
@@ -412,16 +423,17 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
             </div>
 
             <div className="pt-1">
-              <a
+              <MotionLink
                 href="/niloy.pdf"
                 download="Niloy_Kumar_Mohonta_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
+                hover={TACTILE_HOVER_SUBTLE}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors duration-150"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Full Resume (PDF)</span>
-              </a>
+              </MotionLink>
             </div>
           </div>
         );
@@ -486,13 +498,14 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
         return (
           <div className="text-xs sm:text-sm text-rose-400 pl-3 border-l border-rose-500/50 break-words">
             zsh: command not found: <span className="font-semibold">{item.raw}</span>. Type{" "}
-            <button
+            <MotionButton
               type="button"
+              hover={TACTILE_HOVER_SUBTLE}
               onClick={() => executeCommand("help")}
               className="text-emerald-400 underline font-semibold"
             >
               help
-            </button>{" "}
+            </MotionButton>{" "}
             for available commands.
           </div>
         );
@@ -516,54 +529,45 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
+          <MotionButton
             type="button"
+            hover={TACTILE_HOVER_SUBTLE}
             onClick={() => executeCommand("clear")}
             aria-label="Clear terminal history"
-            className="flex items-center gap-1 text-xs text-zinc-300 hover:text-white interactive-btn bg-zinc-950 hover:bg-zinc-800 px-2.5 py-1 rounded border border-zinc-800"
+            className="flex items-center gap-1 text-xs text-zinc-300 hover:text-white bg-zinc-950 hover:bg-zinc-800 px-2.5 py-1 rounded border border-zinc-800 transition-colors duration-150"
           >
             <Trash2 className="w-3 h-3" />
             <span className="hidden sm:inline">Clear</span>
-          </button>
+          </MotionButton>
 
-          <button
+          <MotionButton
             type="button"
+            hover={TACTILE_HOVER_SUBTLE}
             onClick={copyEmail}
             aria-label="Copy developer email address niloykumarmohonta@gmail.com"
-            className={`flex items-center gap-1 text-xs interactive-btn px-2.5 py-1 rounded border ${
+            className={`relative overflow-hidden flex items-center justify-center gap-1 text-xs min-w-[96px] px-2.5 py-1 rounded border transition-colors duration-150 ${
               copied
                 ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
                 : "text-zinc-300 hover:text-white bg-zinc-950 hover:bg-zinc-800 border-zinc-800"
             }`}
           >
-            <AnimatePresence mode="wait" initial={false}>
+            <StateSwap
+              activeKey={copied ? "copied" : "copy"}
+              className="inline-flex items-center gap-1 whitespace-nowrap"
+            >
               {copied ? (
-                <motion.span
-                  key="copied"
-                  initial={{ opacity: 0, scale: 0.88 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.88 }}
-                  transition={ICON_SWAP_TRANSITION}
-                  className="inline-flex items-center gap-1"
-                >
+                <>
                   <Check className="w-3 h-3 text-emerald-400" />
                   <span>Copied</span>
-                </motion.span>
+                </>
               ) : (
-                <motion.span
-                  key="copy"
-                  initial={{ opacity: 0, scale: 0.88 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.88 }}
-                  transition={ICON_SWAP_TRANSITION}
-                  className="inline-flex items-center gap-1"
-                >
+                <>
                   <Copy className="w-3 h-3" />
                   <span>Copy Email</span>
-                </motion.span>
+                </>
               )}
-            </AnimatePresence>
-          </button>
+            </StateSwap>
+          </MotionButton>
         </div>
       </div>
 
@@ -571,15 +575,14 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
       <div className="flex flex-wrap items-center gap-1.5 px-3.5 py-2 bg-zinc-900/50 border-b border-zinc-800">
         <span className="text-xs text-zinc-400 font-semibold mr-1">RUN:</span>
         {QUICK_COMMANDS.map((cmd) => (
-          <button
+          <InteractiveChip
             key={cmd}
-            type="button"
             onClick={() => executeCommand(cmd)}
             aria-label={`Run terminal command ${cmd}`}
-            className="px-2.5 py-1 min-h-[28px] text-xs bg-zinc-900 hover:bg-zinc-100 text-zinc-200 hover:text-zinc-950 rounded border border-zinc-800 interactive-btn"
+            className="px-2.5 py-1 min-h-[28px] text-xs bg-zinc-900 hover:bg-zinc-100 text-zinc-200 hover:text-zinc-950 rounded border border-zinc-800 transition-colors duration-150"
           >
             {cmd}
-          </button>
+          </InteractiveChip>
         ))}
       </div>
 
@@ -598,24 +601,31 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
           </div>
         )}
 
-        {history.map((item, index) => (
-          <motion.div
-            key={`${index}-${item.type}-${item.command || item.text || ""}`}
-            initial={index === 0 ? false : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={MICRO_TRANSITION}
-            className="break-words"
-          >
-            {item.type === "input" ? (
-              <div className="flex items-start gap-2 text-zinc-100 break-all">
-                <span className="text-emerald-400 font-bold select-none">❯</span>
-                <span className="font-semibold">{item.text}</span>
-              </div>
-            ) : (
-              renderCommandOutput(item)
-            )}
-          </motion.div>
-        ))}
+        <AnimatePresence initial={false}>
+          {history.map((item, index) => (
+            <motion.div
+              key={`${index}-${item.type}-${item.command || item.text || ""}`}
+              initial={index === 0 || shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transition: FILTER_EXIT_TRANSITION }
+              }
+              transition={MICRO_TRANSITION}
+              className="break-words"
+            >
+              {item.type === "input" ? (
+                <div className="flex items-start gap-2 text-zinc-100 break-all">
+                  <span className="text-emerald-400 font-bold select-none">❯</span>
+                  <span className="font-semibold">{item.text}</span>
+                </div>
+              ) : (
+                renderCommandOutput(item)
+              )}
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
 
       {/* Interactive Command Input */}
@@ -649,13 +659,14 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
           placeholder="Type 'help', 'skills', 'projects', 'cat resume', 'contact'..."
           className="flex-1 min-w-0 bg-transparent text-zinc-100 placeholder-zinc-400 focus:outline-none text-xs sm:text-sm font-mono caret-emerald-400"
         />
-        <button
+        <MotionButton
           type="submit"
+          hover={TACTILE_HOVER_SUBTLE}
           aria-label="Execute terminal command"
-          className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center text-zinc-200 hover:text-zinc-950 bg-zinc-800 hover:bg-zinc-100 rounded interactive-btn flex-shrink-0"
+          className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center text-zinc-200 hover:text-zinc-950 bg-zinc-800 hover:bg-zinc-100 rounded transition-colors duration-150 flex-shrink-0"
         >
           <CornerDownLeft className="w-3.5 h-3.5" />
-        </button>
+        </MotionButton>
       </form>
     </div>
   );

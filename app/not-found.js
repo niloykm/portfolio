@@ -2,11 +2,25 @@
 
 import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  HERO_TRANSITION,
+  TACTILE_HOVER,
+  TACTILE_SPRING,
+  TACTILE_TAP,
+} from "@/lib/motion";
 
 export default function NotFound() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-6 relative overflow-hidden font-sans structural-grid">
-      <div className="relative z-10 max-w-lg w-full space-y-6">
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 1, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={HERO_TRANSITION}
+        className="relative z-10 max-w-lg w-full space-y-6"
+      >
         <div className="rounded-lg overflow-hidden bg-zinc-900/70 border border-neutral-800 p-6 text-left font-mono text-xs sm:text-sm">
           <div className="flex items-center justify-between pb-4 mb-4 border-b border-neutral-800 text-zinc-400">
             <div className="flex items-center gap-2">
@@ -38,16 +52,22 @@ export default function NotFound() {
         </div>
 
         <div className="flex justify-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-mono font-semibold rounded-md transition-all duration-150 ease-out active:scale-[0.98] text-xs sm:text-sm"
+          <motion.div
+            whileHover={shouldReduceMotion ? undefined : TACTILE_HOVER}
+            whileTap={shouldReduceMotion ? undefined : TACTILE_TAP}
+            transition={TACTILE_SPRING}
           >
-            <Home className="w-4 h-4" />
-            <span>Return to Portfolio</span>
-            <ArrowLeft className="w-4 h-4 rotate-180" />
-          </Link>
+            <Link
+              href="/"
+              className="group inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-mono font-semibold rounded-md transition-colors duration-150 ease-out text-xs sm:text-sm"
+            >
+              <Home className="w-4 h-4" />
+              <span>Return to Portfolio</span>
+              <ArrowLeft className="w-4 h-4 rotate-180 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+            </Link>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

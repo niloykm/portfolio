@@ -24,8 +24,11 @@ import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
 import {
   MODAL_TRANSITION,
   SNAPPY_SPRING,
-  TACTILE_TAP,
+  TACTILE_HOVER_SUBTLE,
+  TACTILE_TAP_SUBTLE,
+  smoothScrollTo,
 } from "@/lib/motion";
+import { InteractiveChip, MotionButton } from "@/components/ui/MotionPrimitives";
 
 const STACK_FILTER_TAGS = [
   "Next.js",
@@ -78,10 +81,7 @@ const CommandPalette = ({
 
   const scrollTo = (id) => {
     setIsOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    smoothScrollTo(id, shouldReduceMotion);
   };
 
   const copyEmail = async () => {
@@ -277,14 +277,18 @@ const CommandPalette = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4">
+        <div
+          className={`fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4 ${
+            isOpen ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        >
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, pointerEvents: "none" }}
             transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.15 }}
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
           />
@@ -324,14 +328,15 @@ const CommandPalette = ({
                 placeholder="Jump to section, filter by stack (Next.js, NestJS), or copy email..."
                 className="w-full bg-transparent text-xs sm:text-sm text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:outline-none font-mono"
               />
-              <button
+              <MotionButton
                 type="button"
                 onClick={() => setIsOpen(false)}
+                hover={TACTILE_HOVER_SUBTLE}
                 aria-label="Close command palette"
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800"
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors duration-150"
               >
                 ESC
-              </button>
+              </MotionButton>
             </div>
 
             {/* Quick Stack Tag Filter Bar */}
@@ -340,15 +345,13 @@ const CommandPalette = ({
                 Stack:
               </span>
               {STACK_FILTER_TAGS.map((tag) => (
-                <motion.button
+                <InteractiveChip
                   key={tag}
-                  type="button"
-                  whileTap={TACTILE_TAP}
                   onClick={() => handleSelectStackFilter(tag)}
                   className="text-xs font-mono px-2 py-0.5 rounded bg-white dark:bg-[#09090b] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition-colors duration-150"
                 >
                   {tag}
-                </motion.button>
+                </InteractiveChip>
               ))}
             </div>
 
@@ -366,11 +369,12 @@ const CommandPalette = ({
                   const Icon = item.icon;
                   const isSelected = index === selectedIndex;
                   return (
-                    <button
+                    <motion.button
                       key={item.id}
                       type="button"
                       onClick={item.action}
                       onMouseEnter={() => setSelectedIndex(index)}
+                      whileTap={shouldReduceMotion ? undefined : TACTILE_TAP_SUBTLE}
                       className={`relative w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs sm:text-sm transition-colors duration-150 ${
                         isSelected
                           ? "text-white dark:text-zinc-950 font-medium"
@@ -407,7 +411,7 @@ const CommandPalette = ({
                         </span>
                         {isSelected && <ArrowRight className="w-3.5 h-3.5" />}
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })
               )}

@@ -10,6 +10,7 @@ import Work from "@/components/Work";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import CommandPalette from "@/components/ui/CommandPalette";
 import { ToastProvider } from "@/components/ui/Toast";
+import { smoothScrollTo } from "@/lib/motion";
 import { runViewTransition } from "@/lib/viewTransition";
 import { useEffect, useState } from "react";
 import { projects as staticProjects } from "@/data/projects";
@@ -130,15 +131,12 @@ export default function Page() {
 
   const handleFilterByStack = (tag) => {
     setActiveStackTag(tag);
-    const el = document.getElementById("projects");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    smoothScrollTo("projects");
   };
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 relative overflow-x-hidden">
+      <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 relative overflow-x-clip">
         <ScrollProgressBar />
         <CommandPalette
           isDarkMode={isDarkMode}

@@ -12,7 +12,8 @@ import {
   ArrowUp,
 } from "lucide-react";
 import { useState, useEffect } from "react";
-import { GENTLE_SPRING, TACTILE_TAP } from "@/lib/motion";
+import { TACTILE_SPRING, TACTILE_TAP, smoothScrollTo } from "@/lib/motion";
+import { MotionLink } from "@/components/ui/MotionPrimitives";
 
 const Footer = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -42,10 +43,7 @@ const Footer = () => {
   };
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: shouldReduceMotion ? "auto" : "smooth",
-    });
+    smoothScrollTo("#top", shouldReduceMotion);
   };
 
   return (
@@ -72,29 +70,29 @@ const Footer = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <a
+            <MotionLink
               href="mailto:niloykumarmohonta@gmail.com"
               aria-label="Email Niloy directly at niloykumarmohonta@gmail.com"
-              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-md hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 interactive-btn font-mono text-xs text-zinc-900 dark:text-zinc-200"
+              className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-md hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150 font-mono text-xs text-zinc-900 dark:text-zinc-200"
             >
               <Mail className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>niloykumarmohonta@gmail.com</span>
-            </a>
+            </MotionLink>
 
             <div className="flex items-center gap-1.5">
               {socialLinks.map((site, index) => {
                 const Icon = socialIcons[site.name.toLowerCase()] || Mail;
                 return (
-                  <a
+                  <MotionLink
                     key={index}
                     href={site.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Visit Niloy's ${site.name} profile`}
-                    className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-md text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 interactive-btn"
+                    className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-md text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
                   >
                     <Icon className="w-4 h-4" />
-                  </a>
+                  </MotionLink>
                 );
               })}
             </div>
@@ -115,7 +113,7 @@ const Footer = () => {
             whileHover={shouldReduceMotion ? undefined : { y: -2 }}
             whileTap={TACTILE_TAP}
             aria-label="Scroll back to top of page"
-            className="fixed bottom-6 right-6 p-2.5 min-w-[40px] min-h-[40px] bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-md border border-zinc-700 dark:border-zinc-300 z-40 flex items-center justify-center shadow-sm transition-colors duration-150"
+            className="group fixed bottom-6 right-6 p-2.5 min-w-[40px] min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 rounded-md border border-zinc-700 dark:border-zinc-300 z-40 flex items-center justify-center shadow-sm transition-colors duration-150"
             initial={
               shouldReduceMotion
                 ? { opacity: 0 }
@@ -128,10 +126,10 @@ const Footer = () => {
                 : { opacity: 0, y: 12, scale: 0.94 }
             }
             transition={
-              shouldReduceMotion ? { duration: 0.01 } : GENTLE_SPRING
+              shouldReduceMotion ? { duration: 0.01 } : TACTILE_SPRING
             }
           >
-            <ArrowUp className="w-4 h-4" />
+            <ArrowUp className="w-4 h-4 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" />
           </motion.button>
         )}
       </AnimatePresence>

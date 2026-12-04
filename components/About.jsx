@@ -16,11 +16,14 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import DevTerminal from "@/components/ui/DevTerminal";
 import { useGitHubStats } from "@/lib/useGitHubStats";
 import { FALLBACK_METRICS, GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
-import { GENTLE_SPRING, TACTILE_TAP } from "@/lib/motion";
+import { GENTLE_SPRING, TACTILE_HOVER_SUBTLE } from "@/lib/motion";
 import {
+  MotionButton,
+  MotionLink,
   Reveal,
   StaggerGroup,
   StaggerItem,
+  StateSwap,
 } from "@/components/ui/MotionPrimitives";
 
 const EXPERIENCE_TIMELINE = [
@@ -150,16 +153,17 @@ const About = ({ projectCount = 14 }) => {
                 <Briefcase className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Roles &amp; Education</span>
               </span>
-              <a
+              <MotionLink
                 href="/niloy.pdf"
                 download="Niloy_Kumar_Mohonta_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
+                hover={TACTILE_HOVER_SUBTLE}
+                className="group inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors duration-150"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 transition-transform duration-150 ease-out group-hover:translate-y-0.5" />
                 <span>Download CV (PDF)</span>
-              </a>
+              </MotionLink>
             </div>
 
             <StaggerGroup className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#111114] overflow-hidden">
@@ -228,15 +232,16 @@ const About = ({ projectCount = 14 }) => {
                 <span className="font-mono text-xs uppercase tracking-wider font-semibold text-zinc-800 dark:text-zinc-200">
                   Verified Engineering Metrics
                 </span>
-                <a
+                <MotionLink
                   href={GITHUB_PROFILE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
+                  hover={TACTILE_HOVER_SUBTLE}
+                  className="group inline-flex items-center gap-1 font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
                 >
                   <span>@{GITHUB_USERNAME}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </MotionLink>
               </div>
 
               {/* 3 Verified Real Metrics — Zero Vanity Counters */}
@@ -326,10 +331,9 @@ const About = ({ projectCount = 14 }) => {
                 <code className="font-mono text-zinc-900 dark:text-zinc-200">cat resume</code>.
               </p>
 
-              <motion.button
+              <MotionButton
                 type="button"
                 onClick={handleToggleTerminal}
-                whileTap={TACTILE_TAP}
                 aria-label={
                   activeConsole
                     ? "Hide interactive developer terminal"
@@ -337,11 +341,13 @@ const About = ({ projectCount = 14 }) => {
                 }
                 aria-expanded={activeConsole}
                 aria-controls="interactive-dev-terminal"
-                className="w-full py-2.5 px-4 min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs rounded-md transition-colors duration-150 flex items-center justify-center gap-2"
+                className="relative overflow-hidden w-full py-2.5 px-4 min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs rounded-md transition-colors duration-150 flex items-center justify-center gap-2"
               >
-                <Terminal className="w-3.5 h-3.5" />
-                <span>{activeConsole ? "Hide Terminal" : "Launch Interactive CLI"}</span>
-              </motion.button>
+                <Terminal className="w-3.5 h-3.5 flex-shrink-0" />
+                <StateSwap activeKey={activeConsole ? "hide" : "launch"}>
+                  <span>{activeConsole ? "Hide Terminal" : "Launch Interactive CLI"}</span>
+                </StateSwap>
+              </MotionButton>
             </div>
           </Reveal>
         </div>

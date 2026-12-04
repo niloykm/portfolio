@@ -1,16 +1,20 @@
 "use client";
 
 import { assets } from "@/assets/assets";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import {
-  ICON_SWAP_TRANSITION,
-  TACTILE_SPRING,
-  TACTILE_TAP,
+  TACTILE_HOVER_SUBTLE,
   heroContainerVariants,
   heroItemVariants,
   heroLcpItemVariants,
+  smoothScrollTo,
 } from "@/lib/motion";
+import {
+  MotionButton,
+  MotionLink,
+  StateSwap,
+} from "@/components/ui/MotionPrimitives";
 import {
   Mail,
   ArrowRight,
@@ -62,9 +66,7 @@ const Header = ({ projectCount = 14 }) => {
     const target =
       document.getElementById("projects") || document.getElementById("work");
     if (target) {
-      target.scrollIntoView({
-        behavior: shouldReduceMotion ? "auto" : "smooth",
-      });
+      smoothScrollTo(target, shouldReduceMotion);
     }
   };
 
@@ -140,75 +142,55 @@ const Header = ({ projectCount = 14 }) => {
 
             {/* Focused 3-Action CTA Hierarchy */}
             <motion.div variants={heroItemVariants} className="pt-2 flex flex-wrap items-center gap-3">
-              <motion.a
+              <MotionLink
                 href="#projects"
                 onClick={handleExploreProjects}
                 aria-label="Explore Shipped Projects"
-                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                whileTap={TACTILE_TAP}
-                transition={TACTILE_SPRING}
+                hover={{ y: -2 }}
                 className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs sm:text-sm rounded-md shadow-xs transition-colors duration-150"
               >
                 <span>View Shipped Work</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
-              </motion.a>
+              </MotionLink>
 
-              <motion.a
+              <MotionLink
                 href="/niloy.pdf"
                 download="Niloy_Kumar_Mohonta_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Download Resume (PDF)"
-                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                whileTap={TACTILE_TAP}
-                transition={TACTILE_SPRING}
+                hover={{ y: -2 }}
                 className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 font-mono font-semibold text-xs sm:text-sm rounded-md transition-colors duration-150"
               >
                 <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0.5" />
                 <span>Resume (PDF)</span>
-              </motion.a>
+              </MotionLink>
 
-              <motion.button
+              <MotionButton
                 type="button"
                 onClick={handleCopyEmail}
                 aria-label="Copy email address niloykumarmohonta@gmail.com to clipboard"
-                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                whileTap={TACTILE_TAP}
-                transition={TACTILE_SPRING}
+                hover={{ y: -2 }}
                 className={`relative overflow-hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] min-w-[144px] rounded-md font-mono font-medium text-xs sm:text-sm border transition-colors duration-150 ${
                   copied
                     ? "bg-emerald-500/15 border-emerald-600/50 text-emerald-800 dark:text-emerald-300 font-semibold"
                     : "bg-white/70 dark:bg-[#111114]/70 hover:bg-zinc-200/60 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800"
                 }`}
               >
-                <AnimatePresence mode="popLayout" initial={false}>
+                <StateSwap activeKey={copied ? "copied" : "copy"}>
                   {copied ? (
-                    <motion.span
-                      key="copied"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={ICON_SWAP_TRANSITION}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap"
-                    >
+                    <>
                       <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>Copied!</span>
-                    </motion.span>
+                    </>
                   ) : (
-                    <motion.span
-                      key="copy"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={ICON_SWAP_TRANSITION}
-                      className="inline-flex items-center gap-2 whitespace-nowrap"
-                    >
+                    <>
                       <Copy className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                       <span>Copy Email</span>
-                    </motion.span>
+                    </>
                   )}
-                </AnimatePresence>
-              </motion.button>
+                </StateSwap>
+              </MotionButton>
             </motion.div>
           </div>
 
@@ -268,15 +250,16 @@ const Header = ({ projectCount = 14 }) => {
                 <div className="flex items-center justify-between gap-2 py-1">
                   <dt className="text-zinc-600 dark:text-zinc-400">GitHub</dt>
                   <dd className="text-right">
-                    <a
+                    <MotionLink
                       href={GITHUB_PROFILE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
+                      hover={TACTILE_HOVER_SUBTLE}
                       className="group inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-semibold"
                     >
                       <span>@{GITHUB_USERNAME}</span>
                       <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </a>
+                    </MotionLink>
                   </dd>
                 </div>
               </dl>
@@ -287,40 +270,40 @@ const Header = ({ projectCount = 14 }) => {
                   Direct Links
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <a
+                  <MotionLink
                     href={GITHUB_PROFILE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Visit Niloy's GitHub profile (@${GITHUB_USERNAME})`}
-                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 interactive-btn"
+                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
                   >
                     <Github className="w-4 h-4" />
-                  </a>
-                  <a
+                  </MotionLink>
+                  <MotionLink
                     href="https://www.linkedin.com/in/niloykumarmohonta000/"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Visit Niloy's LinkedIn profile"
-                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 interactive-btn"
+                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
                   >
                     <Linkedin className="w-4 h-4" />
-                  </a>
-                  <a
+                  </MotionLink>
+                  <MotionLink
                     href="https://x.com/niloykmohonta"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Visit Niloy's X (Twitter) profile"
-                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 interactive-btn"
+                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
                   >
                     <Twitter className="w-4 h-4" />
-                  </a>
-                  <a
+                  </MotionLink>
+                  <MotionLink
                     href="mailto:niloykumarmohonta@gmail.com"
                     aria-label="Send direct email to niloykumarmohonta@gmail.com"
-                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 interactive-btn"
+                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
                   >
                     <Mail className="w-4 h-4" />
-                  </a>
+                  </MotionLink>
                 </div>
               </div>
             </div>

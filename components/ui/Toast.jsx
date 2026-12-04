@@ -3,7 +3,8 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
-import { GENTLE_SPRING } from "@/lib/motion";
+import { GENTLE_SPRING, TACTILE_HOVER_SUBTLE } from "@/lib/motion";
+import { MotionButton } from "@/components/ui/MotionPrimitives";
 
 const ToastContext = createContext({
   showToast: () => {},
@@ -70,14 +71,15 @@ export const ToastProvider = ({ children }) => {
                 )}
                 <span className="break-words">{toast.message}</span>
               </div>
-              <button
+              <MotionButton
                 type="button"
+                hover={TACTILE_HOVER_SUBTLE}
                 onClick={() => removeToast(toast.id)}
                 className="p-1 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 rounded transition-colors flex-shrink-0"
                 aria-label="Close notification"
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </MotionButton>
             </motion.div>
           ))}
         </AnimatePresence>

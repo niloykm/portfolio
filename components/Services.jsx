@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import {
   CheckCircle2,
   Layout,
@@ -8,8 +8,9 @@ import {
   Database,
   Gauge,
 } from "lucide-react";
-import { TACTILE_TAP } from "@/lib/motion";
+import { TACTILE_SPRING } from "@/lib/motion";
 import {
+  InteractiveChip,
   Reveal,
   StaggerGroup,
   StaggerItem,
@@ -94,6 +95,8 @@ const STACK_SPECIFICATION_ROWS = [
 ];
 
 const Services = ({ onSelectStackTag }) => {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       id="services"
@@ -129,7 +132,9 @@ const Services = ({ onSelectStackTag }) => {
             return (
               <StaggerItem
                 key={domain.num}
-                className="rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 transition-colors duration-[220ms] p-5 sm:p-6 flex flex-col justify-between"
+                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                transition={TACTILE_SPRING}
+                className="rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 interactive-card-surface p-5 sm:p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-200 dark:border-zinc-800">
@@ -193,15 +198,13 @@ const Services = ({ onSelectStackTag }) => {
                 </div>
                 <div className="md:col-span-9 flex flex-wrap gap-1.5">
                   {row.items.map((tech) => (
-                    <motion.button
+                    <InteractiveChip
                       key={tech}
-                      type="button"
-                      whileTap={TACTILE_TAP}
                       onClick={() => onSelectStackTag?.(tech.split(" ")[0])}
                       className="font-mono text-xs px-2.5 py-1 rounded-md bg-white dark:bg-[#09090b] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 hover:border-zinc-950 dark:hover:border-zinc-100 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors duration-150"
                     >
                       {tech}
-                    </motion.button>
+                    </InteractiveChip>
                   ))}
                 </div>
               </div>
