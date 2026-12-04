@@ -213,12 +213,24 @@ const CommandPalette = ({
     }));
 
     const projectItems = workData
-      .filter(
-        (project) =>
-          project.id !== "tithyniloy" &&
-          project.slug !== "tithyniloy" &&
-          !(project.url && project.url.includes("tithyniloy"))
-      )
+      .filter((project) => {
+        const id = (project.id || "").toLowerCase();
+        const slug = (project.slug || "").toLowerCase();
+        const url = (project.url || "").toLowerCase();
+        const liveUrl = (project.liveUrl || "").toLowerCase();
+        return (
+          id !== "tithyniloy" &&
+          slug !== "tithyniloy" &&
+          id !== "vt" &&
+          slug !== "vt" &&
+          id !== "portfolio" &&
+          slug !== "portfolio" &&
+          !url.includes("tithyniloy") &&
+          !liveUrl.includes("tithyniloy") &&
+          !url.includes("niloykm.vercel.app") &&
+          !liveUrl.includes("niloykm.vercel.app")
+        );
+      })
       .map((project, idx) => {
         const stackStr = (project.techStack || []).slice(0, 4).join(" • ");
         const liveUrl = project.liveUrl || project.url;

@@ -1,0 +1,85 @@
+{
+  "contact": {
+    "name": "Niloy Kumar Mohonta",
+    "title": "Full-Stack Software Engineer",
+    "location": "Dhaka, Bangladesh",
+    "phone": "+8801518323782",
+    "email": "niloykumarmohonta@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/niloykumarmohonta000/",
+    "linkedinLabel": "linkedin.com/in/niloykumarmohonta000",
+    "portfolio": "https://niloykm.vercel.app/",
+    "portfolioLabel": "niloykm.vercel.app"
+  },
+  "summary": "Full-Stack Software Engineer experienced in building production web applications with React.js, Next.js App Router, TypeScript, Node.js, NestJS, PostgreSQL, and MongoDB. Proven track record shipping multi-tenant Learning Management Systems, role-based clinical and enterprise platforms, and Core Web Vitals optimizations (reducing LCP from 3.2s to 1.5s and database query latency by 30%).",
+  "technicalSkills": [
+    {
+      "category": "Languages",
+      "items": "TypeScript, JavaScript (ES6+), C++, C, SQL, HTML5, CSS3"
+    },
+    {
+      "category": "Frontend",
+      "items": "React.js, Next.js (App Router, SSR/ISR), Tailwind CSS, Zustand, Redux Toolkit, Framer Motion"
+    },
+    {
+      "category": "Backend & Databases",
+      "items": "Node.js, NestJS, Express.js, PostgreSQL, MongoDB, Prisma, TypeORM, Mongoose, REST APIs, JWT, OAuth 2.0, RBAC"
+    },
+    {
+      "category": "Tools & Testing",
+      "items": "Git, Docker, Playwright E2E, Vercel, CI/CD Pipelines, Postman, Linux"
+    }
+  ],
+  "workExperience": [
+    {
+      "company": "ScholarPASS",
+      "location": "Remote",
+      "role": "Full-Stack Software Engineer",
+      "startDate": "11/2025",
+      "endDate": "Present",
+      "bullets": [
+        "Built multi-tenant Learning Management System (LMS) and LaunchPad portals isolating student, sponsor, instructor, and admin workflows using Next.js, Node.js, Express, and MongoDB.",
+        "Implemented JWT and OAuth 2.0 role-based access control (RBAC) across enrollment, donor management, and partner governance portals.",
+        "Engineered compound-indexed MongoDB aggregation pipelines, reducing curriculum and catalog query latency by 30%."
+      ]
+    },
+    {
+      "company": "TripBooking.ai",
+      "location": "Dhaka, Bangladesh",
+      "role": "Frontend Engineer (Contract)",
+      "startDate": "01/2026",
+      "endDate": "08/2026",
+      "bullets": [
+        "Architected multi-vertical travel search, dynamic property listings, and booking workflows spanning hotels, flights, cruises, and tours using Next.js, TypeScript, and Tailwind CSS.",
+        "Optimized Core Web Vitals across dynamic search feeds, cutting Largest Contentful Paint (LCP) from 3.2s to 1.5s and eliminating redundant client re-renders with memoized state selectors."
+      ]
+    },
+    {
+      "company": "TutorsPlan",
+      "location": "Dhaka, Bangladesh",
+      "role": "Frontend Developer",
+      "startDate": "04/2025",
+      "endDate": "08/2025",
+      "bullets": [
+        "Built marketplace interfaces, tutor scheduling matrices, and administrative analytics dashboards using Next.js, TypeScript, and Tailwind CSS.",
+        "Integrated RESTful APIs and standardized client state with Zustand and Redux Toolkit while delivering WCAG AA compliant, zero-CLS responsive layouts."
+      ]
+    }
+  ],
+  "projectSlugs": [
+    "newcare",
+    "inventory",
+    "nexusops",
+    "synapflow"
+  ],
+  "education": [
+    {
+      "institution": "Daffodil International University",
+      "location": "Dhaka, Bangladesh",
+      "degree": "B.Sc. in Computer Science & Engineering (CSE)",
+      "status": "In Progress",
+      "details": [
+        "Coursework in Data Structures, Algorithms, Operating Systems, and Database Management Systems; solved 200+ algorithmic problems in C++."
+      ]
+    }
+  ]
+}

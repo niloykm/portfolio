@@ -49,31 +49,33 @@ export default function Page() {
       .then((data) => {
         if (data.workData && Array.isArray(data.workData)) {
           const mergedWork = data.workData
-            .filter(
-              (item) =>
-                item.id !== "tithyniloy" &&
-                item.slug !== "tithyniloy" &&
-                !(item.url && item.url.includes("tithyniloy"))
-            )
+            .filter((item) => {
+              const id = (item.id || "").toLowerCase();
+              const slug = (item.slug || "").toLowerCase();
+              const url = (item.url || "").toLowerCase();
+              const liveUrl = (item.liveUrl || "").toLowerCase();
+              return (
+                id !== "tithyniloy" &&
+                slug !== "tithyniloy" &&
+                id !== "vt" &&
+                slug !== "vt" &&
+                id !== "portfolio" &&
+                slug !== "portfolio" &&
+                !url.includes("tithyniloy") &&
+                !liveUrl.includes("tithyniloy") &&
+                !url.includes("niloykm.vercel.app") &&
+                !liveUrl.includes("niloykm.vercel.app")
+              );
+            })
             .map((item) => {
               const matchedStatic = staticProjects.find(
                 (s) => s.id === item.id || s.title === item.title
               );
-              const resolvedGithubUrl =
-                matchedStatic !== undefined
-                  ? matchedStatic.githubUrl
-                  : item.githubUrl ?? item.github ?? null;
 
               return {
                 ...matchedStatic,
                 ...item,
                 title: matchedStatic?.title || item.title,
-                githubUrl: resolvedGithubUrl
-                  ? resolvedGithubUrl.replace(/\.git$/, "")
-                  : null,
-                github: resolvedGithubUrl
-                  ? resolvedGithubUrl.replace(/\.git$/, "")
-                  : null,
                 bgImage:
                   item.image ||
                   matchedStatic?.image ||

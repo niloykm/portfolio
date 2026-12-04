@@ -11,6 +11,15 @@ const nextConfig = {
           },
         ],
       },
+      {
+        source: "/resume/:path*.pdf",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/pdf",
+          },
+        ],
+      },
     ];
   },
 };

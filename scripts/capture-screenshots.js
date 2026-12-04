@@ -1,181 +1,168 @@
-const { chromium } = require('playwright');
-const sharp = require('sharp');
-const path = require('path');
+#!/usr/bin/env node
+/* eslint-disable @typescript-eslint/no-require-imports */
+/**
+ * Captures fresh desktop (1440x900) and mobile (390x844) viewport screenshots
+ * for every showcased project in data/portfolio-data.json, saving optimized
+ * .webp and .png assets into public/projects/.
+ */
+
 const fs = require('fs');
+const path = require('path');
+const sharp = require('sharp');
+const { resolveChromiumExecutable } = require('./resolve-chromium');
 
-const PROJECTS = [
-  {
-    slug: 'nexusops',
-    name: 'NexusOps',
-    url: 'https://nexusops-six.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'synapflow',
-    name: 'SynapFlow',
-    url: 'https://synapflow-three.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'scholarpass',
-    name: 'ScholarPASS',
-    url: 'https://www.scholarpass.com/home',
-    delay: 3500,
-  },
-  {
-    slug: 'scholarpass-org',
-    name: 'ScholarPASS Foundation',
-    url: 'https://www.scholarpass.org/',
-    delay: 3500,
-  },
-  {
-    slug: 'tripbooking',
-    name: 'TripBooking.ai',
-    url: 'https://www.tripbooking.ai/',
-    delay: 3500,
-  },
-  {
-    slug: 'nobot',
-    name: 'NoBot',
-    url: 'https://nobot.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'inventory',
-    name: 'Niloy Inventory',
-    url: 'https://niloyinventory.vercel.app/dashboard',
-    delay: 3500,
-  },
-  {
-    slug: 'newcare',
-    name: 'NewCare',
-    url: 'https://newcare.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'ndemy',
-    name: 'Ndemy',
-    url: 'https://ndemy-frontend.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'handson',
-    name: 'HandsOn',
-    url: 'https://handsoncom.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'ecwearable',
-    name: 'ECWearable',
-    url: 'https://ecwearable.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'nqr',
-    name: 'NQR',
-    url: 'https://nqr.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'nrl',
-    name: 'NRL',
-    url: 'https://nrl-zeta.vercel.app/',
-    delay: 3500,
-  },
-  {
-    slug: 'whattocook',
-    name: 'What To Cook',
-    url: 'https://whattocook-niloy.vercel.app/',
-    delay: 3500,
-  },
-];
+let chromium;
+try {
+  ({ chromium } = require('@playwright/test'));
+} catch {
+  ({ chromium } = require('playwright'));
+}
 
+const DATA_JSON_PATH = path.join(__dirname, '..', 'data', 'portfolio-data.json');
 const OUTPUT_DIR = path.join(__dirname, '..', 'public', 'projects');
 
+const EXCLUDED_SLUGS = new Set(['tithyniloy', 'vt', 'portfolio', 'niloykm']);
+
+function loadProjects() {
+  const raw = fs.readFileSync(DATA_JSON_PATH, 'utf8');
+  const parsed = JSON.parse(raw);
+  const workData = Array.isArray(parsed.workData) ? parsed.workData : [];
+  return workData
+    .filter((p) => {
+      const slug = (p.slug || p.id || '').toLowerCase();
+      const url = (p.liveUrl || p.url || '').toLowerCase();
+      return (
+        slug &&
+        !EXCLUDED_SLUGS.has(slug) &&
+        !url.includes('tithyniloy') &&
+        !url.includes('niloykm.vercel.app') &&
+        Boolean(url)
+      );
+    })
+    .map((p) => ({
+      slug: p.slug || p.id,
+      name: p.title,
+      url: p.liveUrl || p.url,
+      delay: 2500,
+    }));
+}
+
+async function waitForPageReady(page, delayMs) {
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await document.fonts.ready;
+      } catch {
+        // Ignore font readiness errors
+      }
+    }
+  });
+  await page.waitForTimeout(delayMs);
+}
+
+async function captureViewport(context, proj, viewport, suffix = '') {
+  const page = await context.newPage();
+  await page.setViewportSize(viewport);
+  try {
+    try {
+      await page.goto(proj.url, { waitUntil: 'networkidle', timeout: 22000 });
+    } catch {
+      await page.goto(proj.url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    }
+    await waitForPageReady(page, proj.delay);
+
+    const rawPngBuffer = await page.screenshot({
+      type: 'png',
+      clip: { x: 0, y: 0, width: viewport.width, height: viewport.height },
+    });
+
+    const webpPath = path.join(OUTPUT_DIR, `${proj.slug}${suffix}.webp`);
+    await sharp(rawPngBuffer).webp({ quality: 88, effort: 4 }).toFile(webpPath);
+
+    let pngSize = null;
+    if (!suffix) {
+      const pngPath = path.join(OUTPUT_DIR, `${proj.slug}.png`);
+      await sharp(rawPngBuffer).png({ compressionLevel: 8 }).toFile(pngPath);
+      pngSize = fs.statSync(pngPath).size;
+    }
+
+    const webpSize = fs.statSync(webpPath).size;
+    return { ok: true, webpSize, pngSize };
+  } finally {
+    await page.close();
+  }
+}
+
 async function captureAll() {
+  const projects = loadProjects();
   if (!fs.existsSync(OUTPUT_DIR)) {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   }
 
-  console.log(`🚀 Launching Playwright browser for ${PROJECTS.length} project targets...`);
+  console.log(`Launching Playwright Chromium for ${projects.length} project targets (desktop + mobile)...`);
+  const executablePath = resolveChromiumExecutable(chromium);
   const browser = await chromium.launch({
     headless: true,
+    ...(executablePath ? { executablePath } : {}),
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
   });
 
-  const context = await browser.newContext({
+  const desktopContext = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
     userAgent:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+  });
+
+  const mobileContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
   });
 
   const results = [];
 
-  for (const proj of PROJECTS) {
-    console.log(`\n📸 Capturing ${proj.name} (${proj.url})...`);
-    const page = await context.newPage();
-
+  for (const proj of projects) {
+    console.log(`\nCapturing ${proj.name} (${proj.url})...`);
     try {
-      try {
-        await page.goto(proj.url, { waitUntil: 'networkidle', timeout: 20000 });
-      } catch (navErr) {
-        console.warn(`  ⚠️ Networkidle timed out, waiting domcontentloaded fallback...`);
-        await page.goto(proj.url, { waitUntil: 'domcontentloaded', timeout: 15000 });
-      }
-
-      await page.waitForTimeout(proj.delay);
-
-      // Dismiss any popups if present
-      await page.evaluate(() => {
-        window.scrollTo(0, 0);
-      });
-
-      // Capture desktop viewport
-      const rawPngBuffer = await page.screenshot({
-        type: 'png',
-        clip: { x: 0, y: 0, width: 1440, height: 900 },
-      });
-
-      const webpPath = path.join(OUTPUT_DIR, `${proj.slug}.webp`);
-      const pngPath = path.join(OUTPUT_DIR, `${proj.slug}.png`);
-
-      await sharp(rawPngBuffer)
-        .webp({ quality: 90, effort: 4 })
-        .toFile(webpPath);
-
-      await sharp(rawPngBuffer)
-        .png({ compressionLevel: 8 })
-        .toFile(pngPath);
-
-      const statWebp = fs.statSync(webpPath);
-      const statPng = fs.statSync(pngPath);
-
-      console.log(`  ✅ Saved: ${proj.slug}.webp (${(statWebp.size / 1024).toFixed(1)} KB) | ${proj.slug}.png (${(statPng.size / 1024).toFixed(1)} KB)`);
-
+      const desktopRes = await captureViewport(desktopContext, proj, { width: 1440, height: 900 });
+      const mobileRes = await captureViewport(mobileContext, proj, { width: 390, height: 844 }, '-mobile');
+      console.log(
+        `  OK: ${proj.slug}.webp (${(desktopRes.webpSize / 1024).toFixed(1)} KB) | ${proj.slug}.png (${(desktopRes.pngSize / 1024).toFixed(1)} KB) | ${proj.slug}-mobile.webp (${(mobileRes.webpSize / 1024).toFixed(1)} KB)`
+      );
       results.push({
         slug: proj.slug,
         name: proj.name,
-        webpSize: statWebp.size,
-        pngSize: statPng.size,
+        desktopWebpKB: (desktopRes.webpSize / 1024).toFixed(1),
+        desktopPngKB: (desktopRes.pngSize / 1024).toFixed(1),
+        mobileWebpKB: (mobileRes.webpSize / 1024).toFixed(1),
         status: 'OK',
       });
     } catch (err) {
-      console.error(`  ❌ Failed capturing ${proj.slug}:`, err.message);
+      console.error(`  FAILED ${proj.slug}: ${err.message}`);
       results.push({
         slug: proj.slug,
         name: proj.name,
         status: 'ERROR: ' + err.message,
       });
-    } finally {
-      await page.close();
     }
   }
 
+  await desktopContext.close();
+  await mobileContext.close();
   await browser.close();
 
-  console.log('\n================ SUMMARY ================');
+  console.log('\n================ CAPTURE SUMMARY ================');
   console.table(results);
+
+  const failures = results.filter((r) => r.status !== 'OK');
+  if (failures.length > 0) {
+    console.error(`${failures.length} project screenshot capture(s) failed.`);
+    process.exitCode = 1;
+  }
 }
 
 captureAll().catch((err) => {

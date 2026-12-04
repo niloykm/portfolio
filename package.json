@@ -4,9 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/build-resume.js --skip-if-no-browser",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sync:vercel": "node scripts/sync-vercel-projects.js",
+    "capture:screenshots": "node scripts/capture-screenshots.js",
+    "build:resume": "node scripts/build-resume.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

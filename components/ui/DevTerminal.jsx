@@ -210,7 +210,7 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
 
               <span className="sm:col-span-4 text-emerald-400 font-semibold">projects</span>
               <span className="sm:col-span-8 text-zinc-300">
-                Lists featured shipped systems with verified live and GitHub links
+                Lists featured shipped systems with verified live deployment links
               </span>
 
               <span className="sm:col-span-4 text-emerald-400 font-semibold">cat resume</span>
@@ -294,7 +294,7 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
                     <span>scholarpass.com</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
-                  <span className="text-zinc-400">Private Client Repo</span>
+                  <span className="text-zinc-400">Multi-tenant LMS</span>
                 </div>
               </div>
 
@@ -332,14 +332,7 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
                     <span>newcare.vercel.app</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
-                  <a
-                    href="https://github.com/niloykm/newcare"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-zinc-400 hover:text-white hover:underline"
-                  >
-                    <span>github.com/niloykm/newcare</span>
-                  </a>
+                  <span className="text-zinc-400">3-Tier JWT RBAC</span>
                 </div>
               </div>
 
@@ -358,14 +351,7 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
                     <span>niloyinventory.vercel.app</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
-                  <a
-                    href="https://github.com/niloykm/inventory"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-zinc-400 hover:text-white hover:underline"
-                  >
-                    <span>github.com/niloykm/inventory</span>
-                  </a>
+                  <span className="text-zinc-400">Atomic SKU Ledger</span>
                 </div>
               </div>
             </div>
@@ -417,7 +403,7 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
                   • B.Sc. in Computer Science &amp; Engineering (CSE)
                 </span>
                 <p className="text-zinc-300 text-xs pl-3">
-                  Daffodil International University (2022 – 2026) — 200+ C++ algorithmic problems solved.
+                  Daffodil International University (In Progress) — 200+ C++ algorithmic problems solved.
                 </p>
               </div>
             </div>

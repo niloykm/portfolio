@@ -67,7 +67,7 @@ const EXPERIENCE_TIMELINE = [
     ],
   },
   {
-    period: "2022 — 2026",
+    period: "In Progress",
     role: "B.Sc. in Computer Science & Engineering (CSE)",
     organization: "Daffodil International University (DIU)",
     type: "Academic Foundation",

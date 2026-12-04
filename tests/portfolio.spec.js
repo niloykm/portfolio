@@ -1,4 +1,10 @@
 const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+
+const portfolioData = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "..", "data", "portfolio-data.json"), "utf8")
+);
 
 test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Verification", () => {
   test("should render truthful above-the-fold Hero identity, proof, and focused CTAs", async ({
@@ -13,7 +19,8 @@ test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Veri
     await expect(hero).toContainText("Full-Stack Software Engineer");
     await expect(hero).toContainText("ScholarPASS");
     await expect(hero).toContainText("TripBooking.ai");
-    await expect(hero).not.toContainText("Gen Stella IT");
+    await expect(hero).not.toContainText(/Gen\s*Stella/i);
+    await expect(hero).not.toContainText(/Co-?Founder/i);
 
     await expect(hero.getByRole("link", { name: /Explore Shipped Projects/i })).toBeVisible();
     await expect(hero.getByRole("link", { name: /Download Resume/i })).toBeVisible();
@@ -26,29 +33,52 @@ test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Veri
     expect(await liveGithubLinks.count()).toBeGreaterThan(0);
   });
 
-  test("should display verified projects with accurate domain filter counts and private project exclusion", async ({
+  test("should display synced projects without GitHub source links or excluded apps and load screenshots cleanly", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const bodyText = await page.locator("body").innerText();
+    expect(bodyText).not.toMatch(/gen\s*stella/i);
+    expect(bodyText).not.toMatch(/co-?founder/i);
+    expect(bodyText).not.toMatch(/tithyniloy/i);
 
     const projectsSection = page.locator("#projects");
     await expect(projectsSection).toBeVisible();
     await expect(projectsSection).toContainText("Featured Engineering Projects");
     await expect(projectsSection).not.toContainText("tithyniloy");
 
-    // Verify category tab count matches rendered cards
+    // Zero GitHub/source-code links or Private Repo labels inside #projects
+    await expect(projectsSection.locator('a[href*="github.com"]')).toHaveCount(0);
+    await expect(projectsSection).not.toContainText(/Private Repo/i);
+
+    // Verify featured project screenshots load with non-zero naturalWidth
+    const images = projectsSection.locator("article img");
+    const imageCount = await images.count();
+    expect(imageCount).toBeGreaterThan(0);
+    for (let i = 0; i < imageCount; i++) {
+      const loaded = await images.nth(i).evaluate((img) => img.complete && img.naturalWidth > 0);
+      expect(loaded).toBe(true);
+    }
+
+    // Verify category tab count matches rendered cards dynamically from data/portfolio-data.json
+    const expectedSystemsCount = portfolioData.workData.filter(
+      (p) => p.filterCategory === "Systems & DevOps"
+    ).length;
     const systemsTab = projectsSection.getByRole("tab", { name: /Systems & DevOps/i });
     await systemsTab.click();
     const renderedArticles = projectsSection.locator("article");
-    await expect(renderedArticles).toHaveCount(3);
+    await expect(renderedArticles).toHaveCount(expectedSystemsCount);
 
-    // Open technical teardown modal and verify structured sections
+    // Open technical teardown modal and verify structured sections and zero source links
     await projectsSection.getByRole("button", { name: /Inspect technical teardown/i }).first().click();
     const modal = page.getByRole("dialog");
     await expect(modal).toBeVisible();
     await expect(modal).toContainText("01 // Problem");
     await expect(modal).toContainText("02 // System Architecture & Stack");
     await expect(modal).toContainText("03 // Key Engineering Trade-offs");
+    await expect(modal.locator('a[href*="github.com"]')).toHaveCount(0);
+    await expect(modal).not.toContainText(/Private Client Repo/i);
     await page.keyboard.press("Escape");
     await expect(modal).toHaveCount(0);
   });

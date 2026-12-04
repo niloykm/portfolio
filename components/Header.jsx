@@ -222,7 +222,7 @@ const Header = ({ projectCount = 14 }) => {
                     Niloy K. Mohonta
                   </div>
                   <div className="font-mono text-xs text-zinc-600 dark:text-zinc-400 truncate">
-                    B.Sc. CSE @ DIU (2022–2026)
+                    B.Sc. in CSE @ DIU (In Progress)
                   </div>
                 </div>
               </div>

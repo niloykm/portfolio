@@ -9,8 +9,6 @@
       "filterCategory": "EdTech & Health",
       "liveUrl": "https://www.scholarpass.com/home",
       "url": "https://www.scholarpass.com/home",
-      "githubUrl": null,
-      "github": null,
       "techStack": [
         "Next.js",
         "TypeScript",
@@ -49,8 +47,6 @@
       "filterCategory": "Consumer & Utilities",
       "liveUrl": "https://www.tripbooking.ai/",
       "url": "https://www.tripbooking.ai/",
-      "githubUrl": null,
-      "github": null,
       "techStack": [
         "Next.js",
         "React.js",
@@ -88,8 +84,6 @@
       "filterCategory": "EdTech & Health",
       "liveUrl": "https://newcare.vercel.app/",
       "url": "https://newcare.vercel.app/",
-      "githubUrl": "https://github.com/niloykm/newcare",
-      "github": "https://github.com/niloykm/newcare",
       "techStack": [
         "Next.js",
         "TypeScript",
@@ -128,8 +122,6 @@
       "filterCategory": "Enterprise & Operations",
       "liveUrl": "https://niloyinventory.vercel.app/dashboard",
       "url": "https://niloyinventory.vercel.app/dashboard",
-      "githubUrl": "https://github.com/niloykm/inventory",
-      "github": "https://github.com/niloykm/inventory",
       "techStack": [
         "Next.js 15",
         "React 19",
@@ -168,8 +160,6 @@
       "filterCategory": "Systems & DevOps",
       "liveUrl": "https://nexusops-six.vercel.app/",
       "url": "https://nexusops-six.vercel.app/",
-      "githubUrl": null,
-      "github": null,
       "techStack": [
         "Next.js 15",
         "TypeScript",
@@ -207,8 +197,6 @@
       "filterCategory": "Systems & DevOps",
       "liveUrl": "https://synapflow-three.vercel.app/",
       "url": "https://synapflow-three.vercel.app/",
-      "githubUrl": null,
-      "github": null,
       "techStack": [
         "Next.js",
         "TypeScript",
@@ -246,8 +234,6 @@
       "filterCategory": "EdTech & Health",
       "liveUrl": "https://www.scholarpass.org/",
       "url": "https://www.scholarpass.org/",
-      "githubUrl": null,
-      "github": null,
       "techStack": [
         "Next.js",
         "TypeScript",
@@ -277,6 +263,81 @@
       }
     },
     {
+      "id": "jobcraft-ats",
+      "slug": "jobcraft-ats",
+      "title": "JobCraft ATS",
+      "tagline": "Full-stack job intake and ATS alignment workspace with SSRF-guarded URL parsing, gap breakdown, and PDF packet generation.",
+      "category": "Enterprise & Career SaaS",
+      "filterCategory": "Enterprise & Operations",
+      "liveUrl": "https://jobcraft-ats.vercel.app/",
+      "url": "https://jobcraft-ats.vercel.app/",
+      "techStack": [
+        "Next.js 15",
+        "NestJS",
+        "TypeScript",
+        "Gemini API",
+        "pdf-lib",
+        "Tailwind CSS"
+      ],
+      "architectureHighlights": [
+        "Ingests pasted job descriptions and URLs with SSRF URL validation and deterministic skill-gap scoring",
+        "Generates tailored application packets and ATS-compliant PDF exports using pdf-lib and unpdf",
+        "Shared TypeScript domain package enforcing strict schema contracts between Next.js and NestJS"
+      ],
+      "highlights": [
+        "Ingests pasted job descriptions and URLs with SSRF URL validation and deterministic skill-gap scoring",
+        "Generates tailored application packets and ATS-compliant PDF exports using pdf-lib and unpdf",
+        "Shared TypeScript domain package enforcing strict schema contracts between Next.js and NestJS"
+      ],
+      "image": "/projects/jobcraft-ats.webp",
+      "bgImageName": "jobcraft-ats",
+      "featured": false,
+      "description": "Job Intake & ATS Alignment Studio",
+      "longDescription": "Full-stack job-post intake and application packet studio combining Next.js App Router, NestJS, and a shared TypeScript verification package for grounded ATS gap analysis.",
+      "teardown": {
+        "problemSolved": "Engineers lacked a deterministic tool to audit job-description skill alignment and assemble tailored application packets without fabricated claims.",
+        "architecture": "Monorepo architecture with Next.js 15 frontend, NestJS API, and shared TypeScript validation and SSRF protection guards.",
+        "performanceChallenges": "Streamlined PDF parsing and packet synthesis pipelines for sub-second client preview updates."
+      }
+    },
+    {
+      "id": "rolecraft-ats",
+      "slug": "rolecraft-ats",
+      "title": "RoleCraft ATS",
+      "tagline": "Grounded job-matching and ATS-aligned resume-tailoring monorepo powered by a Career Evidence Graph and public job board sync.",
+      "category": "Enterprise & Career SaaS",
+      "filterCategory": "Enterprise & Operations",
+      "liveUrl": "https://rolecraft-ats.vercel.app/",
+      "url": "https://rolecraft-ats.vercel.app/",
+      "techStack": [
+        "Next.js",
+        "NestJS",
+        "TypeScript",
+        "Shared ATS Engine",
+        "Tailwind CSS"
+      ],
+      "architectureHighlights": [
+        "Builds a verifiable Career Evidence Graph to match candidates against live public job boards with transparent overlap scoring",
+        "Outputs single-column ATS-safe Markdown, LaTeX, and plain-text resume variants without inventing metrics",
+        "Modular monorepo separating Next.js App Router UI, NestJS services, and pure TypeScript scoring engine"
+      ],
+      "highlights": [
+        "Builds a verifiable Career Evidence Graph to match candidates against live public job boards with transparent overlap scoring",
+        "Outputs single-column ATS-safe Markdown, LaTeX, and plain-text resume variants without inventing metrics",
+        "Modular monorepo separating Next.js App Router UI, NestJS services, and pure TypeScript scoring engine"
+      ],
+      "image": "/projects/rolecraft-ats.webp",
+      "bgImageName": "rolecraft-ats",
+      "featured": false,
+      "description": "Grounded Job Matching & Tailored Resume Engine",
+      "longDescription": "Full-stack job-matching and resume-tailoring platform computing transparent skill overlap against live job boards while strictly preserving verified career facts.",
+      "teardown": {
+        "problemSolved": "Automated resume tools frequently hallucinate skills or break ATS parsers with multi-column templates.",
+        "architecture": "Next.js App Router + NestJS monorepo powered by a pure TypeScript ATS scoring and evidence-graph engine.",
+        "performanceChallenges": "Aggregated multi-board listings and computed deterministic overlap rankings with zero ungrounded mutations."
+      }
+    },
+    {
       "id": "ndemy",
       "slug": "ndemy",
       "title": "Ndemy",
@@ -285,8 +346,6 @@
       "filterCategory": "EdTech & Health",
       "liveUrl": "https://ndemy-frontend.vercel.app/",
       "url": "https://ndemy-frontend.vercel.app/",
-      "githubUrl": "https://github.com/niloykm/edemy",
-      "github": "https://github.com/niloykm/edemy",
       "techStack": [
         "React.js",
         "Next.js",
@@ -325,8 +384,6 @@
       "filterCategory": "Systems & DevOps",
       "liveUrl": "https://nobot.vercel.app/",
       "url": "https://nobot.vercel.app/",
-      "githubUrl": "https://github.com/niloykm/Nobot",
-      "github": "https://github.com/niloykm/Nobot",
       "techStack": [
         "React",
         "TypeScript",
@@ -365,8 +422,6 @@
       "filterCategory": "Enterprise & Operations",
       "liveUrl": "https://ecwearable.vercel.app/",
       "url": "https://ecwearable.vercel.app/",
-      "githubUrl": "https://github.com/niloykm/ecwearable",
-      "github": "https://github.com/niloykm/ecwearable",
       "techStack": [
         "Next.js 15",
         "React 19",
@@ -396,6 +451,43 @@
       }
     },
     {
+      "id": "ecclothing",
+      "slug": "ecclothing",
+      "title": "Velora Apparel",
+      "tagline": "Full-stack apparel storefront and order management platform built with Next.js App Router, REST services, and SQLite/Docker support.",
+      "category": "E-Commerce",
+      "filterCategory": "Enterprise & Operations",
+      "liveUrl": "https://ecclothing.vercel.app/",
+      "url": "https://ecclothing.vercel.app/",
+      "techStack": [
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "Tailwind CSS",
+        "Docker"
+      ],
+      "architectureHighlights": [
+        "Modular client/server commerce architecture with typed product catalogs, cart state, and order checkout flows",
+        "Containerized backend and database setup supporting reproducible local and cloud deployments",
+        "Responsive storefront collections with instant category filtering and accessible product detail views"
+      ],
+      "highlights": [
+        "Modular client/server commerce architecture with typed product catalogs, cart state, and order checkout flows",
+        "Containerized backend and database setup supporting reproducible local and cloud deployments",
+        "Responsive storefront collections with instant category filtering and accessible product detail views"
+      ],
+      "image": "/projects/ecclothing.webp",
+      "bgImageName": "ecclothing",
+      "featured": false,
+      "description": "Modern Apparel E-Commerce Platform",
+      "longDescription": "Full-stack fashion e-commerce platform pairing a Next.js App Router storefront with a dedicated TypeScript backend service and Dockerized deployment workflow.",
+      "teardown": {
+        "problemSolved": "Apparel storefronts require predictable inventory state, fast collection filtering, and clean separation between storefront UI and order APIs.",
+        "architecture": "Split Next.js client and TypeScript Node.js server connected via REST contracts and containerized with Docker Compose.",
+        "performanceChallenges": "Reduced catalog hydration overhead and kept collection filtering responsive across desktop and mobile viewports."
+      }
+    },
+    {
       "id": "handson",
       "slug": "handson",
       "title": "HandsOn",
@@ -404,8 +496,6 @@
       "filterCategory": "EdTech & Health",
       "liveUrl": "https://handsoncom.vercel.app/",
       "url": "https://handsoncom.vercel.app/",
-      "githubUrl": "https://github.com/niloykm/handson",
-      "github": "https://github.com/niloykm/handson",
       "techStack": [
         "Next.js",
         "React.js",
@@ -444,8 +534,6 @@
       "filterCategory": "Consumer & Utilities",
       "liveUrl": "https://nrl-zeta.vercel.app/",
       "url": "https://nrl-zeta.vercel.app/",
-      "githubUrl": "https://github.com/niloykm/url",
-      "github": "https://github.com/niloykm/url",
       "techStack": [
         "React.js",
         "TypeScript",
@@ -474,6 +562,43 @@
       }
     },
     {
+      "id": "niloy-mrt",
+      "slug": "niloy-mrt",
+      "title": "Niloy MRT",
+      "tagline": "Dhaka Metro Rail (MRT Line 6) fare calculator across all 17 stations with Web NFC contactless card balance inspection.",
+      "category": "Transit Utility",
+      "filterCategory": "Consumer & Utilities",
+      "liveUrl": "https://niloy-mrt.vercel.app/",
+      "url": "https://niloy-mrt.vercel.app/",
+      "techStack": [
+        "React 19",
+        "Vite",
+        "Tailwind CSS v4",
+        "Framer Motion",
+        "Web NFC API"
+      ],
+      "architectureHighlights": [
+        "Calculates exact fares and stop counts across all 17 MRT Line 6 stations with instant origin/destination swap",
+        "Integrates browser Web NFC NDEF card scanning on supported Android Chrome devices with desktop mock presets",
+        "Zero-latency client routing and trip eligibility validation packaged in a mobile-first utility UI"
+      ],
+      "highlights": [
+        "Calculates exact fares and stop counts across all 17 MRT Line 6 stations with instant origin/destination swap",
+        "Integrates browser Web NFC NDEF card scanning on supported Android Chrome devices with desktop mock presets",
+        "Zero-latency client routing and trip eligibility validation packaged in a mobile-first utility UI"
+      ],
+      "image": "/projects/niloy-mrt.webp",
+      "bgImageName": "niloy-mrt",
+      "featured": false,
+      "description": "Dhaka Metro Fare & NFC Card Checker",
+      "longDescription": "Transit utility built for Dhaka Metro Rail commuters offering instant station-to-station fare lookup and contactless Web NFC card balance inspection.",
+      "teardown": {
+        "problemSolved": "Daily MRT Line 6 commuters needed a fast offline-capable fare matrix and quick contactless card balance reader.",
+        "architecture": "React 19 and Tailwind CSS v4 frontend paired with deterministic station graph lookups and Web NFC NDEF readers.",
+        "performanceChallenges": "Provided graceful fallback simulation on non-NFC desktop browsers while keeping initial bundle size minimal."
+      }
+    },
+    {
       "id": "nqr",
       "slug": "nqr",
       "title": "NQR (Vector QR Studio)",
@@ -482,8 +607,6 @@
       "filterCategory": "Consumer & Utilities",
       "liveUrl": "https://nqr.vercel.app/",
       "url": "https://nqr.vercel.app/",
-      "githubUrl": "https://github.com/niloykm/nqr",
-      "github": "https://github.com/niloykm/nqr",
       "techStack": [
         "React.js",
         "TypeScript",
@@ -522,8 +645,6 @@
       "filterCategory": "Consumer & Utilities",
       "liveUrl": "https://whattocook-niloy.vercel.app/",
       "url": "https://whattocook-niloy.vercel.app/",
-      "githubUrl": "https://github.com/niloykm/whattocook",
-      "github": "https://github.com/niloykm/whattocook",
       "techStack": [
         "Next.js",
         "TypeScript",
@@ -551,6 +672,152 @@
         "problemSolved": "Home cooks face decision paralysis and food waste when recipe sites require specialized ingredients instead of matching available pantry items.",
         "architecture": "Next.js and TypeScript app combining Fuse.js fuzzy matching over structured ingredient dictionaries with Supabase and Prisma.",
         "performanceChallenges": "Computed ingredient intersection rankings in under 5ms via in-memory client recipe indexes."
+      }
+    },
+    {
+      "id": "imagegallery",
+      "slug": "imagegallery",
+      "title": "Cloud Gallery",
+      "tagline": "Next.js 15 media vault with Cloudinary upload pipelines, responsive grid layouts, and instant asset previews.",
+      "category": "Media Utility",
+      "filterCategory": "Consumer & Utilities",
+      "liveUrl": "https://imagegallery-lime.vercel.app/",
+      "url": "https://imagegallery-lime.vercel.app/",
+      "techStack": [
+        "Next.js 15",
+        "React 19",
+        "Cloudinary",
+        "Tailwind CSS v4"
+      ],
+      "architectureHighlights": [
+        "Direct Cloudinary media ingestion and optimized CDN image transformations",
+        "Responsive masonry/grid gallery supporting instant modal previews and toast notifications",
+        "Server-side media indexing with clean Next.js App Router image optimization"
+      ],
+      "highlights": [
+        "Direct Cloudinary media ingestion and optimized CDN image transformations",
+        "Responsive masonry/grid gallery supporting instant modal previews and toast notifications",
+        "Server-side media indexing with clean Next.js App Router image optimization"
+      ],
+      "image": "/projects/imagegallery.webp",
+      "bgImageName": "imagegallery",
+      "featured": false,
+      "description": "Cloudinary Media & Image Gallery App",
+      "longDescription": "Cloud-backed image gallery built on Next.js 15 and Cloudinary for fast asset upload, CDN transformation, and responsive browsing.",
+      "teardown": {
+        "problemSolved": "Lightweight media collections need automated CDN resizing and fast upload workflows without heavy CMS overhead.",
+        "architecture": "Next.js 15 App Router frontend paired with Cloudinary SDK upload endpoints and responsive Tailwind CSS v4 grids.",
+        "performanceChallenges": "Served automatically resized CDN thumbnails to avoid layout shift and excessive initial payload sizes."
+      }
+    },
+    {
+      "id": "blog-next",
+      "slug": "blog-next",
+      "title": "Nil's Tech Blog",
+      "tagline": "Full-stack editorial publishing platform powered by Next.js 15, Mongoose/MongoDB, and category-driven article feeds.",
+      "category": "Publishing Platform",
+      "filterCategory": "Consumer & Utilities",
+      "liveUrl": "https://blog-next-kappa-five.vercel.app/",
+      "url": "https://blog-next-kappa-five.vercel.app/",
+      "techStack": [
+        "Next.js 15",
+        "React 19",
+        "MongoDB",
+        "Mongoose",
+        "Axios",
+        "Tailwind CSS"
+      ],
+      "architectureHighlights": [
+        "Server-backed article publishing and subscription endpoints backed by Mongoose schemas",
+        "Clean editorial reading layout with category filtering and persistent newsletter signup",
+        "Admin management flow for creating, listing, and moderating published technical posts"
+      ],
+      "highlights": [
+        "Server-backed article publishing and subscription endpoints backed by Mongoose schemas",
+        "Clean editorial reading layout with category filtering and persistent newsletter signup",
+        "Admin management flow for creating, listing, and moderating published technical posts"
+      ],
+      "image": "/projects/blog-next.webp",
+      "bgImageName": "blog-next",
+      "featured": false,
+      "description": "Full-Stack Next.js & MongoDB Publishing Platform",
+      "longDescription": "Full-stack blogging platform built with Next.js 15 and Mongoose, featuring category-filtered feeds, dedicated article routes, and an editorial management dashboard.",
+      "teardown": {
+        "problemSolved": "Needed a self-hosted editorial publishing workflow with structured category filtering and database-backed post management.",
+        "architecture": "Next.js 15 App Router API routes connected to MongoDB via Mongoose models and Axios client services.",
+        "performanceChallenges": "Structured article queries and asset rendering for fast initial page loads across category views."
+      }
+    },
+    {
+      "id": "nflix",
+      "slug": "nflix",
+      "title": "Nflix",
+      "tagline": "Streaming catalog UI featuring Firebase authentication, TMDB-backed media rows, and trailer playback routing.",
+      "category": "Media Streaming UI",
+      "filterCategory": "Consumer & Utilities",
+      "liveUrl": "https://nflix-ten.vercel.app/",
+      "url": "https://nflix-ten.vercel.app/",
+      "techStack": [
+        "React 19",
+        "Vite",
+        "Firebase Auth",
+        "React Router"
+      ],
+      "architectureHighlights": [
+        "Protected user sessions powered by Firebase Authentication and React Router guards",
+        "Categorized horizontal media carousels with dynamic detail and player views",
+        "Fast Vite client bundling with responsive navigation and toast error handling"
+      ],
+      "highlights": [
+        "Protected user sessions powered by Firebase Authentication and React Router guards",
+        "Categorized horizontal media carousels with dynamic detail and player views",
+        "Fast Vite client bundling with responsive navigation and toast error handling"
+      ],
+      "image": "/projects/nflix.webp",
+      "bgImageName": "nflix",
+      "featured": false,
+      "description": "Firebase-Authenticated Media Streaming UI",
+      "longDescription": "Responsive media browsing interface combining Firebase user authentication with categorized movie/series rows and dedicated player routes.",
+      "teardown": {
+        "problemSolved": "Demonstrated gated streaming UI patterns with persistent Firebase auth state and responsive media carousels.",
+        "architecture": "React 19 SPA bundled with Vite, React Router v7, and Firebase Auth session hooks.",
+        "performanceChallenges": "Minimized route transition delays and poster loading jank across multi-row media carousels."
+      }
+    },
+    {
+      "id": "kirjaswappi",
+      "slug": "kirjaswappi",
+      "title": "KirjaSwappi",
+      "tagline": "Peer-to-peer book exchange marketplace enabling readers to list titles, browse genres, and coordinate swaps.",
+      "category": "Community Marketplace",
+      "filterCategory": "Consumer & Utilities",
+      "liveUrl": "https://kirjaswappi.vercel.app/",
+      "url": "https://kirjaswappi.vercel.app/",
+      "techStack": [
+        "React 19",
+        "Vite",
+        "Tailwind CSS v4",
+        "Axios"
+      ],
+      "architectureHighlights": [
+        "Community catalog interface for listing personal books and requesting peer-to-peer swaps",
+        "Axios API integration layer with clean search, genre discovery, and swap status tracking",
+        "Lightweight Vite + Tailwind CSS v4 frontend built for fast mobile browsing"
+      ],
+      "highlights": [
+        "Community catalog interface for listing personal books and requesting peer-to-peer swaps",
+        "Axios API integration layer with clean search, genre discovery, and swap status tracking",
+        "Lightweight Vite + Tailwind CSS v4 frontend built for fast mobile browsing"
+      ],
+      "image": "/projects/kirjaswappi.webp",
+      "bgImageName": "kirjaswappi",
+      "featured": false,
+      "description": "Peer-to-Peer Book Exchange Platform",
+      "longDescription": "Community book-swapping web application built with React 19, Vite, and Tailwind CSS v4 to connect readers for local book exchanges.",
+      "teardown": {
+        "problemSolved": "Readers looking to trade physical books lacked a lightweight, distraction-free interface to list and discover swap candidates.",
+        "architecture": "React 19 and Tailwind CSS v4 client communicating with REST exchange endpoints via Axios.",
+        "performanceChallenges": "Kept bundle footprint minimal with Vite tree-shaking and responsive card rendering."
       }
     }
   ],

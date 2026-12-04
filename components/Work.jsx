@@ -26,25 +26,32 @@ import {
   supportsViewTransitions,
 } from "@/lib/viewTransition";
 import {
-  Github,
   ArrowUpRight,
   ChevronDown,
   ChevronRight,
-  Lock,
   X,
   Layers,
   ExternalLink,
 } from "lucide-react";
 import ProjectModal from "@/components/ui/ProjectModal";
-import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
 
 function isPublicProject(project) {
+  if (!project) return false;
+  const id = (project.id || "").toLowerCase();
+  const slug = (project.slug || "").toLowerCase();
+  const url = (project.url || "").toLowerCase();
+  const liveUrl = (project.liveUrl || "").toLowerCase();
   return (
-    project &&
-    project.id !== "tithyniloy" &&
-    project.slug !== "tithyniloy" &&
-    !(project.url && project.url.includes("tithyniloy")) &&
-    !(project.liveUrl && project.liveUrl.includes("tithyniloy"))
+    id !== "tithyniloy" &&
+    slug !== "tithyniloy" &&
+    id !== "vt" &&
+    slug !== "vt" &&
+    id !== "portfolio" &&
+    slug !== "portfolio" &&
+    !url.includes("tithyniloy") &&
+    !liveUrl.includes("tithyniloy") &&
+    !url.includes("niloykm.vercel.app") &&
+    !liveUrl.includes("niloykm.vercel.app")
   );
 }
 
@@ -78,6 +85,7 @@ const Work = ({
   const [selectedProject, setSelectedProject] = useState(null);
   const [showAllArchive, setShowAllArchive] = useState(false);
   const [openedWithVT, setOpenedWithVT] = useState(false);
+  const [failedImages, setFailedImages] = useState({});
   const previewRefs = useRef(new Map());
   const lastOpenedIdRef = useRef(null);
   const hasFilteredRef = useRef(false);
@@ -369,8 +377,8 @@ const Work = ({
                     : ["Next.js", "TypeScript", "Tailwind CSS"];
 
                 const liveUrl = project.liveUrl || project.url;
-                const githubUrl = project.githubUrl ?? null;
                 const indexLabel = String(index + 1).padStart(2, "0");
+                const hasImageError = Boolean(failedImages[projectId]);
 
                 return (
                   <motion.article
@@ -388,14 +396,31 @@ const Work = ({
                         }}
                         className="relative h-52 sm:h-56 w-full overflow-hidden bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800"
                       >
-                        <Image
-                          src={projectImg}
-                          alt={`${project.title} live interface preview`}
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 50vw"
-                          priority={index < 2}
-                          className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        />
+                        {!hasImageError && projectImg ? (
+                          <Image
+                            src={projectImg}
+                            alt={`${project.title} live interface preview`}
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 50vw"
+                            priority={index < 2}
+                            onError={() =>
+                              setFailedImages((prev) => ({
+                                ...prev,
+                                [projectId]: true,
+                              }))
+                            }
+                            className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center px-6 text-center bg-zinc-900 text-zinc-300">
+                            <span className="font-mono text-xs uppercase tracking-wider text-emerald-400 mb-1">
+                              {project.category || "Production App"}
+                            </span>
+                            <span className="text-base font-bold text-zinc-100">
+                              {project.title}
+                            </span>
+                          </div>
+                        )}
 
                         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/15 to-zinc-950/30 pointer-events-none" />
 
@@ -499,24 +524,6 @@ const Work = ({
                             <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 ease-out group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
                           </MotionLink>
                         )}
-
-                        {githubUrl ? (
-                          <MotionLink
-                            href={githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`View ${project.title} source code on GitHub`}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md font-mono text-xs font-semibold transition-colors duration-150"
-                          >
-                            <Github className="w-3.5 h-3.5" />
-                            <span>Source</span>
-                          </MotionLink>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-zinc-600 dark:text-zinc-400 font-mono text-xs border border-dashed border-zinc-300 dark:border-zinc-700 rounded-md">
-                            <Lock className="w-3 h-3" />
-                            <span>Private Repo</span>
-                          </span>
-                        )}
                       </div>
 
                       <MotionButton
@@ -568,7 +575,6 @@ const Work = ({
                   const teardown = project.teardown;
                   const techList = project.techStack || [];
                   const liveUrl = project.liveUrl || project.url;
-                  const githubUrl = project.githubUrl ?? null;
 
                   return (
                     <motion.article
@@ -663,24 +669,6 @@ const Work = ({
                               <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 ease-out group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
                             </MotionLink>
                           )}
-                          {githubUrl ? (
-                            <MotionLink
-                              href={githubUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              hover={TACTILE_HOVER_SUBTLE}
-                              aria-label={`View source code for ${project.title} on GitHub`}
-                              className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors duration-150"
-                            >
-                              <Github className="w-3.5 h-3.5" />
-                              <span>Source</span>
-                            </MotionLink>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
-                              <Lock className="w-3 h-3" />
-                              <span>Private Repo</span>
-                            </span>
-                          )}
                         </div>
                       </div>
                     </motion.article>
@@ -718,27 +706,15 @@ const Work = ({
           </Reveal>
         )}
 
-        {/* Bottom Repository Archive & Direct Inquiry Strip */}
+        {/* Bottom Deployments & Direct Inquiry Strip */}
         <Reveal className="mt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800">
           <div className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
             <strong className="text-zinc-950 dark:text-zinc-100 tabular-nums">
               {publicProjects.length}
             </strong>{" "}
-            live production &amp; web deployments verified across Vercel and GitHub.
+            live production &amp; web deployments verified across Vercel and production hosts.
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <MotionLink
-              href={GITHUB_PROFILE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Explore all public repositories on GitHub (@${GITHUB_USERNAME})`}
-              className="group inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] bg-white dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono font-semibold rounded-md text-xs transition-colors duration-150"
-            >
-              <Github className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>GitHub (@{GITHUB_USERNAME})</span>
-              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </MotionLink>
-
             <MotionButton
               type="button"
               onClick={handleCtaClick}

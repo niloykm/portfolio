@@ -1,4 +1,7 @@
-const { defineConfig, devices } = require("@playwright/test");
+const { defineConfig, devices, chromium } = require("@playwright/test");
+const { resolveChromiumExecutable } = require("./scripts/resolve-chromium");
+
+const executablePath = resolveChromiumExecutable(chromium);
 
 module.exports = defineConfig({
   testDir: "./tests",
@@ -15,7 +18,10 @@ module.exports = defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        ...(executablePath ? { launchOptions: { executablePath } } : {}),
+      },
     },
   ],
   webServer: {
