@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import {
   CheckCircle2,
   Layout,
@@ -7,6 +8,12 @@ import {
   Database,
   Gauge,
 } from "lucide-react";
+import { TACTILE_TAP } from "@/lib/motion";
+import {
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/ui/MotionPrimitives";
 
 const ARCHITECTURAL_DOMAINS = [
   {
@@ -98,7 +105,7 @@ const Services = ({ onSelectStackTag }) => {
 
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-zinc-800">
+        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-zinc-800">
           <div>
             <div className="font-mono text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold mb-1.5">
               03 // Capabilities &amp; Stack
@@ -113,14 +120,14 @@ const Services = ({ onSelectStackTag }) => {
           <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-prose leading-relaxed">
             End-to-end engineering across client rendering, modular backend services, transactional databases, and automated QA.
           </p>
-        </div>
+        </Reveal>
 
         {/* 2x2 Architectural Domain Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+        <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
           {ARCHITECTURAL_DOMAINS.map((domain) => {
             const Icon = domain.icon;
             return (
-              <div
+              <StaggerItem
                 key={domain.num}
                 className="rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 transition-colors duration-[220ms] p-5 sm:p-6 flex flex-col justify-between"
               >
@@ -159,13 +166,13 @@ const Services = ({ onSelectStackTag }) => {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGroup>
 
         {/* High-Density Interactive Stack Matrix */}
-        <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#fafafa] dark:bg-[#111114] overflow-hidden">
+        <Reveal delay={0.05} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#fafafa] dark:bg-[#111114] overflow-hidden">
           <div className="px-5 py-3.5 bg-zinc-100/80 dark:bg-zinc-900/70 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
               Production Stack Matrix
@@ -186,20 +193,21 @@ const Services = ({ onSelectStackTag }) => {
                 </div>
                 <div className="md:col-span-9 flex flex-wrap gap-1.5">
                   {row.items.map((tech) => (
-                    <button
+                    <motion.button
                       key={tech}
                       type="button"
+                      whileTap={TACTILE_TAP}
                       onClick={() => onSelectStackTag?.(tech.split(" ")[0])}
-                      className="font-mono text-xs px-2.5 py-1 rounded-md bg-white dark:bg-[#09090b] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 hover:border-zinc-950 dark:hover:border-zinc-100 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 interactive-btn"
+                      className="font-mono text-xs px-2.5 py-1 rounded-md bg-white dark:bg-[#09090b] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 hover:border-zinc-950 dark:hover:border-zinc-100 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors duration-150"
                     >
                       {tech}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

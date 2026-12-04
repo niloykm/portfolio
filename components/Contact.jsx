@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import {
   Send,
@@ -17,7 +17,14 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
-import { ICON_SWAP_TRANSITION, MICRO_TRANSITION } from "@/lib/motion";
+import {
+  ICON_SWAP_TRANSITION,
+  MICRO_TRANSITION,
+  REVEAL_TRANSITION,
+  TACTILE_TAP,
+  VIEWPORT_CONFIG,
+} from "@/lib/motion";
+import { Reveal } from "@/components/ui/MotionPrimitives";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -57,6 +64,7 @@ function validateContactForm(values) {
 }
 
 const Contact = () => {
+  const shouldReduceMotion = useReducedMotion();
   const { showToast } = useToast();
   const [values, setValues] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState({});
@@ -190,7 +198,7 @@ const Contact = () => {
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-zinc-800">
+        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-zinc-800">
           <div>
             <div className="font-mono text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold mb-1.5">
               04 // Direct Contact
@@ -205,13 +213,17 @@ const Contact = () => {
           <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-prose leading-relaxed">
             Available for full-time software engineering roles, full-stack product builds, and remote technical contracts.
           </p>
-        </div>
+        </Reveal>
 
         {/* Equal-Height Two-Column Contact Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 items-stretch gap-6">
           {/* Left Card: Direct Channels + Anchored Resume CTA & Availability */}
-          <div
+          <motion.div
             data-testid="contact-direct-card"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_CONFIG}
+            transition={REVEAL_TRANSITION}
             className="h-full flex flex-col justify-between rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8"
           >
             <div className="space-y-6">
@@ -237,11 +249,12 @@ const Contact = () => {
                     <Mail className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                     <span className="truncate">niloykumarmohonta@gmail.com</span>
                   </a>
-                  <button
+                  <motion.button
                     type="button"
                     onClick={handleCopyEmail}
+                    whileTap={TACTILE_TAP}
                     aria-label="Copy email address"
-                    className={`relative overflow-hidden px-2.5 py-1.5 min-h-[34px] min-w-[82px] inline-flex items-center justify-center gap-1.5 rounded font-mono text-xs font-semibold border interactive-btn flex-shrink-0 ${
+                    className={`relative overflow-hidden px-2.5 py-1.5 min-h-[34px] min-w-[82px] inline-flex items-center justify-center gap-1.5 rounded font-mono text-xs font-semibold border transition-colors duration-150 flex-shrink-0 ${
                       copied
                         ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-800 dark:text-emerald-300"
                         : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600"
@@ -274,7 +287,7 @@ const Contact = () => {
                         </motion.span>
                       )}
                     </AnimatePresence>
-                  </button>
+                  </motion.button>
                 </div>
 
                 <a
@@ -325,13 +338,17 @@ const Contact = () => {
                 <span>Resume (PDF)</span>
               </a>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Card: Validated Message Form — Equal Height */}
-          <form
+          <motion.form
             data-testid="contact-form-card"
             onSubmit={onSubmit}
             noValidate
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_CONFIG}
+            transition={{ ...REVEAL_TRANSITION, delay: 0.06 }}
             className="h-full flex flex-col justify-between rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8"
           >
             <div className="space-y-5">
@@ -361,15 +378,21 @@ const Contact = () => {
                         : "border-zinc-200 dark:border-zinc-800"
                     }`}
                   />
-                  {errors.name && (
-                    <p
-                      id="contact-name-error"
-                      role="alert"
-                      className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
-                    >
-                      {errors.name}
-                    </p>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {errors.name && (
+                      <motion.p
+                        id="contact-name-error"
+                        role="alert"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={MICRO_TRANSITION}
+                        className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
+                      >
+                        {errors.name}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <div>
@@ -399,15 +422,21 @@ const Contact = () => {
                         : "border-zinc-200 dark:border-zinc-800"
                     }`}
                   />
-                  {errors.email && (
-                    <p
-                      id="contact-email-error"
-                      role="alert"
-                      className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
-                    >
-                      {errors.email}
-                    </p>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {errors.email && (
+                      <motion.p
+                        id="contact-email-error"
+                        role="alert"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={MICRO_TRANSITION}
+                        className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
+                      >
+                        {errors.email}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
@@ -437,15 +466,21 @@ const Contact = () => {
                       : "border-zinc-200 dark:border-zinc-800"
                   }`}
                 />
-                {errors.message && (
-                  <p
-                    id="contact-message-error"
-                    role="alert"
-                    className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
-                  >
-                    {errors.message}
-                  </p>
-                )}
+                <AnimatePresence initial={false}>
+                  {errors.message && (
+                    <motion.p
+                      id="contact-message-error"
+                      role="alert"
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={MICRO_TRANSITION}
+                      className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
+                    >
+                      {errors.message}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
 
@@ -456,11 +491,12 @@ const Contact = () => {
                   Direct dispatch to inbox
                 </span>
 
-                <button
+                <motion.button
                   type="submit"
                   disabled={isSubmitting}
+                  whileTap={isSubmitting ? undefined : TACTILE_TAP}
                   aria-label={isSubmitting ? "Sending message" : "Send message"}
-                  className={`group inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white hover:-translate-y-0.5 text-white dark:text-zinc-950 font-mono font-semibold rounded-md interactive-btn text-xs sm:text-sm flex-shrink-0 ${
+                  className={`group inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold rounded-md transition-colors duration-150 text-xs sm:text-sm flex-shrink-0 ${
                     isSubmitting ? "opacity-75 cursor-not-allowed" : ""
                   }`}
                 >
@@ -475,7 +511,7 @@ const Contact = () => {
                       <span>Send Message</span>
                     </>
                   )}
-                </button>
+                </motion.button>
               </div>
 
               <div aria-live="polite" aria-atomic="true">
@@ -510,7 +546,7 @@ const Contact = () => {
                 </AnimatePresence>
               </div>
             </div>
-          </form>
+          </motion.form>
         </div>
       </div>
     </section>

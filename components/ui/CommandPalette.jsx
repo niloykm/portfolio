@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Search,
   Command,
@@ -21,7 +21,11 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
-import { MODAL_TRANSITION } from "@/lib/motion";
+import {
+  MODAL_TRANSITION,
+  SNAPPY_SPRING,
+  TACTILE_TAP,
+} from "@/lib/motion";
 
 const STACK_FILTER_TAGS = [
   "Next.js",
@@ -42,6 +46,7 @@ const CommandPalette = ({
   workData = [],
   onFilterByStack,
 }) => {
+  const shouldReduceMotion = useReducedMotion();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef(null);
@@ -278,7 +283,7 @@ const CommandPalette = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.15 }}
             className="fixed inset-0 bg-black/75 backdrop-blur-xs"
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
@@ -289,10 +294,18 @@ const CommandPalette = ({
             role="dialog"
             aria-modal="true"
             aria-label="Command Palette"
-            initial={{ opacity: 0, scale: 0.98, y: -8 }}
+            initial={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.98, y: -8 }
+            }
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: -8 }}
-            transition={MODAL_TRANSITION}
+            exit={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.98, y: -8 }
+            }
+            transition={shouldReduceMotion ? { duration: 0.01 } : MODAL_TRANSITION}
             className="relative w-full max-w-xl bg-white dark:bg-[#09090b] rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden text-zinc-900 dark:text-zinc-100"
           >
             {/* Search Input Bar */}
@@ -327,14 +340,15 @@ const CommandPalette = ({
                 Stack:
               </span>
               {STACK_FILTER_TAGS.map((tag) => (
-                <button
+                <motion.button
                   key={tag}
                   type="button"
+                  whileTap={TACTILE_TAP}
                   onClick={() => handleSelectStackFilter(tag)}
                   className="text-xs font-mono px-2 py-0.5 rounded bg-white dark:bg-[#09090b] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition-colors duration-150"
                 >
                   {tag}
-                </button>
+                </motion.button>
               ))}
             </div>
 
@@ -357,13 +371,21 @@ const CommandPalette = ({
                       type="button"
                       onClick={item.action}
                       onMouseEnter={() => setSelectedIndex(index)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs sm:text-sm transition-colors duration-150 ${
+                      className={`relative w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs sm:text-sm transition-colors duration-150 ${
                         isSelected
-                          ? "bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 font-medium"
+                          ? "text-white dark:text-zinc-950 font-medium"
                           : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                      {isSelected && (
+                        <motion.span
+                          layoutId="command-palette-active-row"
+                          transition={SNAPPY_SPRING}
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-md bg-zinc-950 dark:bg-zinc-100"
+                        />
+                      )}
+                      <div className="relative z-10 flex items-center gap-2.5 min-w-0 pr-2">
                         <Icon
                           className={`w-3.5 h-3.5 flex-shrink-0 ${
                             isSelected
@@ -373,7 +395,7 @@ const CommandPalette = ({
                         />
                         <span className="truncate">{item.title}</span>
                       </div>
-                      <div className="flex items-center gap-2 flex-shrink-0 text-xs">
+                      <div className="relative z-10 flex items-center gap-2 flex-shrink-0 text-xs">
                         <span
                           className={`text-xs px-1.5 py-0.5 rounded font-mono ${
                             isSelected

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import {
   X,
@@ -19,7 +19,11 @@ import {
   Lock,
 } from "lucide-react";
 import { assets } from "@/assets/assets";
-import { MODAL_TRANSITION } from "@/lib/motion";
+import {
+  MICRO_TRANSITION,
+  MODAL_TRANSITION,
+  TACTILE_TAP,
+} from "@/lib/motion";
 
 const getTechBadgeIcon = (tech) => {
   const lower = tech.toLowerCase();
@@ -35,7 +39,14 @@ const getTechBadgeIcon = (tech) => {
   return Cpu;
 };
 
-const ProjectModal = ({ project, isOpen, onClose }) => {
+const ProjectModal = ({
+  project,
+  isOpen,
+  onClose,
+  useViewTransition = false,
+}) => {
+  const shouldReduceMotion = useReducedMotion();
+
   React.useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
@@ -45,20 +56,23 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!project) return null;
+  if (useViewTransition && (!isOpen || !project)) {
+    return null;
+  }
 
-  const projectImg =
-    project.image ||
-    project.bgImage ||
-    (project.bgImageName && assets[project.bgImageName]) ||
-    null;
+  const projectImg = project
+    ? project.image ||
+      project.bgImage ||
+      (project.bgImageName && assets[project.bgImageName]) ||
+      null
+    : null;
 
-  const liveLink = project.liveUrl || project.url;
-  const repoLink = project.githubUrl ?? null;
+  const liveLink = project ? project.liveUrl || project.url : null;
+  const repoLink = project ? project.githubUrl ?? null : null;
 
-  const teardown = project.teardown || {
+  const teardown = project?.teardown || {
     problemSolved:
-      project.longDescription ||
+      project?.longDescription ||
       "Addressed workflow bottlenecks with a unified full-stack web architecture.",
     architecture:
       "Modular Node.js/NestJS backend services paired with indexed MongoDB/PostgreSQL schemas and JWT RBAC.",
@@ -68,14 +82,14 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
 
   return (
     <AnimatePresence>
-      {isOpen && (
+      {isOpen && project && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          {/* Backdrop with 250ms transition & clean blur */}
+          {/* Backdrop with crisp transition & clean blur */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={useViewTransition ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={MODAL_TRANSITION}
+            transition={shouldReduceMotion ? { duration: 0.01 } : MODAL_TRANSITION}
             className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={onClose}
             aria-hidden="true"
@@ -86,14 +100,29 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={
+              useViewTransition || shouldReduceMotion
+                ? false
+                : { opacity: 0, scale: 0.96, y: 12 }
+            }
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={MODAL_TRANSITION}
+            exit={
+              useViewTransition || shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.96, y: 12 }
+            }
+            transition={shouldReduceMotion ? { duration: 0.01 } : MODAL_TRANSITION}
             className="relative w-full max-w-2xl bg-white dark:bg-[#09090b] rounded-lg border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden text-zinc-900 dark:text-zinc-100 my-8 max-h-[90vh] flex flex-col"
           >
-            {/* Header / Preview Image */}
-            <div className="relative w-full h-44 sm:h-52 bg-zinc-950 flex-shrink-0 border-b border-zinc-200 dark:border-zinc-800">
+            {/* Header / Preview Image (Shared Element target when View Transitions active) */}
+            <div
+              style={
+                useViewTransition
+                  ? { viewTransitionName: "project-hero-media" }
+                  : undefined
+              }
+              className="relative w-full h-44 sm:h-52 bg-zinc-950 flex-shrink-0 border-b border-zinc-200 dark:border-zinc-800"
+            >
               {projectImg ? (
                 <Image
                   src={projectImg}
@@ -111,14 +140,15 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/65 to-zinc-950/20" />
 
               {/* Close Button */}
-              <button
+              <motion.button
                 type="button"
                 onClick={onClose}
+                whileTap={TACTILE_TAP}
                 aria-label="Close technical teardown modal"
-                className="absolute top-3.5 right-3.5 p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md bg-zinc-950/95 hover:bg-zinc-800 text-white border border-zinc-700 interactive-btn z-10"
+                className="absolute top-3.5 right-3.5 p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md bg-zinc-950/95 hover:bg-zinc-800 text-white border border-zinc-700 transition-colors duration-150 z-10"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </motion.button>
 
               {/* Title Overlay */}
               <div className="absolute bottom-4 left-5 right-5">
@@ -142,7 +172,12 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
             {/* Structured Engineering Breakdown Body */}
             <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
               {/* 01 // Problem */}
-              <div className="p-4 rounded-md bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800">
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...MICRO_TRANSITION, delay: 0.04 }}
+                className="p-4 rounded-md bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800"
+              >
                 <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 mb-1.5 flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   <span>01 // Problem</span>
@@ -150,10 +185,15 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                 <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-prose">
                   {teardown.problemSolved}
                 </p>
-              </div>
+              </motion.div>
 
               {/* 02 // System Architecture & Stack */}
-              <div className="p-4 rounded-md bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 space-y-3">
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...MICRO_TRANSITION, delay: 0.08 }}
+                className="p-4 rounded-md bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 space-y-3"
+              >
                 <div>
                   <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 mb-1.5 flex items-center gap-1.5">
                     <Database className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -180,10 +220,15 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                     }
                   )}
                 </div>
-              </div>
+              </motion.div>
 
               {/* 03 // Key Engineering Trade-offs & Outcome */}
-              <div className="p-4 rounded-md bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 space-y-3">
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...MICRO_TRANSITION, delay: 0.12 }}
+                className="p-4 rounded-md bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 space-y-3"
+              >
                 <div>
                   <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 mb-1.5 flex items-center gap-1.5">
                     <Gauge className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -207,37 +252,39 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                     ))}
                   </ul>
                 )}
-              </div>
+              </motion.div>
             </div>
 
             {/* Modal Footer: Live Demo & Source Links */}
             <div className="p-4 sm:p-5 bg-zinc-50 dark:bg-[#111114] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2.5 flex-wrap">
                 {liveLink && (
-                  <a
+                  <motion.a
                     href={liveLink}
                     target="_blank"
                     rel="noopener noreferrer"
+                    whileTap={TACTILE_TAP}
                     aria-label={`Open live demo for ${project.title}`}
-                    className="group inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono text-xs font-semibold rounded-md interactive-btn"
+                    className="group inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono text-xs font-semibold rounded-md transition-colors duration-150"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Live Demo</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
+                  </motion.a>
                 )}
 
                 {repoLink ? (
-                  <a
+                  <motion.a
                     href={repoLink}
                     target="_blank"
                     rel="noopener noreferrer"
+                    whileTap={TACTILE_TAP}
                     aria-label={`View ${project.title} source code on GitHub`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-white dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 font-mono text-xs font-semibold rounded-md interactive-btn"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-white dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 font-mono text-xs font-semibold rounded-md transition-colors duration-150"
                   >
                     <Github className="w-3.5 h-3.5" />
                     <span>Source Code</span>
-                  </a>
+                  </motion.a>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-zinc-600 dark:text-zinc-400 font-mono text-xs border border-dashed border-zinc-300 dark:border-zinc-700 rounded-md">
                     <Lock className="w-3.5 h-3.5" />
@@ -246,14 +293,15 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                 )}
               </div>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={onClose}
+                whileTap={TACTILE_TAP}
                 aria-label="Close modal"
-                className="text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 interactive-btn"
+                className="text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors duration-150"
               >
                 ESC
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         </div>

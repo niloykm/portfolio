@@ -10,7 +10,7 @@ import Work from "@/components/Work";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import CommandPalette from "@/components/ui/CommandPalette";
 import { ToastProvider } from "@/components/ui/Toast";
-import { MotionConfig } from "framer-motion";
+import { runViewTransition } from "@/lib/viewTransition";
 import { useEffect, useState } from "react";
 import { projects as staticProjects } from "@/data/projects";
 import {
@@ -118,6 +118,16 @@ export default function Page() {
     localStorage.setItem("theme", isDarkMode ? "dark" : "light");
   }, [isDarkMode, themeHydrated]);
 
+  const handleToggleTheme = (nextValue) => {
+    const nextDark =
+      typeof nextValue === "function" ? nextValue(isDarkMode) : nextValue;
+    runViewTransition(() => {
+      document.documentElement.classList.toggle("dark", nextDark);
+      localStorage.setItem("theme", nextDark ? "dark" : "light");
+      setIsDarkMode(nextDark);
+    });
+  };
+
   const handleFilterByStack = (tag) => {
     setActiveStackTag(tag);
     const el = document.getElementById("projects");
@@ -127,41 +137,39 @@ export default function Page() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <ToastProvider>
-        <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 relative overflow-x-hidden">
-          <ScrollProgressBar />
-          <CommandPalette
-            isDarkMode={isDarkMode}
-            setIsDarkMode={setIsDarkMode}
-            isOpen={isCommandPaletteOpen}
-            setIsOpen={setIsCommandPaletteOpen}
+    <ToastProvider>
+      <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 relative overflow-x-hidden">
+        <ScrollProgressBar />
+        <CommandPalette
+          isDarkMode={isDarkMode}
+          setIsDarkMode={handleToggleTheme}
+          isOpen={isCommandPaletteOpen}
+          setIsOpen={setIsCommandPaletteOpen}
+          workData={workData}
+          onFilterByStack={handleFilterByStack}
+        />
+        <Navbar
+          isDarkMode={isDarkMode}
+          setIsDarkMode={handleToggleTheme}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        />
+        <main id="main-content">
+          <Header projectCount={workData.length} />
+          <Work
             workData={workData}
-            onFilterByStack={handleFilterByStack}
+            activeStackTag={activeStackTag}
+            onClearStackTag={() => setActiveStackTag("")}
+            onSelectStackTag={(tag) => setActiveStackTag(tag)}
           />
-          <Navbar
-            isDarkMode={isDarkMode}
-            setIsDarkMode={setIsDarkMode}
-            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          <About infoList={infoList} projectCount={workData.length} />
+          <Services
+            serviceData={serviceData}
+            onSelectStackTag={handleFilterByStack}
           />
-          <main id="main-content">
-            <Header projectCount={workData.length} />
-            <Work
-              workData={workData}
-              activeStackTag={activeStackTag}
-              onClearStackTag={() => setActiveStackTag("")}
-              onSelectStackTag={(tag) => setActiveStackTag(tag)}
-            />
-            <About infoList={infoList} projectCount={workData.length} />
-            <Services
-              serviceData={serviceData}
-              onSelectStackTag={handleFilterByStack}
-            />
-            <Contact />
-          </main>
-          <Footer />
-        </div>
-      </ToastProvider>
-    </MotionConfig>
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+    </ToastProvider>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState, useEffect } from "react";
 import {
   Terminal,
@@ -16,7 +16,12 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import DevTerminal from "@/components/ui/DevTerminal";
 import { useGitHubStats } from "@/lib/useGitHubStats";
 import { FALLBACK_METRICS, GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
-import { MODAL_TRANSITION } from "@/lib/motion";
+import { GENTLE_SPRING, TACTILE_TAP } from "@/lib/motion";
+import {
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/ui/MotionPrimitives";
 
 const EXPERIENCE_TIMELINE = [
   {
@@ -74,6 +79,7 @@ const EXPERIENCE_TIMELINE = [
 ];
 
 const About = ({ projectCount = 14 }) => {
+  const shouldReduceMotion = useReducedMotion();
   const [timeString, setTimeString] = useState("");
   const [mounted, setMounted] = useState(false);
   const [activeConsole, setActiveConsole] = useState(false);
@@ -118,7 +124,7 @@ const About = ({ projectCount = 14 }) => {
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-zinc-800">
+        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-zinc-800">
           <div>
             <div className="font-mono text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold mb-1.5">
               02 // Experience &amp; Track Record
@@ -133,7 +139,7 @@ const About = ({ projectCount = 14 }) => {
           <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-prose leading-relaxed">
             Production delivery across multi-tenant EdTech platforms, travel SaaS interfaces, and full-stack TypeScript systems.
           </p>
-        </div>
+        </Reveal>
 
         {/* Asymmetric 12-Column Layout: 7-Col Career Timeline + 5-Col Verified Metrics & Opt-In CLI */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -156,11 +162,11 @@ const About = ({ projectCount = 14 }) => {
               </a>
             </div>
 
-            <div className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#111114] overflow-hidden">
+            <StaggerGroup className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#111114] overflow-hidden">
               {EXPERIENCE_TIMELINE.map((item, idx) => {
                 const isAcademic = item.organization.includes("University");
                 return (
-                  <div
+                  <StaggerItem
                     key={idx}
                     className="p-5 sm:p-6 hover:bg-zinc-50/70 dark:hover:bg-zinc-900/50 transition-colors duration-150 ease-out"
                   >
@@ -209,14 +215,14 @@ const About = ({ projectCount = 14 }) => {
                         </span>
                       ))}
                     </div>
-                  </div>
+                  </StaggerItem>
                 );
               })}
-            </div>
+            </StaggerGroup>
           </div>
 
           {/* Right Column (5 Cols): Verified Engineering Metrics, Timezone & Opt-In CLI */}
-          <div className="lg:col-span-5 space-y-5">
+          <Reveal delay={0.08} className="lg:col-span-5 space-y-5">
             <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6">
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-zinc-200 dark:border-zinc-800">
                 <span className="font-mono text-xs uppercase tracking-wider font-semibold text-zinc-800 dark:text-zinc-200">
@@ -320,9 +326,10 @@ const About = ({ projectCount = 14 }) => {
                 <code className="font-mono text-zinc-900 dark:text-zinc-200">cat resume</code>.
               </p>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={handleToggleTerminal}
+                whileTap={TACTILE_TAP}
                 aria-label={
                   activeConsole
                     ? "Hide interactive developer terminal"
@@ -330,13 +337,13 @@ const About = ({ projectCount = 14 }) => {
                 }
                 aria-expanded={activeConsole}
                 aria-controls="interactive-dev-terminal"
-                className="w-full py-2.5 px-4 min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs rounded-md interactive-btn flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs rounded-md transition-colors duration-150 flex items-center justify-center gap-2"
               >
                 <Terminal className="w-3.5 h-3.5" />
                 <span>{activeConsole ? "Hide Terminal" : "Launch Interactive CLI"}</span>
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </Reveal>
         </div>
 
         {/* Expandable Interactive Developer Console (GPU-composited transform/opacity only) */}
@@ -344,10 +351,20 @@ const About = ({ projectCount = 14 }) => {
           {activeConsole && (
             <motion.div
               id="interactive-dev-terminal"
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={MODAL_TRANSITION}
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { opacity: 0, y: -6, scale: 0.99 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -6, scale: 0.99 }
+              }
+              transition={
+                shouldReduceMotion ? { duration: 0.01 } : GENTLE_SPRING
+              }
               className="mt-8"
             >
               <DevTerminal autoFocusOnMount={userToggledConsole} />

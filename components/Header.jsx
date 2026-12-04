@@ -3,7 +3,14 @@
 import { assets } from "@/assets/assets";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { ICON_SWAP_TRANSITION } from "@/lib/motion";
+import {
+  ICON_SWAP_TRANSITION,
+  TACTILE_SPRING,
+  TACTILE_TAP,
+  heroContainerVariants,
+  heroItemVariants,
+  heroLcpItemVariants,
+} from "@/lib/motion";
 import {
   Mail,
   ArrowRight,
@@ -67,9 +74,17 @@ const Header = ({ projectCount = 14 }) => {
       aria-label="Hero Section"
       className="relative pt-24 pb-16 sm:pt-28 md:pb-24 px-4 sm:px-6 lg:px-8 border-b border-zinc-200 dark:border-zinc-800 structural-grid"
     >
-      <div className="max-w-6xl mx-auto">
+      <motion.div
+        className="max-w-6xl mx-auto"
+        variants={heroContainerVariants}
+        initial={shouldReduceMotion ? false : "hidden"}
+        animate="visible"
+      >
         {/* Compact Status & Location Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-7 border-b border-zinc-200 dark:border-zinc-800">
+        <motion.div
+          variants={heroItemVariants}
+          className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-7 border-b border-zinc-200 dark:border-zinc-800"
+        >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-500/10 border border-emerald-600/25 dark:border-emerald-500/30 text-xs font-mono font-medium text-emerald-800 dark:text-emerald-300">
             <span
               aria-hidden="true"
@@ -82,32 +97,32 @@ const Header = ({ projectCount = 14 }) => {
             <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Dhaka, BD (UTC+6) • Remote / Hybrid</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Asymmetric 12-Column Engineering Hero */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Primary Column (8 Cols): Direct Role, Concrete Proof, Stack & Focused CTAs */}
           <div className="lg:col-span-8 space-y-5">
-            <div>
+            <motion.div variants={heroLcpItemVariants}>
               <p className="font-mono text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 tracking-wide uppercase mb-2">
                 Full-Stack Software Engineer
               </p>
               <h1 className="fluid-h1 font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50">
                 Niloy Kumar Mohonta
               </h1>
-            </div>
+            </motion.div>
 
-            <div className="space-y-3 max-w-prose">
+            <motion.div variants={heroItemVariants} className="space-y-3 max-w-prose">
               <p className="text-base sm:text-lg text-zinc-900 dark:text-zinc-100 font-medium leading-relaxed">
                 Shipping production SaaS platforms, multi-tenant RBAC auth systems, and high-throughput web applications with Next.js, TypeScript, Node.js/NestJS, PostgreSQL, and MongoDB.
               </p>
               <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 Currently Full-Stack Engineer at <strong className="font-semibold text-zinc-900 dark:text-zinc-200">ScholarPASS</strong>; previously engineered core search and scheduling interfaces at <strong className="font-semibold text-zinc-900 dark:text-zinc-200">TripBooking.ai</strong> (cutting LCP from 3.2s to 1.5s) and <strong className="font-semibold text-zinc-900 dark:text-zinc-200">TutorsPlan</strong>.
               </p>
-            </div>
+            </motion.div>
 
             {/* Core Production Stack Chips */}
-            <div className="pt-1">
+            <motion.div variants={heroItemVariants} className="pt-1">
               <div className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
                 Core Production Stack
               </div>
@@ -121,37 +136,46 @@ const Header = ({ projectCount = 14 }) => {
                   </span>
                 ))}
               </div>
-            </div>
+            </motion.div>
 
             {/* Focused 3-Action CTA Hierarchy */}
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <a
+            <motion.div variants={heroItemVariants} className="pt-2 flex flex-wrap items-center gap-3">
+              <motion.a
                 href="#projects"
                 onClick={handleExploreProjects}
                 aria-label="Explore Shipped Projects"
-                className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white hover:-translate-y-0.5 text-white dark:text-zinc-950 font-mono font-semibold text-xs sm:text-sm rounded-md shadow-xs interactive-btn"
+                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                whileTap={TACTILE_TAP}
+                transition={TACTILE_SPRING}
+                className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs sm:text-sm rounded-md shadow-xs transition-colors duration-150"
               >
                 <span>View Shipped Work</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
                 href="/niloy.pdf"
                 download="Niloy_Kumar_Mohonta_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Download Resume (PDF)"
-                className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 font-mono font-semibold text-xs sm:text-sm rounded-md interactive-btn"
+                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                whileTap={TACTILE_TAP}
+                transition={TACTILE_SPRING}
+                className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 font-mono font-semibold text-xs sm:text-sm rounded-md transition-colors duration-150"
               >
                 <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0.5" />
                 <span>Resume (PDF)</span>
-              </a>
+              </motion.a>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={handleCopyEmail}
                 aria-label="Copy email address niloykumarmohonta@gmail.com to clipboard"
-                className={`relative overflow-hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] min-w-[144px] rounded-md font-mono font-medium text-xs sm:text-sm border hover:-translate-y-0.5 interactive-btn ${
+                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                whileTap={TACTILE_TAP}
+                transition={TACTILE_SPRING}
+                className={`relative overflow-hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] min-w-[144px] rounded-md font-mono font-medium text-xs sm:text-sm border transition-colors duration-150 ${
                   copied
                     ? "bg-emerald-500/15 border-emerald-600/50 text-emerald-800 dark:text-emerald-300 font-semibold"
                     : "bg-white/70 dark:bg-[#111114]/70 hover:bg-zinc-200/60 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800"
@@ -184,12 +208,12 @@ const Header = ({ projectCount = 14 }) => {
                     </motion.span>
                   )}
                 </AnimatePresence>
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
           </div>
 
           {/* Right Column (4 Cols): Concise Verified Engineer Profile Card */}
-          <div className="lg:col-span-4 w-full">
+          <motion.div variants={heroItemVariants} className="lg:col-span-4 w-full">
             <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-5 space-y-5">
               {/* Identity Header */}
               <div className="flex items-center gap-3.5 pb-4 border-b border-zinc-200 dark:border-zinc-800">
@@ -300,9 +324,9 @@ const Header = ({ projectCount = 14 }) => {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 };

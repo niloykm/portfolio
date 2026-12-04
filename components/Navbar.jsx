@@ -5,7 +5,12 @@ import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X, Sun, Moon, Mail, ArrowUpRight, Search } from "lucide-react";
-import { TAB_LAYOUT_TRANSITION } from "@/lib/motion";
+import {
+  SNAPPY_SPRING,
+  DRAWER_TRANSITION,
+  ICON_SWAP_TRANSITION,
+  TACTILE_TAP,
+} from "@/lib/motion";
 
 const NAV_ITEMS = [
   { href: "#projects", label: "Projects" },
@@ -144,7 +149,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
                   {isHovered && !isActive && (
                     <motion.span
                       layoutId="nav-hover-pill"
-                      transition={TAB_LAYOUT_TRANSITION}
+                      transition={SNAPPY_SPRING}
                       aria-hidden="true"
                       className="absolute inset-0 rounded-md bg-zinc-200/75 dark:bg-zinc-800/80"
                     />
@@ -152,7 +157,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
                   {isActive && (
                     <motion.span
                       layoutId="active-nav-indicator"
-                      transition={TAB_LAYOUT_TRANSITION}
+                      transition={SNAPPY_SPRING}
                       aria-hidden="true"
                       className="absolute inset-0 rounded-md bg-zinc-950 dark:bg-zinc-100"
                     />
@@ -165,51 +170,91 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
 
           {/* Right: Command Palette, Theme Toggle, Direct Contact */}
           <div className="flex items-center gap-2">
-            <button
+            <motion.button
               type="button"
               onClick={onOpenCommandPalette}
+              whileTap={TACTILE_TAP}
               aria-label="Open command palette (Cmd+K)"
-              className="inline-flex items-center gap-2 px-2.5 py-1.5 min-h-[38px] rounded-md bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 interactive-btn"
+              className="inline-flex items-center gap-2 px-2.5 py-1.5 min-h-[38px] rounded-md bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
             >
               <Search className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
               <span className="hidden sm:inline">Search</span>
               <kbd className="font-mono tabular-nums text-[11px] bg-zinc-100 dark:bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 font-semibold text-zinc-700 dark:text-zinc-300">
                 ⌘K
               </kbd>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
               onClick={() => setIsDarkMode(!isDarkMode)}
+              whileTap={TACTILE_TAP}
               aria-label={
                 isDarkMode ? "Switch to light mode" : "Switch to dark mode"
               }
-              className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 interactive-btn"
+              className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 transition-colors duration-150 overflow-hidden"
             >
-              {isDarkMode ? (
-                <Sun className="h-4 w-4 text-zinc-200" />
-              ) : (
-                <Moon className="h-4 w-4 text-zinc-700" />
-              )}
-            </button>
+              <AnimatePresence mode="wait" initial={false}>
+                {isDarkMode ? (
+                  <motion.span
+                    key="sun"
+                    initial={
+                      shouldReduceMotion
+                        ? false
+                        : { opacity: 0, rotate: -45, scale: 0.8 }
+                    }
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={
+                      shouldReduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, rotate: 45, scale: 0.8 }
+                    }
+                    transition={ICON_SWAP_TRANSITION}
+                    className="inline-flex items-center justify-center"
+                  >
+                    <Sun className="h-4 w-4 text-zinc-200" />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="moon"
+                    initial={
+                      shouldReduceMotion
+                        ? false
+                        : { opacity: 0, rotate: -45, scale: 0.8 }
+                    }
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={
+                      shouldReduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, rotate: 45, scale: 0.8 }
+                    }
+                    transition={ICON_SWAP_TRANSITION}
+                    className="inline-flex items-center justify-center"
+                  >
+                    <Moon className="h-4 w-4 text-zinc-700" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
 
-            <a
+            <motion.a
               href="#contact"
               onClick={(e) => {
                 e.preventDefault();
                 handleNavClick("#contact");
               }}
-              className="group hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs rounded-md interactive-btn"
+              whileTap={TACTILE_TAP}
+              className="group hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs rounded-md transition-colors duration-150"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>Get in Touch</span>
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            </motion.a>
 
             {/* Mobile menu button */}
-            <button
+            <motion.button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              whileTap={TACTILE_TAP}
               aria-label={
                 isMobileMenuOpen
                   ? "Close navigation menu"
@@ -217,14 +262,14 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
               }
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-navigation"
-              className="md:hidden p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-800 dark:text-zinc-200 transition-colors duration-150 ease-out active:scale-[0.98]"
+              className="md:hidden p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-800 dark:text-zinc-200 transition-colors duration-150 ease-out"
             >
               {isMobileMenuOpen ? (
                 <X className="h-5 w-5" />
               ) : (
                 <Menu className="h-5 w-5" />
               )}
-            </button>
+            </motion.button>
           </div>
         </div>
       </nav>
@@ -237,7 +282,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              transition={DRAWER_TRANSITION}
               className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 md:hidden"
               onClick={() => setIsMobileMenuOpen(false)}
               aria-hidden="true"
@@ -249,10 +294,10 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
               role="dialog"
               aria-modal="true"
               aria-label="Mobile Navigation"
-              initial={{ x: "100%" }}
-              animate={{ x: "0%" }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { x: "100%" }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { x: "0%" }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { x: "100%" }}
+              transition={DRAWER_TRANSITION}
               className="fixed top-0 right-0 h-full w-[280px] max-w-[85vw] bg-white dark:bg-[#09090b] z-50 md:hidden border-l border-zinc-200 dark:border-zinc-800 flex flex-col justify-between p-5"
             >
               <div>
@@ -263,36 +308,48 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
                       NAVIGATION
                     </span>
                   </div>
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => setIsMobileMenuOpen(false)}
+                    whileTap={TACTILE_TAP}
                     aria-label="Close navigation menu"
-                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 active:scale-[0.98]"
+                    className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300"
                   >
                     <X className="h-4 w-4" />
-                  </button>
+                  </motion.button>
                 </div>
 
                 <nav className="space-y-1.5" aria-label="Mobile Navigation Links">
-                  {NAV_ITEMS.map((item) => {
+                  {NAV_ITEMS.map((item, idx) => {
                     const isActive = activeSection === item.href.substring(1);
                     return (
-                      <a
+                      <motion.div
                         key={item.href}
-                        href={item.href}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleNavClick(item.href);
+                        initial={
+                          shouldReduceMotion ? false : { opacity: 0, x: 12 }
+                        }
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          ...DRAWER_TRANSITION,
+                          delay: shouldReduceMotion ? 0 : 0.05 + idx * 0.04,
                         }}
-                        className={`flex items-center justify-between px-3.5 py-2.5 min-h-[42px] text-sm font-mono font-medium rounded-md transition-colors duration-150 ease-out active:scale-[0.98] ${
-                          isActive
-                            ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold"
-                            : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                        }`}
                       >
-                        <span>{item.label}</span>
-                        <ArrowUpRight className="w-4 h-4 opacity-70" />
-                      </a>
+                        <a
+                          href={item.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleNavClick(item.href);
+                          }}
+                          className={`flex items-center justify-between px-3.5 py-2.5 min-h-[42px] text-sm font-mono font-medium rounded-md transition-colors duration-150 ease-out active:scale-[0.98] ${
+                            isActive
+                              ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold"
+                              : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900"
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          <ArrowUpRight className="w-4 h-4 opacity-70" />
+                        </a>
+                      </motion.div>
                     );
                   })}
                 </nav>

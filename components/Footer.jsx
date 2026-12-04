@@ -12,6 +12,7 @@ import {
   ArrowUp,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { GENTLE_SPRING, TACTILE_TAP } from "@/lib/motion";
 
 const Footer = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -111,11 +112,24 @@ const Footer = () => {
           <motion.button
             type="button"
             onClick={scrollToTop}
+            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+            whileTap={TACTILE_TAP}
             aria-label="Scroll back to top of page"
-            className="fixed bottom-6 right-6 p-2.5 min-w-[40px] min-h-[40px] bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-md border border-zinc-700 dark:border-zinc-300 z-40 flex items-center justify-center transition-transform duration-150 active:scale-[0.98]"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
+            className="fixed bottom-6 right-6 p-2.5 min-w-[40px] min-h-[40px] bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 rounded-md border border-zinc-700 dark:border-zinc-300 z-40 flex items-center justify-center shadow-sm transition-colors duration-150"
+            initial={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.94 }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.94 }
+            }
+            transition={
+              shouldReduceMotion ? { duration: 0.01 } : GENTLE_SPRING
+            }
           >
             <ArrowUp className="w-4 h-4" />
           </motion.button>
