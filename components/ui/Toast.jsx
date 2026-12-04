@@ -36,7 +36,7 @@ export const ToastProvider = ({ children }) => {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-auto sm:w-full sm:max-w-sm z-[100] flex flex-col gap-2 pointer-events-none"
+        className="fixed top-20 left-4 right-4 sm:left-auto sm:right-6 sm:w-full sm:max-w-sm z-[100] flex flex-col gap-2 pointer-events-none"
       >
         <AnimatePresence mode="popLayout">
           {toasts.map((toast) => (
@@ -46,13 +46,13 @@ export const ToastProvider = ({ children }) => {
               initial={
                 shouldReduceMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, y: 12, scale: 0.96 }
+                  : { opacity: 0, y: -12, scale: 0.96 }
               }
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={
                 shouldReduceMotion
                   ? { opacity: 0, transition: { duration: 0.01 } }
-                  : { opacity: 0, y: 8, scale: 0.96, transition: { duration: 0.16 } }
+                  : { opacity: 0, y: -8, scale: 0.96, transition: { duration: 0.16 } }
               }
               transition={
                 shouldReduceMotion ? { duration: 0.01 } : GENTLE_SPRING

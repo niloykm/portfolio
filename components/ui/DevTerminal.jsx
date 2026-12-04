@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
+import { projects as staticProjects } from "@/data/projects";
+import { getPublicProjects } from "@/lib/projects";
 import {
   FILTER_EXIT_TRANSITION,
   MICRO_TRANSITION,
@@ -34,7 +36,7 @@ const QUICK_COMMANDS = [
   "clear",
 ];
 
-const DevTerminal = ({ autoFocusOnMount = false }) => {
+const DevTerminal = ({ autoFocusOnMount = false, workData = [] }) => {
   const shouldReduceMotion = useReducedMotion();
   const [history, setHistory] = useState([
     {
@@ -272,91 +274,61 @@ const DevTerminal = ({ autoFocusOnMount = false }) => {
           </div>
         );
 
-      case "projects":
+      case "projects": {
+        const allPublic = getPublicProjects(
+          workData && workData.length > 0 ? workData : staticProjects
+        );
+        const featuredList = allPublic.filter((p) => p.featured);
+        const displayProjects = (
+          featuredList.length > 0 ? featuredList : allPublic
+        ).slice(0, 6);
+
         return (
           <div className="space-y-2.5 text-xs sm:text-sm break-words pl-3 border-l border-emerald-500/50">
             <div className="text-emerald-400 font-bold">
-              Featured Production &amp; Full-Stack Systems:
+              Featured Production &amp; Full-Stack Systems ({allPublic.length} total):
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-md bg-zinc-900 border border-zinc-800">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-white font-bold">1. ScholarPASS</span>
-                  <span className="text-xs text-emerald-400">Next.js • Node • MongoDB</span>
-                </div>
-                <div className="flex flex-wrap gap-3 mt-1.5 text-xs">
-                  <a
-                    href="https://www.scholarpass.com/home"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-emerald-400 hover:underline inline-flex items-center gap-1"
+              {displayProjects.map((project, idx) => {
+                const liveUrl = project.liveUrl || project.url;
+                const domainLabel = liveUrl
+                  ? liveUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+                  : "";
+                const stackPreview = (project.techStack || []).slice(0, 3).join(" • ");
+                return (
+                  <div
+                    key={project.id || project.slug || idx}
+                    className="p-2.5 rounded-md bg-zinc-900 border border-zinc-800"
                   >
-                    <span>scholarpass.com</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                  <span className="text-zinc-400">Multi-tenant LMS</span>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-md bg-zinc-900 border border-zinc-800">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-white font-bold">2. TripBooking.ai</span>
-                  <span className="text-xs text-emerald-400">Next.js • TypeScript • REST</span>
-                </div>
-                <div className="flex flex-wrap gap-3 mt-1.5 text-xs">
-                  <a
-                    href="https://www.tripbooking.ai/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-emerald-400 hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>tripbooking.ai</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                  <span className="text-zinc-400">LCP 3.2s → 1.5s</span>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-md bg-zinc-900 border border-zinc-800">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-white font-bold">3. NewCare</span>
-                  <span className="text-xs text-emerald-400">Next.js • NestJS • PostgreSQL</span>
-                </div>
-                <div className="flex flex-wrap gap-3 mt-1.5 text-xs">
-                  <a
-                    href="https://newcare.vercel.app/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-emerald-400 hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>newcare.vercel.app</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                  <span className="text-zinc-400">3-Tier JWT RBAC</span>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-md bg-zinc-900 border border-zinc-800">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-white font-bold">4. Niloy Inventory</span>
-                  <span className="text-xs text-emerald-400">Next.js 15 • Express • MongoDB</span>
-                </div>
-                <div className="flex flex-wrap gap-3 mt-1.5 text-xs">
-                  <a
-                    href="https://niloyinventory.vercel.app/dashboard"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-emerald-400 hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>niloyinventory.vercel.app</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                  <span className="text-zinc-400">Atomic SKU Ledger</span>
-                </div>
-              </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-white font-bold">
+                        {idx + 1}. {project.title}
+                      </span>
+                      <span className="text-xs text-emerald-400">
+                        {stackPreview}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-3 mt-1.5 text-xs">
+                      {liveUrl && (
+                        <a
+                          href={liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-400 hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>{domainLabel}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                      <span className="text-zinc-400">{project.category}</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         );
+      }
 
       case "cat resume":
         return (

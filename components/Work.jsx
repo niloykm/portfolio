@@ -4,7 +4,8 @@ import { assets } from "@/assets/assets";
 import { projects as defaultProjects, filterCategories } from "@/data/projects";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
+import { isPublicProject } from "@/lib/projects";
 import {
   FILTER_EXIT_TRANSITION,
   MICRO_TRANSITION,
@@ -34,26 +35,6 @@ import {
   ExternalLink,
 } from "lucide-react";
 import ProjectModal from "@/components/ui/ProjectModal";
-
-function isPublicProject(project) {
-  if (!project) return false;
-  const id = (project.id || "").toLowerCase();
-  const slug = (project.slug || "").toLowerCase();
-  const url = (project.url || "").toLowerCase();
-  const liveUrl = (project.liveUrl || "").toLowerCase();
-  return (
-    id !== "tithyniloy" &&
-    slug !== "tithyniloy" &&
-    id !== "vt" &&
-    slug !== "vt" &&
-    id !== "portfolio" &&
-    slug !== "portfolio" &&
-    !url.includes("tithyniloy") &&
-    !liveUrl.includes("tithyniloy") &&
-    !url.includes("niloykm.vercel.app") &&
-    !liveUrl.includes("niloykm.vercel.app")
-  );
-}
 
 function getProjectDomainCategory(project) {
   if (project.filterCategory) return project.filterCategory;
@@ -101,6 +82,22 @@ const Work = ({
     });
     return counts;
   }, [publicProjects]);
+
+  useEffect(() => {
+    if (!activeStackTag || activeCategory === "All") return;
+    const hasMatchInCategory = publicProjects.some((project) => {
+      const matchesCat = getProjectDomainCategory(project) === activeCategory;
+      const matchesTag =
+        Array.isArray(project.techStack) &&
+        project.techStack.some((t) =>
+          t.toLowerCase().includes(activeStackTag.toLowerCase())
+        );
+      return matchesCat && matchesTag;
+    });
+    if (!hasMatchInCategory) {
+      setActiveCategory("All");
+    }
+  }, [activeStackTag, activeCategory, publicProjects]);
 
   const filteredProjects = useMemo(() => {
     return publicProjects.filter((project) => {
@@ -308,7 +305,7 @@ const Work = ({
         </AnimatePresence>
 
         {/* Primary Balanced 2-Column Showcase Grid */}
-        <Reveal>
+        <div>
           <AnimatePresence mode="wait" initial={false}>
             {featuredProjects.length === 0 ? (
               <motion.div
@@ -389,12 +386,17 @@ const Work = ({
                   >
                     <div>
                       {/* 16:9 Preview Frame with High-Contrast Opaque Badges & Shared VT Anchor */}
-                      <div
+                      <button
+                        type="button"
                         ref={(el) => {
                           if (el) previewRefs.current.set(projectId, el);
                           else previewRefs.current.delete(projectId);
                         }}
-                        className="relative h-52 sm:h-56 w-full overflow-hidden bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800"
+                        onClick={() =>
+                          handleOpenSpecs(project, projectImg, teardown, techList)
+                        }
+                        aria-label={`Preview ${project.title} technical teardown`}
+                        className="relative block h-52 sm:h-56 w-full text-left overflow-hidden bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 cursor-pointer focus-visible:ring-inset"
                       >
                         {!hasImageError && projectImg ? (
                           <Image
@@ -425,7 +427,7 @@ const Work = ({
                         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/15 to-zinc-950/30 pointer-events-none" />
 
                         {/* Solid High-Contrast Top Badges */}
-                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10 pointer-events-none">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded bg-zinc-950 text-zinc-100 border border-zinc-700">
                               {indexLabel}
@@ -436,18 +438,24 @@ const Work = ({
                           </div>
                         </div>
 
-                        {/* Bottom Live Domain Pill */}
-                        {liveUrl && (
-                          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between z-10 pointer-events-none">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-200 bg-zinc-950/95 px-2.5 py-1 rounded border border-zinc-700 max-w-full">
+                        {/* Bottom Live Domain Pill + Desktop Hover Teardown Hint */}
+                        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 z-10 pointer-events-none">
+                          {liveUrl ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-200 bg-zinc-950/95 px-2.5 py-1 rounded border border-zinc-700 max-w-[75%]">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
                               <span className="truncate">
                                 {liveUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
                               </span>
                             </span>
-                          </div>
-                        )}
-                      </div>
+                          ) : (
+                            <span />
+                          )}
+                          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-mono font-semibold text-zinc-100 bg-zinc-950/95 px-2.5 py-1 rounded border border-zinc-700 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex-shrink-0">
+                            <span>Teardown</span>
+                            <ArrowUpRight className="w-3 h-3 text-emerald-400" />
+                          </span>
+                        </div>
+                      </button>
 
                       {/* Structured Engineering Summary */}
                       <div className="p-5 sm:p-6 space-y-4">
@@ -545,11 +553,11 @@ const Work = ({
               </motion.div>
             )}
           </AnimatePresence>
-        </Reveal>
+        </div>
 
         {/* Compact Archive of Additional Shipped Deployments (Only in unfiltered "All" view) */}
         {!isFilteredView && archiveProjects.length > 0 && (
-          <Reveal className="mt-10">
+          <div className="mt-10">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50 tracking-tight">
@@ -703,7 +711,7 @@ const Work = ({
                 </MotionButton>
               </div>
             )}
-          </Reveal>
+          </div>
         )}
 
         {/* Bottom Deployments & Direct Inquiry Strip */}

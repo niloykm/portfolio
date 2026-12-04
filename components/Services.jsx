@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useReducedMotion } from "framer-motion";
 import {
   CheckCircle2,
@@ -9,6 +10,8 @@ import {
   Gauge,
 } from "lucide-react";
 import { TACTILE_SPRING } from "@/lib/motion";
+import { projects as staticProjects } from "@/data/projects";
+import { getPublicProjects } from "@/lib/projects";
 import {
   InteractiveChip,
   Reveal,
@@ -74,28 +77,75 @@ const ARCHITECTURAL_DOMAINS = [
 const STACK_SPECIFICATION_ROWS = [
   {
     category: "Languages & Core",
-    items: ["TypeScript", "JavaScript (ES2024)", "Node.js", "SQL", "C++", "HTML5 / CSS3"],
+    items: [
+      { label: "TypeScript", query: "TypeScript" },
+      { label: "JavaScript (ES2024)", query: null },
+      { label: "Node.js", query: "Node.js" },
+      { label: "SQL", query: "PostgreSQL" },
+      { label: "C++", query: null },
+      { label: "HTML5 / CSS3", query: null },
+    ],
   },
   {
     category: "Frontend",
-    items: ["Next.js", "React 19", "Tailwind CSS", "Framer Motion", "Zustand", "Redux Toolkit"],
+    items: [
+      { label: "Next.js", query: "Next.js" },
+      { label: "React 19", query: "React" },
+      { label: "Tailwind CSS", query: "Tailwind" },
+      { label: "Framer Motion", query: "Framer" },
+      { label: "Zustand", query: "Zustand" },
+      { label: "Vite", query: "Vite" },
+    ],
   },
   {
     category: "Backend & Auth",
-    items: ["NestJS", "Express.js", "REST APIs", "JWT / OAuth 2.0", "WebSockets"],
+    items: [
+      { label: "NestJS", query: "NestJS" },
+      { label: "Express.js", query: "Express" },
+      { label: "REST APIs", query: "REST APIs" },
+      { label: "JWT / OAuth 2.0", query: "JWT" },
+      { label: "WebSockets", query: null },
+    ],
   },
   {
     category: "Databases & ORMs",
-    items: ["PostgreSQL", "MongoDB", "Prisma", "TypeORM", "Mongoose"],
+    items: [
+      { label: "PostgreSQL", query: "PostgreSQL" },
+      { label: "MongoDB", query: "MongoDB" },
+      { label: "Prisma", query: "Prisma" },
+      { label: "Mongoose", query: "Mongoose" },
+      { label: "Supabase", query: "Supabase" },
+      { label: "TypeORM", query: null },
+    ],
   },
   {
     category: "DevOps & QA",
-    items: ["Docker", "GitHub Actions", "Playwright", "Linux / Bash", "Vercel"],
+    items: [
+      { label: "Docker", query: "Docker" },
+      { label: "Playwright", query: "Playwright" },
+      { label: "GitHub Actions", query: null },
+      { label: "Linux / Bash", query: null },
+      { label: "Vercel", query: null },
+    ],
   },
 ];
 
-const Services = ({ onSelectStackTag }) => {
+const Services = ({ onSelectStackTag, workData = [] }) => {
   const shouldReduceMotion = useReducedMotion();
+  const publicProjects = useMemo(
+    () => getPublicProjects(workData && workData.length > 0 ? workData : staticProjects),
+    [workData]
+  );
+
+  const countMatchingProjects = (query) => {
+    if (!query) return 0;
+    const lower = query.toLowerCase();
+    return publicProjects.filter(
+      (project) =>
+        Array.isArray(project.techStack) &&
+        project.techStack.some((t) => t.toLowerCase().includes(lower))
+    ).length;
+  };
 
   return (
     <section
@@ -137,16 +187,16 @@ const Services = ({ onSelectStackTag }) => {
                 className="rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 interactive-card-surface p-5 sm:p-6 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-200 dark:border-zinc-800">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-start justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-200 dark:border-zinc-800">
+                    <div className="flex items-start gap-2.5 min-w-0">
                       <div className="p-2 rounded-md bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 flex-shrink-0">
                         <Icon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       </div>
-                      <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+                      <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400 leading-snug break-words pt-0.5">
                         {domain.tag}
                       </span>
                     </div>
-                    <span className="font-mono tabular-nums text-xs font-bold text-zinc-500 dark:text-zinc-400 flex-shrink-0">
+                    <span className="font-mono tabular-nums text-xs font-bold text-zinc-500 dark:text-zinc-400 flex-shrink-0 pt-0.5">
                       {domain.num}
                     </span>
                   </div>
@@ -183,7 +233,7 @@ const Services = ({ onSelectStackTag }) => {
               Production Stack Matrix
             </span>
             <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
-              Select a technology to filter projects
+              Select a counted technology to filter projects
             </span>
           </div>
 
@@ -197,15 +247,33 @@ const Services = ({ onSelectStackTag }) => {
                   {row.category}
                 </div>
                 <div className="md:col-span-9 flex flex-wrap gap-1.5">
-                  {row.items.map((tech) => (
-                    <InteractiveChip
-                      key={tech}
-                      onClick={() => onSelectStackTag?.(tech.split(" ")[0])}
-                      className="font-mono text-xs px-2.5 py-1 rounded-md bg-white dark:bg-[#09090b] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 hover:border-zinc-950 dark:hover:border-zinc-100 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors duration-150"
-                    >
-                      {tech}
-                    </InteractiveChip>
-                  ))}
+                  {row.items.map((item) => {
+                    const matchCount = countMatchingProjects(item.query);
+                    if (matchCount > 0 && item.query) {
+                      return (
+                        <InteractiveChip
+                          key={item.label}
+                          onClick={() => onSelectStackTag?.(item.query)}
+                          aria-label={`Filter projects by ${item.label} (${matchCount} projects)`}
+                          className="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-md bg-white dark:bg-[#09090b] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 hover:border-zinc-950 dark:hover:border-zinc-100 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors duration-150"
+                        >
+                          <span>{item.label}</span>
+                          <span className="tabular-nums text-[11px] opacity-70">
+                            {matchCount}
+                          </span>
+                        </InteractiveChip>
+                      );
+                    }
+
+                    return (
+                      <span
+                        key={item.label}
+                        className="inline-flex items-center font-mono text-xs px-2.5 py-1 rounded-md bg-zinc-100/80 dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800/80"
+                      >
+                        {item.label}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             ))}

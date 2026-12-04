@@ -172,4 +172,51 @@ test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Veri
       expect(overflow).toBe(false);
     }
   });
+
+  test("should keep /api/github-stats liveDeployments synced, support Hero stack filtering, avoid dead-end Stack Matrix buttons, and avoid footer button overlap", async ({
+    page,
+    request,
+  }) => {
+    const consoleErrors = [];
+    const failedRequests = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("requestfailed", (req) => {
+      failedRequests.push(`${req.url()} -> ${req.failure()?.errorText}`);
+    });
+
+    const statsRes = await request.get("/api/github-stats");
+    expect(statsRes.ok()).toBe(true);
+    const statsJson = await statsRes.json();
+    expect(statsJson.liveDeployments).toBe(portfolioData.workData.length);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    expect(consoleErrors).toEqual([]);
+    expect(failedRequests).toEqual([]);
+
+    // Clicking a Hero core stack chip filters #projects
+    const hero = page.locator("#top");
+    await hero.getByRole("button", { name: /Filter shipped projects by NestJS/i }).click();
+    const projectsSection = page.locator("#projects");
+    await expect(projectsSection).toContainText(/Filtered by stack:\s*NestJS/i);
+
+    // Clear filter
+    await projectsSection.getByRole("button", { name: /Clear NestJS stack filter/i }).click();
+
+    // Zero dead-end filter buttons for TypeORM or WebSockets in #services
+    const services = page.locator("#services");
+    await expect(services.getByRole("button", { name: /TypeORM/i })).toHaveCount(0);
+    await expect(services.getByRole("button", { name: /WebSockets/i })).toHaveCount(0);
+
+    // On mobile 390x844 at footer, floating Back-to-Top button hides when footer is in view
+    await page.setViewportSize({ width: 390, height: 844 });
+    const footer = page.locator("footer");
+    await footer.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await expect(page.getByRole("button", { name: "Scroll back to top of page" })).toHaveCount(0);
+    await expect(footer.getByRole("button", { name: "Back to top of page" })).toBeVisible();
+  });
 });

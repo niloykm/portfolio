@@ -179,6 +179,5 @@ export const socialLinks = [
     name: "linkedin",
     url: "https://www.linkedin.com/in/niloykumarmohonta000/",
   },
-  { name: "twitter", url: "https://x.com/niloykmohonta" },
-  { name: "facebook", url: "https://www.facebook.com/niloykumarmohonta000" },
+  { name: "x", url: "https://x.com/niloykmohonta" },
 ];

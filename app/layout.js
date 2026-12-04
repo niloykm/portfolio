@@ -105,7 +105,6 @@ const jsonLd = {
     "https://github.com/niloykm",
     "https://www.linkedin.com/in/niloykumarmohonta000/",
     "https://x.com/niloykmohonta",
-    "https://www.facebook.com/niloykumarmohonta000",
   ],
 };
 

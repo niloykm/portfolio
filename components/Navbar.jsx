@@ -1,7 +1,5 @@
 "use client";
 
-import { assets } from "@/assets/assets";
-import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X, Sun, Moon, Mail, ArrowUpRight, Search } from "lucide-react";
@@ -14,6 +12,7 @@ import {
   smoothScrollTo,
 } from "@/lib/motion";
 import { MotionButton, MotionLink } from "@/components/ui/MotionPrimitives";
+import BrandMark from "@/components/ui/BrandMark";
 
 const NAV_ITEMS = [
   { href: "#projects", label: "Projects" },
@@ -22,12 +21,15 @@ const NAV_ITEMS = [
   { href: "#contact", label: "Contact" },
 ];
 
+const SECTION_IDS = ["projects", "about", "services", "contact"];
+
 const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [hoveredNav, setHoveredNav] = useState(null);
   const mobileMenuRef = useRef(null);
+  const scrollLockUntilRef = useRef(0);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -36,6 +38,11 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
       if (!ticking) {
         requestAnimationFrame(() => {
           setIsScrolled(window.scrollY > 20);
+
+          if (Date.now() < scrollLockUntilRef.current) {
+            ticking = false;
+            return;
+          }
 
           if (window.scrollY < 180) {
             setActiveSection("");
@@ -52,25 +59,33 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
             return;
           }
 
-          const sections = ["projects", "about", "services", "contact"];
-          const currentSection = sections.find((section) => {
+          let nextSection = "";
+          for (const section of SECTION_IDS) {
             const element = document.getElementById(section);
-            if (element) {
-              const rect = element.getBoundingClientRect();
-              return rect.top <= 180 && rect.bottom >= 140;
+            if (element && element.getBoundingClientRect().top <= 160) {
+              nextSection = section;
             }
-            return false;
-          });
-          if (currentSection) setActiveSection(currentSection);
+          }
+          if (nextSection) setActiveSection(nextSection);
           ticking = false;
         });
         ticking = true;
       }
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobileMenuOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -84,6 +99,10 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
 
   const handleNavClick = (href) => {
     setIsMobileMenuOpen(false);
+    if (href.startsWith("#")) {
+      scrollLockUntilRef.current = Date.now() + 650;
+      setActiveSection(href === "#top" ? "" : href.substring(1));
+    }
     smoothScrollTo(href, shouldReduceMotion);
   };
 
@@ -109,18 +128,13 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
             }}
             className="flex-shrink-0 inline-flex items-center gap-2.5 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
           >
-            <Image
-              src={assets.logoNiloy}
-              alt="Niloy's Logo"
-              className="h-7 w-auto filter dark:brightness-110"
-              priority
-            />
-            <span className="hidden sm:inline-block font-mono text-xs sm:text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            <BrandMark className="w-7 h-7 flex-shrink-0" />
+            <span className="font-mono text-xs sm:text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               niloy.km
             </span>
           </MotionLink>
 
-          {/* Center: Clean 4-Item Section Navigation with Sliding Hover & Active Pill */}
+          {/* Center: Clean 4-Item Section Navigation with Subtle Surface & Emerald Active Indicator */}
           <div
             className="hidden md:flex items-center gap-1"
             onMouseLeave={() => setHoveredNav(null)}
@@ -142,10 +156,10 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
                   }}
                   whileTap={shouldReduceMotion ? undefined : TACTILE_TAP}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative px-3.5 py-2 text-xs font-mono font-medium rounded-md transition-colors duration-150 ${
+                  className={`relative px-3.5 py-2 text-xs font-mono rounded-md transition-colors duration-150 ${
                     isActive
-                      ? "text-white dark:text-zinc-950 font-semibold"
-                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50"
+                      ? "bg-zinc-900/[0.06] dark:bg-zinc-100/[0.08] text-zinc-950 dark:text-zinc-50 font-semibold"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 font-medium"
                   }`}
                 >
                   {isHovered && !isActive && (
@@ -161,7 +175,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
                       layoutId="active-nav-indicator"
                       transition={SNAPPY_SPRING}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-md bg-zinc-950 dark:bg-zinc-100"
+                      className="absolute inset-x-2.5 bottom-0.5 h-[2px] rounded-full bg-emerald-600 dark:bg-emerald-400"
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>
@@ -180,7 +194,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
             >
               <Search className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="font-mono tabular-nums text-[11px] bg-zinc-100 dark:bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 font-semibold text-zinc-700 dark:text-zinc-300">
+              <kbd className="hidden sm:inline-block font-mono tabular-nums text-[11px] bg-zinc-100 dark:bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 font-semibold text-zinc-700 dark:text-zinc-300">
                 ⌘K
               </kbd>
             </MotionButton>

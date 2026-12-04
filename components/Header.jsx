@@ -13,8 +13,10 @@ import {
 import {
   MotionButton,
   MotionLink,
+  InteractiveChip,
   StateSwap,
 } from "@/components/ui/MotionPrimitives";
+import XIcon from "@/components/ui/XIcon";
 import {
   Mail,
   ArrowRight,
@@ -22,7 +24,6 @@ import {
   Check,
   Github,
   Linkedin,
-  Twitter,
   Download,
   ArrowUpRight,
   MapPin,
@@ -42,7 +43,7 @@ const CORE_STACK = [
   "Docker",
 ];
 
-const Header = ({ projectCount = 14 }) => {
+const Header = ({ projectCount = 22, onSelectStackTag }) => {
   const shouldReduceMotion = useReducedMotion();
   const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
@@ -123,19 +124,21 @@ const Header = ({ projectCount = 14 }) => {
               </p>
             </motion.div>
 
-            {/* Core Production Stack Chips */}
+            {/* Core Production Stack Chips (1-click project filter) */}
             <motion.div variants={heroItemVariants} className="pt-1">
               <div className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
                 Core Production Stack
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {CORE_STACK.map((tech) => (
-                  <span
+                  <InteractiveChip
                     key={tech}
-                    className="text-xs font-mono font-medium px-2.5 py-1 bg-white dark:bg-[#111114] text-zinc-800 dark:text-zinc-200 rounded-md border border-zinc-200 dark:border-zinc-800"
+                    onClick={() => onSelectStackTag?.(tech)}
+                    aria-label={`Filter shipped projects by ${tech}`}
+                    className="text-xs font-mono font-medium px-2.5 py-1 bg-white dark:bg-[#111114] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 hover:border-zinc-950 dark:hover:border-zinc-100 text-zinc-800 dark:text-zinc-200 rounded-md border border-zinc-200 dark:border-zinc-800 transition-colors duration-150"
                   >
                     {tech}
-                  </span>
+                  </InteractiveChip>
                 ))}
               </div>
             </motion.div>
@@ -155,10 +158,9 @@ const Header = ({ projectCount = 14 }) => {
 
               <MotionLink
                 href="/niloy.pdf"
-                download="Niloy_Kumar_Mohonta_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Download Resume (PDF)"
+                aria-label="View or Download Resume (PDF)"
                 hover={{ y: -2 }}
                 className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 font-mono font-semibold text-xs sm:text-sm rounded-md transition-colors duration-150"
               >
@@ -292,10 +294,10 @@ const Header = ({ projectCount = 14 }) => {
                     href="https://x.com/niloykmohonta"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Visit Niloy's X (Twitter) profile"
+                    aria-label="Visit Niloy's X profile"
                     className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
                   >
-                    <Twitter className="w-4 h-4" />
+                    <XIcon className="w-3.5 h-3.5" />
                   </MotionLink>
                   <MotionLink
                     href="mailto:niloykumarmohonta@gmail.com"

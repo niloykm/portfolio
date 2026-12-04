@@ -1,22 +1,18 @@
 "use client";
 
-import { assets, socialLinks } from "@/assets/assets";
+import { socialLinks } from "@/assets/assets";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import Image from "next/image";
-import {
-  Mail,
-  Github,
-  Linkedin,
-  Twitter,
-  Facebook,
-  ArrowUp,
-} from "lucide-react";
-import { useState, useEffect } from "react";
+import { Mail, Github, Linkedin, ArrowUp } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { TACTILE_SPRING, TACTILE_TAP, smoothScrollTo } from "@/lib/motion";
-import { MotionLink } from "@/components/ui/MotionPrimitives";
+import { MotionButton, MotionLink } from "@/components/ui/MotionPrimitives";
+import BrandMark from "@/components/ui/BrandMark";
+import XIcon from "@/components/ui/XIcon";
 
 const Footer = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
+  const footerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -31,15 +27,31 @@ const Footer = () => {
       }
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsFooterVisible(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const socialIcons = {
     github: Github,
     linkedin: Linkedin,
-    twitter: Twitter,
-    facebook: Facebook,
+    x: XIcon,
+    twitter: XIcon,
   };
 
   const scrollToTop = () => {
@@ -48,17 +60,14 @@ const Footer = () => {
 
   return (
     <footer
+      ref={footerRef}
       aria-label="Footer"
       className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#09090b]"
     >
       <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-3">
-            <Image
-              src={assets.logoNiloy}
-              alt="Niloy's Logo"
-              className="h-7 w-auto filter dark:brightness-110 flex-shrink-0"
-            />
+            <BrandMark className="w-7 h-7 flex-shrink-0" />
             <div>
               <div className="font-mono text-xs sm:text-sm font-bold text-zinc-950 dark:text-zinc-50">
                 Niloy Kumar Mohonta
@@ -82,13 +91,14 @@ const Footer = () => {
             <div className="flex items-center gap-1.5">
               {socialLinks.map((site, index) => {
                 const Icon = socialIcons[site.name.toLowerCase()] || Mail;
+                const labelName = site.name.toLowerCase() === "x" ? "X" : site.name;
                 return (
                   <MotionLink
                     key={index}
                     href={site.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Visit Niloy's ${site.name} profile`}
+                    aria-label={`Visit Niloy's ${labelName} profile`}
                     className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center bg-zinc-50 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 rounded-md text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
                   >
                     <Icon className="w-4 h-4" />
@@ -99,14 +109,25 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-xs text-zinc-600 dark:text-zinc-400 tabular-nums">
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-xs text-zinc-600 dark:text-zinc-400 tabular-nums">
           <p>© {new Date().getFullYear()} Niloy Kumar Mohonta. All rights reserved.</p>
-          <p>Built with Next.js, TypeScript &amp; Tailwind CSS</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p>Built with Next.js, TypeScript &amp; Tailwind CSS</p>
+            <MotionButton
+              type="button"
+              onClick={scrollToTop}
+              aria-label="Back to top of page"
+              className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#111114] text-zinc-800 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
+            >
+              <span>Top</span>
+              <ArrowUp className="w-3.5 h-3.5 transition-transform duration-150 ease-out group-hover:-translate-y-0.5" />
+            </MotionButton>
+          </div>
         </div>
       </div>
 
       <AnimatePresence>
-        {showBackToTop && (
+        {showBackToTop && !isFooterVisible && (
           <motion.button
             type="button"
             onClick={scrollToTop}

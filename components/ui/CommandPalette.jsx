@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
 import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
+import { getPublicProjects } from "@/lib/projects";
 import {
   MODAL_TRANSITION,
   SNAPPY_SPRING,
@@ -73,9 +74,15 @@ const CommandPalette = ({
 
   useEffect(() => {
     if (isOpen) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
       setQuery("");
       setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 40);
+      const timer = setTimeout(() => inputRef.current?.focus(), 40);
+      return () => {
+        clearTimeout(timer);
+        document.body.style.overflow = prevOverflow;
+      };
     }
   }, [isOpen]);
 
@@ -212,25 +219,7 @@ const CommandPalette = ({
       action: () => handleSelectStackFilter(tag),
     }));
 
-    const projectItems = workData
-      .filter((project) => {
-        const id = (project.id || "").toLowerCase();
-        const slug = (project.slug || "").toLowerCase();
-        const url = (project.url || "").toLowerCase();
-        const liveUrl = (project.liveUrl || "").toLowerCase();
-        return (
-          id !== "tithyniloy" &&
-          slug !== "tithyniloy" &&
-          id !== "vt" &&
-          slug !== "vt" &&
-          id !== "portfolio" &&
-          slug !== "portfolio" &&
-          !url.includes("tithyniloy") &&
-          !liveUrl.includes("tithyniloy") &&
-          !url.includes("niloykm.vercel.app") &&
-          !liveUrl.includes("niloykm.vercel.app")
-        );
-      })
+    const projectItems = getPublicProjects(workData)
       .map((project, idx) => {
         const stackStr = (project.techStack || []).slice(0, 4).join(" • ");
         const liveUrl = project.liveUrl || project.url;
@@ -337,7 +326,7 @@ const CommandPalette = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Jump to section, filter by stack (Next.js, NestJS), or copy email..."
+                placeholder="Search sections, stack, or projects..."
                 className="w-full bg-transparent text-xs sm:text-sm text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:outline-none font-mono"
               />
               <MotionButton
@@ -430,7 +419,7 @@ const CommandPalette = ({
             </div>
 
             {/* Footer Tip */}
-            <div className="flex items-center justify-between px-4 py-2 bg-zinc-50 dark:bg-[#111114] border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-zinc-50 dark:bg-[#111114] border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 font-mono">
               <div className="flex items-center gap-2">
                 <span>Navigate</span>
                 <kbd className="px-1.5 py-0.5 bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded text-xs">
@@ -441,9 +430,10 @@ const CommandPalette = ({
                   ↵
                 </kbd>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Command className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                <span>Command Palette (⌘K)</span>
+              <div className="flex items-center gap-1.5 whitespace-nowrap">
+                <Command className="w-3 h-3 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                <span className="hidden sm:inline">Command Palette</span>
+                <span>(⌘K)</span>
               </div>
             </div>
           </motion.div>

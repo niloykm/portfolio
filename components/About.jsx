@@ -81,14 +81,18 @@ const EXPERIENCE_TIMELINE = [
   },
 ];
 
-const About = ({ projectCount = 14 }) => {
+const About = ({
+  projectCount = 22,
+  initialGithubStats = FALLBACK_METRICS,
+  workData = [],
+}) => {
   const shouldReduceMotion = useReducedMotion();
   const [timeString, setTimeString] = useState("");
   const [mounted, setMounted] = useState(false);
   const [activeConsole, setActiveConsole] = useState(false);
   const [userToggledConsole, setUserToggledConsole] = useState(false);
 
-  const githubStats = useGitHubStats(FALLBACK_METRICS);
+  const githubStats = useGitHubStats(initialGithubStats);
 
   useEffect(() => {
     setMounted(true);
@@ -275,7 +279,7 @@ const About = ({ projectCount = 14 }) => {
                   <div className="font-mono text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     <AnimatedCounter
                       value={projectCount}
-                      fallbackValue={14}
+                      fallbackValue={22}
                     />
                   </div>
                   <div className="font-mono text-xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -373,7 +377,10 @@ const About = ({ projectCount = 14 }) => {
               }
               className="mt-8"
             >
-              <DevTerminal autoFocusOnMount={userToggledConsole} />
+              <DevTerminal
+                autoFocusOnMount={userToggledConsole}
+                workData={workData}
+              />
             </motion.div>
           )}
         </AnimatePresence>
