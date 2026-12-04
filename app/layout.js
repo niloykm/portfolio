@@ -112,8 +112,7 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('theme');
-    var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-    if (saved === 'light' || (!saved && prefersLight)) {
+    if (saved === 'light') {
       document.documentElement.classList.remove('dark');
     } else {
       document.documentElement.classList.add('dark');

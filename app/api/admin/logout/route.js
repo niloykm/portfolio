@@ -6,7 +6,10 @@ export async function POST() {
     const cookieStore = await cookies();
     cookieStore.delete("admin_token");
     return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json(
+      { success: false, error: "Logout failed." },
+      { status: 500 }
+    );
   }
 }

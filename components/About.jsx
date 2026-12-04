@@ -170,7 +170,11 @@ const About = ({
               </MotionLink>
             </div>
 
-            <StaggerGroup className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#111114] overflow-hidden">
+            <StaggerGroup
+              stagger={0.04}
+              delay={0}
+              className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#111114] overflow-hidden"
+            >
               {EXPERIENCE_TIMELINE.map((item, idx) => {
                 const isAcademic = item.organization.includes("University");
                 return (

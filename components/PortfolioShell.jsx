@@ -31,14 +31,7 @@ export default function PortfolioShell({
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
-    const systemPrefersLight = window.matchMedia(
-      "(prefers-color-scheme: light)"
-    ).matches;
-
-    const shouldBeDark = !(
-      savedTheme === "light" ||
-      (!savedTheme && systemPrefersLight)
-    );
+    const shouldBeDark = savedTheme !== "light";
     setIsDarkMode(shouldBeDark);
     document.documentElement.classList.toggle("dark", shouldBeDark);
     setThemeHydrated(true);
@@ -53,11 +46,14 @@ export default function PortfolioShell({
   const handleToggleTheme = (nextValue) => {
     const nextDark =
       typeof nextValue === "function" ? nextValue(isDarkMode) : nextValue;
-    runViewTransition(() => {
-      document.documentElement.classList.toggle("dark", nextDark);
-      localStorage.setItem("theme", nextDark ? "dark" : "light");
-      setIsDarkMode(nextDark);
-    });
+    runViewTransition(
+      () => {
+        document.documentElement.classList.toggle("dark", nextDark);
+        localStorage.setItem("theme", nextDark ? "dark" : "light");
+        setIsDarkMode(nextDark);
+      },
+      { disableCssTransitions: true }
+    );
   };
 
   const handleFilterByStack = (tag) => {

@@ -176,7 +176,11 @@ const Services = ({ onSelectStackTag, workData = [] }) => {
         </Reveal>
 
         {/* 2x2 Architectural Domain Grid */}
-        <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+        <StaggerGroup
+          stagger={0.04}
+          delay={0}
+          className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10"
+        >
           {ARCHITECTURAL_DOMAINS.map((domain) => {
             const Icon = domain.icon;
             return (

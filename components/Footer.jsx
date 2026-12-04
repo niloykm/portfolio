@@ -12,6 +12,8 @@ import XIcon from "@/components/ui/XIcon";
 const Footer = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [isFooterVisible, setIsFooterVisible] = useState(false);
+  const [isContactVisible, setIsContactVisible] = useState(false);
+  const [isFormFocused, setIsFormFocused] = useState(false);
   const footerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -34,17 +36,62 @@ const Footer = () => {
 
   useEffect(() => {
     const el = footerRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    const contactEl =
+      typeof document !== "undefined" ? document.getElementById("contact") : null;
+    if (typeof IntersectionObserver === "undefined") return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsFooterVisible(entry.isIntersecting);
-      },
-      { threshold: 0.05 }
-    );
+    const observers = [];
 
-    observer.observe(el);
-    return () => observer.disconnect();
+    if (el) {
+      const footerObserver = new IntersectionObserver(
+        ([entry]) => {
+          setIsFooterVisible(entry.isIntersecting);
+        },
+        { threshold: 0.05 }
+      );
+      footerObserver.observe(el);
+      observers.push(footerObserver);
+    }
+
+    if (contactEl) {
+      const contactObserver = new IntersectionObserver(
+        ([entry]) => {
+          setIsContactVisible(entry.isIntersecting);
+        },
+        { threshold: 0.08 }
+      );
+      contactObserver.observe(contactEl);
+      observers.push(contactObserver);
+    }
+
+    return () => observers.forEach((observer) => observer.disconnect());
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const isFormControl = (target) => {
+      if (!target || !target.tagName) return false;
+      const tag = target.tagName.toLowerCase();
+      return tag === "input" || tag === "textarea" || tag === "select";
+    };
+
+    const handleFocusIn = (e) => {
+      if (isFormControl(e.target)) {
+        setIsFormFocused(true);
+      }
+    };
+    const handleFocusOut = () => {
+      requestAnimationFrame(() => {
+        setIsFormFocused(isFormControl(document.activeElement));
+      });
+    };
+
+    document.addEventListener("focusin", handleFocusIn);
+    document.addEventListener("focusout", handleFocusOut);
+    return () => {
+      document.removeEventListener("focusin", handleFocusIn);
+      document.removeEventListener("focusout", handleFocusOut);
+    };
   }, []);
 
   const socialIcons = {
@@ -127,14 +174,14 @@ const Footer = () => {
       </div>
 
       <AnimatePresence>
-        {showBackToTop && !isFooterVisible && (
+        {showBackToTop && !isFooterVisible && !isContactVisible && !isFormFocused && (
           <motion.button
             type="button"
             onClick={scrollToTop}
             whileHover={shouldReduceMotion ? undefined : { y: -2 }}
             whileTap={TACTILE_TAP}
             aria-label="Scroll back to top of page"
-            className="group fixed bottom-6 right-6 p-2.5 min-w-[40px] min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 rounded-md border border-zinc-700 dark:border-zinc-300 z-40 flex items-center justify-center shadow-sm transition-colors duration-150"
+            className="group fixed bottom-4 right-4 xl:bottom-6 xl:right-6 p-2.5 min-w-[40px] min-h-[40px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 rounded-md border border-zinc-700 dark:border-zinc-300 z-40 flex items-center justify-center shadow-sm transition-colors duration-150"
             initial={
               shouldReduceMotion
                 ? { opacity: 0 }

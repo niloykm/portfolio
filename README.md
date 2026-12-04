@@ -1,144 +1,94 @@
-# Niloy Kumar Mohonta - Portfolio
+# Niloy Kumar Mohonta — Engineering Portfolio
 
 [![Next.js](https://img.shields.io/badge/next.js-15-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/react-19-blue?style=for-the-badge&logo=react)](https://reactjs.org/)
+[![TypeScript](https://img.shields.io/badge/typescript-5-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/tailwind%20css-3-blue?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![Vercel](https://img.shields.io/badge/vercel-hosted-black?style=for-the-badge&logo=vercel)](https://vercel.com/)
 
-A modern, responsive portfolio website showcasing my skills, services, and projects as a Frontend and Full-Stack Web Developer.
+Full-stack software engineering portfolio showcasing shipped web applications, architectural teardowns, career history, live GitHub telemetry, and direct contact.
 
-**Live Site:** [https://niloykm.vercel.app/](https://niloykm.vercel.app/)
-
-**GitHub Repository:** [https://github.com/niloydiu/portfolio.git](https://github.com/niloydiu/portfolio.git)
-
-## Table of Contents
-
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Development and Build Commands](#development-and-build-commands)
-- [Deployment](#deployment)
-- [Credits and Acknowledgments](#credits-and-acknowledgments)
-- [License](#license)
+- **Live Site:** [https://niloykm.vercel.app/](https://niloykm.vercel.app/)
+- **GitHub Profile:** [https://github.com/niloykm](https://github.com/niloykm)
+- **GitHub Repository:** [https://github.com/niloykm/portfolio.git](https://github.com/niloykm/portfolio.git)
 
 ## Features
 
-- **Responsive Design:** Works seamlessly across various devices (mobile, tablet, desktop).
-- **Dark/Light Mode:** Toggle between dark and light themes with persistent user preferences.
-- **Smooth Animations:** Utilizes `framer-motion` for engaging scroll and motion effects.
-- **Interactive Project Showcase:** Detailed project cards with live site and GitHub links.
-- **Contact Form:** Integrated with web3forms for reliable form submissions with validation and user feedback.
-- **Social Media Links:** Easy access to professional profiles.
-- **Section-Based Layout:** Organized layout with Header, About, Services, Work, Contact, and Footer sections.
-- **Technical Stack:** Built with Next.js 15, React 19, Tailwind CSS, and Google Fonts.
-
-**(Add screenshots of key features here if possible)**
+- **Dark-First Design System:** Built around `DESIGN.md` with Obsidian Slate (`#09090B`) dark mode default, Warm Paper (`#FAFAFA`) light mode, emerald accents, and WCAG AA contrast.
+- **Project Showcase & Teardowns:** Featured production work and filterable shipped systems archive (`data/projects.ts` synchronized with `data/portfolio-data.json`) with Problem → Architecture → Outcome breakdowns.
+- **Verified Telemetry & Career Ledger:** Live GitHub repository metrics (`@niloykm`) via ISR and an opt-in interactive workstation CLI (`skills`, `projects`, `cat resume`).
+- **Command Palette & Navigation:** Keyboard-accessible command palette (`Cmd+K` / `Ctrl+K`), stack tag filtering, and reduced-motion compliant Framer Motion transitions.
+- **Validated Contact & Resume:** Web3Forms inquiry form with client-side validation plus downloadable PDF resume (`/niloy.pdf`).
 
 ## Installation
 
-1.  **Clone the repository:**
+1. **Clone the repository:**
 
-    ```bash
-    git clone [https://github.com/niloydiu/portfolio.git](https://github.com/niloydiu/portfolio.git)
-    ```
+   ```bash
+   git clone https://github.com/niloykm/portfolio.git
+   ```
 
-2.  **Navigate to the project directory:**
+2. **Navigate to the project directory:**
 
-    ```bash
-    cd portfolio
-    ```
+   ```bash
+   cd portfolio
+   ```
 
-3.  **Install dependencies using npm:**
+3. **Install dependencies:**
 
-    ```bash
-    npm install
-    ```
-
-    Or using yarn:
-
-    ```bash
-    yarn install
-    ```
-
-## Usage
-
-After installing the dependencies, you can start the development server or build the project.
+   ```bash
+   npm install
+   ```
 
 ## Development and Build Commands
 
--   **Start the development server:**
+- **Start the development server:**
 
-    ```bash
-    npm run dev
-    ```
+  ```bash
+  npm run dev
+  ```
 
-    Or using yarn:
+  Opens at `http://localhost:3000`.
 
-    ```bash
-    yarn dev
-    ```
+- **Build the project for production:**
 
-    This will start the development server at `http://localhost:3000`.
+  ```bash
+  npm run build
+  ```
 
--   **Build the project for production:**
+- **Start the production server:**
 
-    ```bash
-    npm run build
-    ```
+  ```bash
+  npm run start
+  ```
 
-    Or using yarn:
+- **Run linter:**
 
-    ```bash
-    yarn build
-    ```
+  ```bash
+  npm run lint
+  ```
 
--   **Start the production server:**
+- **Generate PDF resume:**
 
-    ```bash
-    npm run start
-    ```
-
-    Or using yarn:
-
-    ```bash
-    yarn start
-    ```
-
--   **Run linter:**
-
-    ```bash
-    npm run lint
-    ```
-
-    Or using yarn:
-
-    ```bash
-    yarn lint
-    ```
+  ```bash
+  npm run build:resume
+  ```
 
 ## Deployment
 
-This portfolio website is deployed on **Vercel**.
+This portfolio is deployed on **Vercel** from the `main` branch.
 
--   The project is configured for automatic deployments from the `main` branch.
--   Vercel provides a seamless deployment experience with built-in CDN and SSL.
+- `data/projects.ts` and `data/portfolio-data.json` serve as the single source of truth for shipped projects.
+- In production (read-only filesystem), `/api/portfolio` disables disk writes cleanly; updates are committed via git in local development.
 
-To deploy your own version:
+## Tech Stack
 
-1.  Create a Vercel account and install the Vercel CLI.
-2.  Link your GitHub repository to your Vercel project.
-3.  Vercel will automatically build and deploy your project.
-
-## Credits and Acknowledgments
-
--   **Next.js:** For providing a powerful React framework.
--   **React:** For the component-based architecture.
--   **Tailwind CSS:** For utility-first CSS styling.
--   **framer-motion:** For smooth animations.
--   **web3forms:** For easy and reliable form handling.
--   **Google Fonts:** For the Montserrat and Lato fonts.
--   All the open-source contributors and community members who have helped build these amazing tools.
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling & Icons:** Tailwind CSS 3, Lucide React
+- **Typography:** Inter (`--font-inter`) & JetBrains Mono (`--font-mono`) via `next/font/google`
+- **Animation:** Framer Motion (`prefers-reduced-motion` compliant)
+- **Forms & Verification:** Web3Forms, Playwright
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
