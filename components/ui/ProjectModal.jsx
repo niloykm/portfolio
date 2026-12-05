@@ -45,6 +45,11 @@ const ProjectModal = ({
   useViewTransition = false,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const [imgError, setImgError] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [project?.id, project?.image]);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -130,12 +135,13 @@ const ProjectModal = ({
               }
               className="relative w-full h-44 sm:h-52 bg-zinc-950 flex-shrink-0 border-b border-zinc-200 dark:border-zinc-800"
             >
-              {projectImg ? (
+              {projectImg && !imgError ? (
                 <Image
                   src={projectImg}
-                  alt={project.title}
+                  alt={`${project.title} live interface preview`}
                   fill
                   sizes="(max-width: 768px) 100vw, 672px"
+                  onError={() => setImgError(true)}
                   className="object-cover object-top opacity-85"
                 />
               ) : (
@@ -166,6 +172,11 @@ const ProjectModal = ({
                   <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded bg-zinc-950 text-zinc-200 border border-zinc-700">
                     {project.category || project.description || "Web Application"}
                   </span>
+                  {project.lastUpdated && (
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-950 text-zinc-400 border border-zinc-800">
+                      Synced {project.lastUpdated}
+                    </span>
+                  )}
                 </div>
                 <h3
                   id="project-modal-title"

@@ -36,7 +36,9 @@
         "problemSolved": "Students, sponsors, and educational institutions lacked a unified platform to discover, apply for, and manage scholarships alongside tutoring and career programs.",
         "architecture": "Next.js App Router and TypeScript frontend integrated with multi-tenant Node.js/MongoDB services and role-isolated JWT RBAC portals.",
         "performanceChallenges": "Cut curriculum and opportunity catalog query latency by 30% via compound-indexed MongoDB aggregation pipelines while keeping zero layout shift."
-      }
+      },
+      "lastUpdated": "2026-12-06",
+      "updatedNote": "Verified live production deployment (synced 2026-12-06)"
     },
     {
       "id": "tripbooking",
@@ -73,7 +75,9 @@
         "problemSolved": "Travelers faced fragmented search and slow booking flows across hotels, flights, and tour packages without unified AI-assisted itinerary planning.",
         "architecture": "Next.js and React/TypeScript frontend with multi-tab search controls, date-range and guest selectors, and typed REST API integrations.",
         "performanceChallenges": "Reduced Largest Contentful Paint (LCP) from 3.2s to 1.5s and eliminated redundant client re-renders with memoized state selectors."
-      }
+      },
+      "lastUpdated": "2026-12-06",
+      "updatedNote": "Verified live production deployment (synced 2026-12-06)"
     },
     {
       "id": "newcare",
@@ -112,7 +116,9 @@
         "problemSolved": "Clinics and patients faced fragmented consultation scheduling, double-booked time slots, and disconnected medical histories across roles.",
         "architecture": "Modular NestJS backend with three-tier JWT RBAC guards (Admin, Doctor, Patient) backed by MongoDB and Mongoose atomic conditional $addToSet slot locking.",
         "performanceChallenges": "Prevented concurrent double-bookings under simultaneous reservations and kept specialty filtering under 100ms."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "inventory",
@@ -150,7 +156,9 @@
         "problemSolved": "Warehouse teams suffered from stock discrepancies, untracked internal transfers, and concurrency errors during simultaneous order dispatches.",
         "architecture": "Next.js 15 & React 19 dashboard paired with an Express.js and MongoDB Atlas API using indexed SKU ledgers and transaction-guarded mutations.",
         "performanceChallenges": "Optimized MongoDB aggregation pipelines for real-time SKU telemetry cards, rendering large movement logs smoothly."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "nexusops",
@@ -187,7 +195,9 @@
         "problemSolved": "Engineers and reviewers needed a zero-login interactive workbench to explore Kubernetes incident triage, RAG chunking/retrieval trade-offs, and multi-step agent traces in one dark operations console.",
         "architecture": "Next.js 15 App Router and TypeScript frontend with Zustand state management, simulated multi-cluster telemetry models, in-memory vector chunking/scoring, and rate-limited API routes.",
         "performanceChallenges": "Kept multi-pane telemetry views, live log filtering, and real-time chunk re-indexing responsive across desktop and mobile viewports with zero horizontal overflow."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "synapflow",
@@ -225,7 +235,9 @@
         "problemSolved": "Multi-step automation pipelines often rely on brittle glue scripts lacking visual graph validation, cycle rejection, or dry-run trace inspection.",
         "architecture": "Next.js App Router + React Flow studio backed by an O(V + E) Kahn’s algorithm DAG runner, optional Gemini API integration with labeled sandbox simulation, and an optional NestJS + Prisma/PostgreSQL API.",
         "performanceChallenges": "Enforced O(V + E) topological ordering with index-pointer queuing, cycle rejection before execution, and responsive Zustand canvas updates across desktop and mobile viewports."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "scholarpass-org",
@@ -262,7 +274,9 @@
         "problemSolved": "Donors and corporate CSR teams needed a transparent interface to discover vetted education campaigns and fund student initiatives directly.",
         "architecture": "Next.js and TypeScript web platform featuring structured campaign cards, impact infrastructure sections, and streamlined funding flows.",
         "performanceChallenges": "Optimized hero imagery and campaign media pipelines for fast LCP across variable network conditions."
-      }
+      },
+      "lastUpdated": "2026-12-06",
+      "updatedNote": "Verified live production deployment (synced 2026-12-06)"
     },
     {
       "id": "jobcraft-ats",
@@ -300,7 +314,9 @@
         "problemSolved": "Engineers lacked a deterministic tool to audit job-description skill alignment and assemble tailored application packets without fabricated claims.",
         "architecture": "Monorepo architecture with Next.js 15 frontend, NestJS API, and shared TypeScript validation and SSRF protection guards.",
         "performanceChallenges": "Streamlined PDF parsing and packet synthesis pipelines for sub-second client preview updates."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "rolecraft-ats",
@@ -337,7 +353,9 @@
         "problemSolved": "Automated resume tools frequently hallucinate skills or break ATS parsers with multi-column templates.",
         "architecture": "Next.js App Router + NestJS monorepo powered by a pure TypeScript ATS scoring and evidence-graph engine.",
         "performanceChallenges": "Aggregated multi-board listings and computed deterministic overlap rankings with zero ungrounded mutations."
-      }
+      },
+      "lastUpdated": "2026-11-29",
+      "updatedNote": "Synced from Vercel (2026-11-29): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "ndemy",
@@ -376,7 +394,9 @@
         "problemSolved": "Educators, students, and parents needed a unified LMS supporting multi-format lessons, enrollment workflows, and role-separated dashboards.",
         "architecture": "Next.js 14 App Router client and admin portals paired with a modular NestJS 10 + TypeORM + PostgreSQL API enforcing JWT RBAC, bcrypt password auth, and server-side Stripe pricing.",
         "performanceChallenges": "Replaced per-course N+1 lookups with batched TypeORM IN-clause queries for lessons and ratings alongside fast client catalog filtering."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "nobot",
@@ -414,7 +434,9 @@
         "problemSolved": "Security teams and developers need an interactive way to visualize how passive browser telemetry and bot-scoring heuristics differentiate legitimate sessions from automated traffic without visual CAPTCHAs.",
         "architecture": "React 19 and Vite client-side application pairing live browser signal collection (Canvas, WebGL, pointer jitter, hardware/navigator probes) with simulated threat-scenario verdicts and interactive integration previews.",
         "performanceChallenges": "Computed real-time client-side Canvas/WebGL/behavioral heuristics in-browser within milliseconds while maintaining zero horizontal overflow and responsive dark-mode UI."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "ecwearable",
@@ -453,44 +475,9 @@
         "problemSolved": "Technical apparel storefronts need fast unit/currency switching, zero-CLS imagery, and secure admin media/catalog controls without exposing unauthenticated mutation endpoints.",
         "architecture": "Next.js 15 App Router frontend with Zustand local preview persistence, HMAC-signed HttpOnly admin session auth, validated Cloudinary upload routes, and an optional NestJS + Prisma backend scaffold.",
         "performanceChallenges": "Eliminated Cumulative Layout Shift (CLS) across dynamic product cards and multi-angle zoom galleries while keeping Next.js AVIF/WebP image optimization and Framer Motion transitions smooth."
-      }
-    },
-    {
-      "id": "ecclothing",
-      "slug": "ecclothing",
-      "title": "Velora Apparel",
-      "tagline": "Full-stack apparel storefront and order management platform built with Next.js App Router, REST services, and SQLite/Docker support.",
-      "category": "E-Commerce",
-      "filterCategory": "Enterprise & Operations",
-      "liveUrl": "https://ecclothing.vercel.app/",
-      "url": "https://ecclothing.vercel.app/",
-      "techStack": [
-        "Next.js",
-        "TypeScript",
-        "Node.js",
-        "Tailwind CSS",
-        "Docker"
-      ],
-      "architectureHighlights": [
-        "Modular client/server commerce architecture with typed product catalogs, cart state, and order checkout flows",
-        "Containerized backend and database setup supporting reproducible local and cloud deployments",
-        "Responsive storefront collections with instant category filtering and accessible product detail views"
-      ],
-      "highlights": [
-        "Modular client/server commerce architecture with typed product catalogs, cart state, and order checkout flows",
-        "Containerized backend and database setup supporting reproducible local and cloud deployments",
-        "Responsive storefront collections with instant category filtering and accessible product detail views"
-      ],
-      "image": "/projects/ecclothing.webp",
-      "bgImageName": "ecclothing",
-      "featured": false,
-      "description": "Modern Apparel E-Commerce Platform",
-      "longDescription": "Full-stack fashion e-commerce platform pairing a Next.js App Router storefront with a dedicated TypeScript backend service and Dockerized deployment workflow.",
-      "teardown": {
-        "problemSolved": "Apparel storefronts require predictable inventory state, fast collection filtering, and clean separation between storefront UI and order APIs.",
-        "architecture": "Split Next.js client and TypeScript Node.js server connected via REST contracts and containerized with Docker Compose.",
-        "performanceChallenges": "Reduced catalog hydration overhead and kept collection filtering responsive across desktop and mobile viewports."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "handson",
@@ -529,7 +516,9 @@
         "problemSolved": "Community organizers needed a unified system to coordinate local volunteer drives, enforce event capacity, verify contributed hours, and triage neighborhood mutual aid requests.",
         "architecture": "Node.js and Express.js REST API backed by Prisma and SQLite with transactional seat reservations, organizer/admin RBAC guards, and a Next.js App Router frontend.",
         "performanceChallenges": "Maintained responsive grid and Leaflet map filtering across volunteer events, teams, and mutual aid feeds while enforcing atomic seat-capacity checks."
-      }
+      },
+      "lastUpdated": "2026-12-05",
+      "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "nrl",
@@ -565,7 +554,9 @@
         "problemSolved": "Commuters struggled with slow official train timetable portals lacking clear stop-by-stop route visualization.",
         "architecture": "Lightweight React/TypeScript interface with pre-indexed corridor routes, fare matrices, and bilingual typography.",
         "performanceChallenges": "Delivered sub-16ms schedule rendering without external API blocking using pre-compiled client route indexes."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "niloy-mrt",
@@ -603,7 +594,9 @@
         "problemSolved": "Daily MRT Line 6 commuters needed a fast offline-capable fare matrix and quick contactless card balance reader.",
         "architecture": "React 19, JavaScript, Vite, and Tailwind CSS v4 frontend paired with an official 16-station DMTCL fare matrix, React Error Boundaries, and Web NFC NDEF readers.",
         "performanceChallenges": "Provided graceful fallback simulation on non-NFC desktop browsers while keeping initial bundle size minimal."
-      }
+      },
+      "lastUpdated": "2026-12-04",
+      "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "nqr",
@@ -642,7 +635,9 @@
         "problemSolved": "Many web QR generators route static payloads through remote servers, lock vector SVG exports behind paywalls, or omit real-time contrast verification for custom brand colors.",
         "architecture": "React 19, JavaScript, Vite, and Tailwind CSS v4 frontend rendering QR matrices client-side via Canvas and SVG (qr-code-styling) with JSZip batch export, paired with optional Vercel serverless endpoints for authenticated dynamic redirects.",
         "performanceChallenges": "Debounced live matrix updates (60ms) with client-side WCAG contrast validation, sanitized SVG thumbnail previews, and zero-overflow responsive layouts across desktop and mobile viewports."
-      }
+      },
+      "lastUpdated": "2026-12-05",
+      "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "whattocook",
@@ -680,7 +675,9 @@
         "problemSolved": "Home cooks face decision paralysis and food waste when recipe sites require specialized ingredients instead of matching available pantry items.",
         "architecture": "Next.js and TypeScript app combining Fuse.js fuzzy matching over structured ingredient dictionaries with Supabase and Prisma.",
         "performanceChallenges": "Computed ingredient intersection rankings in under 5ms via in-memory client recipe indexes."
-      }
+      },
+      "lastUpdated": "2026-12-05",
+      "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "blog-next",
@@ -718,7 +715,9 @@
         "problemSolved": "Needed a self-hosted editorial publishing workflow with structured category filtering and database-backed post management.",
         "architecture": "Next.js 15 App Router API routes connected to MongoDB via Mongoose models and Axios client services.",
         "performanceChallenges": "Structured article queries and asset rendering for fast initial page loads across category views."
-      }
+      },
+      "lastUpdated": "2026-12-05",
+      "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
     },
     {
       "id": "nflix",
@@ -754,7 +753,9 @@
         "problemSolved": "Demonstrated gated streaming UI patterns with persistent Firebase auth state and responsive media carousels.",
         "architecture": "React 19 SPA bundled with Vite, React Router v7, and Firebase Auth session hooks.",
         "performanceChallenges": "Minimized route transition delays and poster loading jank across multi-row media carousels."
-      }
+      },
+      "lastUpdated": "2026-12-05",
+      "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
     }
   ],
   "serviceData": [

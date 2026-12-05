@@ -22,6 +22,7 @@ const DATA_JSON_PATH = path.join(__dirname, '..', 'data', 'portfolio-data.json')
 const OUTPUT_DIR = path.join(__dirname, '..', 'public', 'projects');
 
 const EXCLUDED_SLUGS = new Set(['tithyniloy', 'vt', 'portfolio', 'niloykm']);
+const VERCEL_ONLY = process.argv.includes('--vercel-only');
 
 function loadProjects() {
   const raw = fs.readFileSync(DATA_JSON_PATH, 'utf8');
@@ -31,8 +32,10 @@ function loadProjects() {
     .filter((p) => {
       const slug = (p.slug || p.id || '').toLowerCase();
       const url = (p.liveUrl || p.url || '').toLowerCase();
+      const matchesScope = !VERCEL_ONLY || url.includes('.vercel.app');
       return (
         slug &&
+        matchesScope &&
         !EXCLUDED_SLUGS.has(slug) &&
         !url.includes('tithyniloy') &&
         !url.includes('niloykm.vercel.app') &&
@@ -57,6 +60,18 @@ async function waitForPageReady(page, delayMs) {
         // Ignore font readiness errors
       }
     }
+    const imgs = Array.from(document.querySelectorAll('img'));
+    await Promise.all(
+      imgs.map(
+        (img) =>
+          img.complete ||
+          new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+            setTimeout(resolve, 4000);
+          })
+      )
+    );
   });
   await page.waitForTimeout(delayMs);
 }

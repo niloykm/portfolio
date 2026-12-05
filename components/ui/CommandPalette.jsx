@@ -22,6 +22,7 @@ import {
 import { useToast } from "@/components/ui/Toast";
 import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
 import { getPublicProjects } from "@/lib/projects";
+import { semanticFallbackSearch } from "@/lib/projectSearch";
 import {
   MODAL_TRANSITION,
   SNAPPY_SPRING,
@@ -219,17 +220,19 @@ const CommandPalette = ({
       action: () => handleSelectStackFilter(tag),
     }));
 
-    const projectItems = getPublicProjects(workData)
+    const publicProjList = getPublicProjects(workData);
+    const projectItems = publicProjList
       .map((project, idx) => {
         const stackStr = (project.techStack || []).slice(0, 4).join(" • ");
         const liveUrl = project.liveUrl || project.url;
         return {
           id: `proj-${project.id || idx}`,
+          projectId: project.id || project.slug,
           title: `${project.title} — ${stackStr}`,
           category: "Projects",
           keywords: `${project.title} ${project.category || ""} ${stackStr} ${
             project.description || ""
-          }`.toLowerCase(),
+          } ${project.tagline || ""}`.toLowerCase(),
           icon: ExternalLink,
           action: () => {
             if (liveUrl) window.open(liveUrl, "_blank");
@@ -239,22 +242,42 @@ const CommandPalette = ({
         };
       });
 
-    const all = [
+    const nonProjectItems = [
       ...navigation,
       ...actions,
       ...stackTagItems,
-      ...projectItems,
     ];
 
-    if (!query.trim()) return all;
+    if (!query.trim()) {
+      return [...nonProjectItems, ...projectItems];
+    }
 
     const lowerQuery = query.toLowerCase().trim();
-    return all.filter(
+    const matchedCommands = nonProjectItems.filter(
       (item) =>
         item.title.toLowerCase().includes(lowerQuery) ||
         item.category.toLowerCase().includes(lowerQuery) ||
         (item.keywords && item.keywords.includes(lowerQuery))
     );
+
+    const semanticHits = semanticFallbackSearch(publicProjList, query);
+    const semanticScoreById = new Map(
+      semanticHits.map((hit, idx) => [hit.id, { ...hit, rank: idx }])
+    );
+    const matchedProjects = projectItems
+      .filter(
+        (item) =>
+          semanticScoreById.has(item.projectId) ||
+          item.title.toLowerCase().includes(lowerQuery) ||
+          (item.keywords && item.keywords.includes(lowerQuery))
+      )
+      .sort((a, b) => {
+        const scoreA = semanticScoreById.get(a.projectId)?.score ?? 0;
+        const scoreB = semanticScoreById.get(b.projectId)?.score ?? 0;
+        return scoreB - scoreA;
+      });
+
+    return [...matchedCommands, ...matchedProjects];
   }, [query, isDarkMode, workData]);
 
   useEffect(() => {

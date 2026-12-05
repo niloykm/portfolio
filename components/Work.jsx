@@ -33,8 +33,17 @@ import {
   X,
   Layers,
   ExternalLink,
+  Search,
+  Sparkles,
+  Loader2,
+  RotateCcw,
 } from "lucide-react";
 import ProjectModal from "@/components/ui/ProjectModal";
+import {
+  EXAMPLE_SEARCH_PROMPTS,
+  EMPTY_STATE_SUGGESTIONS,
+  semanticFallbackSearch,
+} from "@/lib/projectSearch";
 
 function getProjectDomainCategory(project) {
   if (project.filterCategory) return project.filterCategory;
@@ -67,9 +76,14 @@ const Work = ({
   const [showAllArchive, setShowAllArchive] = useState(false);
   const [openedWithVT, setOpenedWithVT] = useState(false);
   const [failedImages, setFailedImages] = useState({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState(null);
+  const [searchMode, setSearchMode] = useState("semantic-fallback");
+  const [isSearching, setIsSearching] = useState(false);
   const previewRefs = useRef(new Map());
   const lastOpenedIdRef = useRef(null);
   const hasFilteredRef = useRef(false);
+  const searchInputRef = useRef(null);
 
   const categoryCounts = useMemo(() => {
     const counts = { All: publicProjects.length };
@@ -99,7 +113,7 @@ const Work = ({
     }
   }, [activeStackTag, activeCategory, publicProjects]);
 
-  const filteredProjects = useMemo(() => {
+  const baseFilteredProjects = useMemo(() => {
     return publicProjects.filter((project) => {
       const domain = getProjectDomainCategory(project);
       const matchesCategory =
@@ -114,7 +128,87 @@ const Work = ({
     });
   }, [publicProjects, activeCategory, activeStackTag]);
 
-  const isFilteredView = activeCategory !== "All" || Boolean(activeStackTag);
+  const trimmedSearch = searchQuery.trim();
+
+  // Compute immediate deterministic semantic preview & query AI search endpoint
+  useEffect(() => {
+    if (!trimmedSearch) {
+      setSearchResults(null);
+      setSearchMode("semantic-fallback");
+      setIsSearching(false);
+      return;
+    }
+
+    hasFilteredRef.current = true;
+    const instantFallback = semanticFallbackSearch(
+      baseFilteredProjects,
+      trimmedSearch
+    );
+    setSearchResults(instantFallback);
+    setSearchMode("semantic-fallback");
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const res = await fetch("/api/projects/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: trimmedSearch,
+            category: activeCategory,
+            stackTag: activeStackTag,
+          }),
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!controller.signal.aborted && Array.isArray(data?.results)) {
+          setSearchResults(data.results);
+          setSearchMode(data.mode || "semantic-fallback");
+        }
+      } catch {
+        // Keep deterministic semantic fallback results when offline/aborted
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSearching(false);
+        }
+      }
+    }, 240);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [trimmedSearch, baseFilteredProjects, activeCategory, activeStackTag]);
+
+  const searchReasonMap = useMemo(() => {
+    const map = new Map();
+    if (!trimmedSearch || !Array.isArray(searchResults)) return map;
+    for (const r of searchResults) {
+      if (r?.id) map.set(r.id, r);
+    }
+    return map;
+  }, [trimmedSearch, searchResults]);
+
+  const filteredProjects = useMemo(() => {
+    if (!trimmedSearch) return baseFilteredProjects;
+    if (!Array.isArray(searchResults)) return baseFilteredProjects;
+    const byId = new Map(
+      baseFilteredProjects.map((p) => [p.id || p.slug, p])
+    );
+    const ordered = [];
+    for (const hit of searchResults) {
+      const match = byId.get(hit.id);
+      if (match) ordered.push(match);
+    }
+    return ordered;
+  }, [baseFilteredProjects, trimmedSearch, searchResults]);
+
+  const isFilteredView =
+    activeCategory !== "All" ||
+    Boolean(activeStackTag) ||
+    Boolean(trimmedSearch);
 
   const featuredProjects = useMemo(() => {
     if (isFilteredView) return filteredProjects;
@@ -271,6 +365,102 @@ const Work = ({
           </div>
         </Reveal>
 
+        {/* Natural-Language AI Project Search */}
+        <div className="mb-8 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-[#111114] p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="relative flex-1">
+              <label htmlFor="project-ai-search" className="sr-only">
+                Search projects using natural language, use cases, or stack
+              </label>
+              <Search
+                className="w-4 h-4 text-zinc-500 dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                id="project-ai-search"
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  hasFilteredRef.current = true;
+                  setSearchQuery(e.target.value);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && searchQuery) {
+                    e.preventDefault();
+                    setSearchQuery("");
+                  }
+                }}
+                placeholder="Ask in plain English: e.g. 'store with admin panel and cart' or 'booking app'..."
+                className="w-full pl-10 pr-24 py-2.5 min-h-[42px] rounded-md bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 focus:border-emerald-600 dark:focus:border-emerald-500 focus:outline-none text-xs sm:text-sm text-zinc-950 dark:text-zinc-100 placeholder-zinc-500 dark:placeholder-zinc-400 font-mono transition-colors"
+              />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                {isSearching && (
+                  <Loader2
+                    className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 animate-spin"
+                    aria-label="Searching projects"
+                  />
+                )}
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      searchInputRef.current?.focus();
+                    }}
+                    aria-label="Clear project search"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-mono text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 transition-colors"
+                  >
+                    <X className="w-3 h-3" />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between sm:justify-end gap-2 flex-shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-emerald-600/30 dark:border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-mono text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5 flex-shrink-0" />
+                <span>
+                  {trimmedSearch
+                    ? searchMode === "ai"
+                      ? `AI Ranked (${filteredProjects.length})`
+                      : `Semantic Match (${filteredProjects.length})`
+                    : "AI + Semantic Search"}
+                </span>
+              </span>
+            </div>
+          </div>
+
+          {/* Example Intent Prompt Chips */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mr-1">
+              Try:
+            </span>
+            {EXAMPLE_SEARCH_PROMPTS.map((prompt) => {
+              const isSelectedPrompt =
+                trimmedSearch.toLowerCase() === prompt.toLowerCase();
+              return (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => {
+                    hasFilteredRef.current = true;
+                    setSearchQuery(prompt);
+                  }}
+                  className={`text-xs font-mono px-2.5 py-1 rounded border transition-colors duration-150 ${
+                    isSelectedPrompt
+                      ? "bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 border-zinc-950 dark:border-zinc-100 font-semibold"
+                      : "bg-white dark:bg-[#09090b] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-emerald-600/50 dark:hover:border-emerald-500/50 hover:text-zinc-950 dark:hover:text-white"
+                  }`}
+                >
+                  {prompt}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Active Stack Filter Banner */}
         <AnimatePresence initial={false}>
           {activeStackTag && (
@@ -318,26 +508,54 @@ const Work = ({
                     : { opacity: 0, y: -6, transition: FILTER_EXIT_TRANSITION }
                 }
                 transition={MICRO_TRANSITION}
-                className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#111114] p-10 text-center space-y-3"
+                className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#111114] p-8 sm:p-10 text-center space-y-4"
               >
                 <p className="font-mono text-sm text-zinc-700 dark:text-zinc-300">
-                  No projects match the current filter combination.
+                  {trimmedSearch
+                    ? `No projects matched "${trimmedSearch}"${
+                        activeCategory !== "All" ? ` inside ${activeCategory}` : ""
+                      }.`
+                    : "No projects match the current filter combination."}
                 </p>
+                {trimmedSearch && (
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mr-1">
+                      Suggestions:
+                    </span>
+                    {EMPTY_STATE_SUGGESTIONS.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onClick={() => {
+                          hasFilteredRef.current = true;
+                          setActiveCategory("All");
+                          onClearStackTag?.();
+                          setSearchQuery(suggestion);
+                        }}
+                        className="text-xs font-mono px-2.5 py-1 rounded bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 hover:border-emerald-600/50 text-zinc-700 dark:text-zinc-300 transition-colors"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <MotionButton
                   type="button"
                   onClick={() => {
                     hasFilteredRef.current = true;
                     setActiveCategory("All");
+                    setSearchQuery("");
                     onClearStackTag?.();
                   }}
-                  className="px-4 py-2 rounded-md bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono text-xs font-semibold transition-colors duration-150"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono text-xs font-semibold transition-colors duration-150"
                 >
-                  Reset Filters
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Search &amp; Filters</span>
                 </MotionButton>
               </motion.div>
             ) : (
               <motion.div
-                key={`${activeCategory}-${activeStackTag}`}
+                key={`${activeCategory}-${activeStackTag}-${trimmedSearch}`}
                 initial={
                   hasFilteredRef.current && !shouldReduceMotion
                     ? { opacity: 0, y: 8 }
@@ -376,6 +594,7 @@ const Work = ({
                 const liveUrl = project.liveUrl || project.url;
                 const indexLabel = String(index + 1).padStart(2, "0");
                 const hasImageError = Boolean(failedImages[projectId]);
+                const searchHit = searchReasonMap.get(projectId);
 
                 return (
                   <motion.article
@@ -476,6 +695,12 @@ const Work = ({
                           <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-1">
                             {project.tagline || project.description}
                           </p>
+                          {searchHit?.reason && (
+                            <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-mono text-xs">
+                              <Sparkles className="w-3 h-3 flex-shrink-0" />
+                              <span>{searchHit.reason}</span>
+                            </p>
+                          )}
                         </div>
 
                         {/* Concrete Architecture & Outcome Ledger */}
@@ -583,6 +808,7 @@ const Work = ({
                   const teardown = project.teardown;
                   const techList = project.techStack || [];
                   const liveUrl = project.liveUrl || project.url;
+                  const hasArchiveImgError = Boolean(failedImages[projectId]);
 
                   return (
                     <motion.article
@@ -606,9 +832,45 @@ const Work = ({
                             ? Math.min((idx - 4) * 0.03, 0.15)
                             : 0,
                       }}
-                      className="rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 interactive-card-surface p-5 flex flex-col justify-between gap-4"
+                      className="group rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 interactive-card-surface overflow-hidden flex flex-col justify-between"
                     >
-                      <div className="space-y-2.5">
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleOpenSpecs(project, projectImg, teardown, techList)
+                          }
+                          aria-label={`Preview ${project.title} screenshot and technical teardown`}
+                          className="relative block aspect-[16/9] w-full overflow-hidden bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 cursor-pointer"
+                        >
+                          {!hasArchiveImgError && projectImg ? (
+                            <Image
+                              src={projectImg}
+                              alt={`${project.title} live interface preview`}
+                              fill
+                              sizes="(max-width: 768px) 100vw, 50vw"
+                              onError={() =>
+                                setFailedImages((prev) => ({
+                                  ...prev,
+                                  [projectId]: true,
+                                }))
+                              }
+                              className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center px-4 text-center bg-zinc-900 text-zinc-300">
+                              <span className="font-mono text-xs text-emerald-400">
+                                {project.category}
+                              </span>
+                              <span className="text-sm font-bold text-zinc-100 mt-0.5">
+                                {project.title}
+                              </span>
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent pointer-events-none" />
+                        </button>
+
+                        <div className="p-5 space-y-2.5">
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
@@ -661,8 +923,9 @@ const Work = ({
                           ))}
                         </div>
                       </div>
+                      </div>
 
-                      <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 flex-wrap text-xs font-mono">
+                      <div className="px-5 pb-4 pt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 flex-wrap text-xs font-mono">
                         <div className="flex items-center gap-3">
                           {liveUrl && (
                             <MotionLink

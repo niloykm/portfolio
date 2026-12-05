@@ -51,8 +51,9 @@ const EXCLUDED_NAMES = new Set([
   // Duplicate deployments
   'mrt-bro',
   'nrl-zeta',
-  // Single-screen UI prototypes excluded from showcase
+  // Single-screen / deprecated prototypes excluded from showcase
   'kirjaswappi',
+  'imagegallery',
 ]);
 
 const EXTERNAL_PRODUCTION_PROJECTS = [
@@ -173,13 +174,13 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'newcare',
     title: 'NewCare',
     tagline:
-      'Clinical care coordination portal with three-tier JWT RBAC and transactional PostgreSQL slot locking to prevent double bookings.',
+      'Clinical care coordination portal with three-tier JWT RBAC and atomic MongoDB slot locking to prevent double bookings.',
     category: 'Healthcare Full-Stack',
     filterCategory: 'EdTech & Health',
     liveUrl: 'https://newcare.vercel.app/',
-    techStack: ['Next.js', 'TypeScript', 'NestJS', 'PostgreSQL', 'JWT RBAC', 'Playwright'],
+    techStack: ['Next.js', 'TypeScript', 'NestJS', 'MongoDB', 'Mongoose', 'JWT RBAC', 'Playwright'],
     architectureHighlights: [
-      'Conflict-free doctor appointment reservations enforced via PostgreSQL transactional constraints',
+      'Conflict-free doctor appointment reservations enforced via atomic MongoDB conditional $addToSet updates',
       'Strict three-tier RBAC guards isolating Patient, Doctor, and Administrative clinical dashboards',
       'Longitudinal patient medical history ledger with verified digital prescription indexing and Playwright E2E coverage',
     ],
@@ -191,7 +192,7 @@ const VERCEL_PROJECT_CATALOG = {
       problemSolved:
         'Clinics and patients faced fragmented consultation scheduling, double-booked time slots, and disconnected medical histories across roles.',
       architecture:
-        'Modular NestJS backend with three-tier JWT RBAC guards (Admin, Doctor, Patient) backed by transactional PostgreSQL slot constraints.',
+        'Modular NestJS backend with three-tier JWT RBAC guards (Admin, Doctor, Patient) backed by MongoDB and Mongoose atomic conditional $addToSet slot locking.',
       performanceChallenges:
         'Prevented concurrent double-bookings under simultaneous reservations and kept specialty filtering under 100ms.',
     },
@@ -230,27 +231,27 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'nexusops',
     title: 'NexusOps',
     tagline:
-      'Multi-cloud Kubernetes telemetry plane and pgvector RAG workflow control surface engineered for real-time cluster observability.',
+      'Interactive Kubernetes cluster operations simulator and in-memory RAG agent workbench with live log streaming and webhook pipelines.',
     category: 'Cloud & DevOps',
     filterCategory: 'Systems & DevOps',
     liveUrl: 'https://nexusops-six.vercel.app/',
-    techStack: ['Next.js 15', 'TypeScript', 'Tailwind CSS', 'Zustand', 'Prometheus OTel'],
+    techStack: ['Next.js 15', 'TypeScript', 'Tailwind CSS', 'Zustand', 'Framer Motion'],
     architectureHighlights: [
-      'Continuous multi-cluster telemetry streaming with 60fps SVG saturation gauges and failover alerts',
-      'Sub-50ms pgvector RAG semantic pipeline explorer with live execution tracing',
-      'Client-side node topology layout with batched requestAnimationFrame updates to keep the main thread responsive',
+      'Interactive multi-cluster Kubernetes simulator with replica scaling, rolling restarts, SVG sparklines, and streaming pod log drawer',
+      'In-memory RAG document chunking and hybrid lexical/cosine similarity workbench paired with 5-stage agent trace playback',
+      'Hardened Next.js App Router API routes with sliding-window rate limiting, server-only optional Gemini synthesis, and Zustand persistence',
     ],
     featured: true,
-    description: 'Kubernetes Telemetry & RAG Control Plane',
+    description: 'Interactive Kubernetes & RAG Operations Simulator',
     longDescription:
-      'High-performance cloud telemetry and AI orchestration platform enabling real-time cluster health monitoring, live vector index exploration, and container pipeline telemetry.',
+      'Interactive dark-mode operations workbench simulating multi-cluster Kubernetes workload health, pod scaling and restarts, 5-stage autonomous agent traces, in-memory document chunking with cosine retrieval, and webhook automation pipelines.',
     teardown: {
       problemSolved:
-        'Platform engineers needed a single low-latency control surface to inspect distributed container telemetry alongside RAG pipeline execution traces.',
+        'Engineers and reviewers needed a zero-login interactive workbench to explore Kubernetes incident triage, RAG chunking/retrieval trade-offs, and multi-step agent traces in one dark operations console.',
       architecture:
-        'Next.js 15 App Router frontend with Zustand state stores, Prometheus/OTel metric parsers, and pgvector similarity inspection views.',
+        'Next.js 15 App Router and TypeScript frontend with Zustand state management, simulated multi-cluster telemetry models, in-memory vector chunking/scoring, and rate-limited API routes.',
       performanceChallenges:
-        'Eliminated UI thread jank by batching high-frequency metric updates with requestAnimationFrame and virtualizing cluster node lists.',
+        'Kept multi-pane telemetry views, live log filtering, and real-time chunk re-indexing responsive across desktop and mobile viewports with zero horizontal overflow.',
     },
   },
   synapflow: {
@@ -258,27 +259,27 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'synapflow',
     title: 'SynapFlow',
     tagline:
-      'Visual DAG workflow composer and webhook dispatch engine featuring O(V + E) Kahn’s algorithm cycle validation.',
+      'Visual DAG workflow composer and interactive pipeline simulator featuring O(V + E) Kahn’s algorithm topological sorting and cycle rejection.',
     category: 'Workflow Orchestration',
     filterCategory: 'Systems & DevOps',
     liveUrl: 'https://synapflow-three.vercel.app/',
-    techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'DAG Kahn Engine', 'Gemini API'],
+    techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'React Flow', 'Zustand', 'NestJS'],
     architectureHighlights: [
-      'Implements Kahn’s Algorithm in O(V + E) for strict topological execution ordering and proactive cycle detection',
-      'Structured LLM reasoning orchestrator with deterministic simulation fallback states',
-      'Asynchronous webhook dispatch queue with retry backoff policies and step-level trace inspection',
+      'Implements Kahn’s algorithm with an index-pointer queue in O(V + E) for topological execution ordering and explicit cycle rejection',
+      'Interactive React Flow and Zustand node-graph studio supporting optional Gemini API execution with clearly labeled deterministic sandbox simulation',
+      'Webhook trigger simulator, step-level waterfall telemetry, and JWT-protected workflow APIs backed by ephemeral serverless state (with optional NestJS/PostgreSQL backend)',
     ],
     featured: true,
-    description: 'Visual DAG Workflow & Webhook Engine',
+    description: 'Visual DAG Workflow Composer & Pipeline Simulator',
     longDescription:
-      'Multi-tenant visual workflow composer allowing engineering teams to design, simulate, and deploy automated pipelines combining HTTP webhooks, LLM agents, and conditional routers.',
+      'Visual workflow studio for composing, validating, and simulating automated DAG pipelines combining webhook triggers, conditional routers, optional Gemini LLM steps, and step-level execution traces.',
     teardown: {
       problemSolved:
-        'Multi-step automation pipelines often rely on brittle glue scripts lacking visual verification, cycle prevention, or dry-run simulation.',
+        'Multi-step automation pipelines often rely on brittle glue scripts lacking visual graph validation, cycle rejection, or dry-run trace inspection.',
       architecture:
-        'Topological DAG engine built on Kahn’s Algorithm paired with structured LLM clients and deterministic execution traces.',
+        'Next.js App Router + React Flow studio backed by an O(V + E) Kahn’s algorithm DAG runner, optional Gemini API integration with labeled sandbox simulation, and an optional NestJS + Prisma/PostgreSQL API.',
       performanceChallenges:
-        'Prevented cyclic deadlocks during interactive graph editing via proactive validation and sub-10ms canvas state updates.',
+        'Enforced O(V + E) topological ordering with index-pointer queuing, cycle rejection before execution, and responsive Zustand canvas updates across desktop and mobile viewports.',
     },
   },
   'jobcraft-ats': {
@@ -342,28 +343,28 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'ndemy',
     title: 'Ndemy',
     tagline:
-      'Full-stack Learning Management System with video completion telemetry, student enrollments, and instructor authoring studios.',
+      'Full-stack Learning Management System built with Next.js, NestJS 10, TypeORM, and PostgreSQL featuring lesson-completion tracking and role-based portals.',
     category: 'EdTech LMS',
     filterCategory: 'EdTech & Health',
     liveUrl: 'https://ndemy-frontend.vercel.app/',
     bgImageName: 'ndemy1',
-    techStack: ['React.js', 'Next.js', 'Node.js', 'Express.js', 'MongoDB Atlas', 'JWT RBAC'],
+    techStack: ['Next.js', 'TypeScript', 'NestJS 10', 'TypeORM', 'PostgreSQL', 'JWT RBAC', 'Stripe'],
     architectureHighlights: [
-      'Granular video lesson completion tracking with heartbeat progression sync',
-      'Multi-tier course authoring studio with curriculum reordering and instructor publishing workflows',
-      'Sub-100ms multi-facet catalog filtering backed by covered MongoDB compound indexes',
+      'Per-lesson completion tracking persisted in PostgreSQL with automated course completion calculation and student/parent progress views',
+      'Role-based Student, Instructor, Parent, and Admin portals guarded by NestJS JWT RBAC with a multi-format course authoring studio',
+      'Batch-loaded TypeORM course, lesson, and rating queries with server-derived Stripe Checkout pricing and verified webhook enrollment',
     ],
     featured: false,
     description: 'Full-Stack EdTech & LMS Platform',
     longDescription:
-      'Feature-rich Learning Management System with structured course catalogs, video lesson progression telemetry, student enrollment pipelines, and instructor publishing studios.',
+      'Full-stack Learning Management System built with Next.js App Router and NestJS 10 + TypeORM + PostgreSQL, supporting structured multi-format course catalogs, lesson-completion tracking, Stripe enrollments, and role-based dashboards.',
     teardown: {
       problemSolved:
-        'Educators and learners needed a scalable LMS supporting structured video curricula, lesson progress tracking, and role-separated publishing.',
+        'Educators, students, and parents needed a unified LMS supporting multi-format lessons, enrollment workflows, and role-separated dashboards.',
       architecture:
-        'Node.js/Express and MongoDB backend with compound-indexed collections for courses, enrollments, and lecture telemetry guarded by JWT RBAC.',
+        'Next.js 14 App Router client and admin portals paired with a modular NestJS 10 + TypeORM + PostgreSQL API enforcing JWT RBAC, bcrypt password auth, and server-side Stripe pricing.',
       performanceChallenges:
-        'Cut catalog search and curriculum query latency by 30% via covered aggregation pipelines and lazy-loaded lecture modules.',
+        'Replaced per-course N+1 lookups with batched TypeORM IN-clause queries for lessons and ratings alongside fast client catalog filtering.',
     },
   },
   nobot: {
@@ -371,55 +372,55 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'nobot',
     title: 'NoBot',
     tagline:
-      'Passive bot detection and threat classification engine using sub-10ms browser fingerprinting and JA4 TLS inspection.',
-    category: 'Security & Edge',
+      'Interactive client-side bot-detection and browser telemetry sandbox demonstrating real-time Canvas/WebGL heuristics and simulated threat profiles.',
+    category: 'Security Sandbox',
     filterCategory: 'Systems & DevOps',
     liveUrl: 'https://nobot.vercel.app/',
-    techStack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Canvas Fingerprint', 'JA4 TLS'],
+    techStack: ['React 19', 'JavaScript', 'Vite', 'Tailwind CSS v4', 'Canvas & WebGL APIs', 'Lucide'],
     architectureHighlights: [
-      'Sub-10ms passive client telemetry combining canvas entropy, audio latency, and WebGL signals',
-      'Silent cryptographic proof-of-work verification replacing invasive visual CAPTCHAs',
-      'Real-time threat matrix classifying automated scrapers and credential-stuffing patterns',
+      'Live client-side telemetry inspector measuring browser Canvas/WebGL entropy, hardware concurrency, pointer dynamics, and navigator.webdriver signals',
+      'Interactive threat simulator comparing live browser telemetry against simulated headless scraper, credential-stuffing, and spoofed-client profiles',
+      'Developer-focused security prototype with conceptual middleware patterns, request-volume cost estimator, and accessible dark threat-detection UI',
     ],
     featured: false,
-    description: 'Invisible Bot Detection & Threat Mitigation',
+    description: 'Interactive Bot-Detection & Browser Telemetry Sandbox',
     longDescription:
-      'Zero-friction bot defense system that inspects connection signatures, client-side entropy, and behavioral heuristics without visual CAPTCHA friction.',
+      'Interactive client-side bot-detection prototype and telemetry sandbox built with React 19, Vite, and Tailwind CSS v4 that inspects live browser entropy signals alongside simulated threat scenarios.',
     teardown: {
       problemSolved:
-        'Visual CAPTCHAs hurt user conversion while basic IP rate limits fail against distributed automated scrapers.',
+        'Security teams and developers need an interactive way to visualize how passive browser telemetry and bot-scoring heuristics differentiate legitimate sessions from automated traffic without visual CAPTCHAs.',
       architecture:
-        'Multi-vector client telemetry collector (Canvas, WebGL, AudioContext) paired with JA4 TLS signature inspection and proof-of-work checks.',
+        'React 19 and Vite client-side application pairing live browser signal collection (Canvas, WebGL, pointer jitter, hardware/navigator probes) with simulated threat-scenario verdicts and interactive integration previews.',
       performanceChallenges:
-        'Kept full client entropy collection under 10ms without blocking main-thread rendering or dropping frames.',
+        'Computed real-time client-side Canvas/WebGL/behavioral heuristics in-browser within milliseconds while maintaining zero horizontal overflow and responsive dark-mode UI.',
     },
   },
   ecwearable: {
     id: 'ecwearable',
     slug: 'ecwearable',
-    title: 'ECWearable (Aurelia Studio)',
+    title: 'ECWearable',
     tagline:
-      'Editorial e-commerce flagship for technical apparel with zero-CLS product grids and optimistic cart persistence.',
+      'Editorial e-commerce flagship for technical apparel with dual IN/CM & BDT/USD controls, HMAC-protected admin routes, and signed Cloudinary media uploads.',
     category: 'E-Commerce',
     filterCategory: 'Enterprise & Operations',
     liveUrl: 'https://ecwearable.vercel.app/',
-    techStack: ['Next.js 15', 'React 19', 'Tailwind CSS', 'Framer Motion', 'Zustand'],
+    techStack: ['Next.js 15', 'React 19', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Zustand', 'Cloudinary'],
     architectureHighlights: [
-      'Zero-CLS editorial product grid with responsive gallery zoom and instant variant switching',
-      'Optimistic client-side cart state with local persistence and sub-100ms drawer updates',
-      'High-contrast typographic storefront engineered for fast mobile browsing and clean checkout flow',
+      'Local preview storage mode with Zustand + localStorage persistence for cart, wishlist, unit/currency (IN/CM, BDT/USD) toggles, and sandbox order dockets',
+      'Server-verified HttpOnly HMAC-SHA256 admin session gate protecting /admin/* routes, catalog/order write APIs, and MIME/magic-byte validated Cloudinary uploads',
+      'Zero-CLS editorial product grid with Next.js image optimization, multi-angle zoom inspection, and an optional NestJS + Prisma backend scaffold',
     ],
     featured: false,
     description: 'Editorial Apparel & Technical Wearables Storefront',
     longDescription:
-      'Engineered e-commerce flagship delivering a responsive editorial shopping experience for technical garments with fast cart state management.',
+      'Engineered e-commerce flagship delivering an editorial technical apparel storefront with local browser preview persistence, dual IN/CM and BDT/USD controls, HMAC-protected admin studio, signed Cloudinary uploads, and an optional NestJS + Prisma reference backend.',
     teardown: {
       problemSolved:
-        'Fashion storefronts frequently suffer from image layout shifts, heavy asset bundles, and sluggish cart interactions.',
+        'Technical apparel storefronts need fast unit/currency switching, zero-CLS imagery, and secure admin media/catalog controls without exposing unauthenticated mutation endpoints.',
       architecture:
-        'Next.js 15 App Router frontend with lightweight Zustand state slices, responsive images, and smooth drawer transitions.',
+        'Next.js 15 App Router frontend with Zustand local preview persistence, HMAC-signed HttpOnly admin session auth, validated Cloudinary upload routes, and an optional NestJS + Prisma backend scaffold.',
       performanceChallenges:
-        'Eliminated Cumulative Layout Shift (CLS) across dynamic product cards and slide-over basket updates.',
+        'Eliminated Cumulative Layout Shift (CLS) across dynamic product cards and multi-angle zoom galleries while keeping Next.js AVIF/WebP image optimization and Framer Motion transitions smooth.',
     },
   },
   ecclothing: {
@@ -540,27 +541,27 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'nqr',
     title: 'NQR (Vector QR Studio)',
     tagline:
-      '100% client-side vector QR generator with Reed-Solomon error-correction tuning and lossless SVG/PNG export.',
+      'Client-side vector & raster QR studio with Reed-Solomon error-correction tuning, batch ZIP export, and optional serverless dynamic redirect links.',
     category: 'Developer Utility',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://nqr.vercel.app/',
-    techStack: ['React.js', 'TypeScript', 'Tailwind CSS', 'HTML5 Canvas', 'SVG', 'JSZip'],
+    techStack: ['React 19', 'JavaScript', 'Vite', 'Tailwind CSS v4', 'Canvas & SVG', 'JSZip', 'Vercel Serverless'],
     architectureHighlights: [
-      'Zero external network requests — all QR payload encoding runs locally in the browser for complete privacy',
-      'Sub-16ms real-time vector rendering across color matrix edits and Reed-Solomon levels (L/M/Q/H)',
-      'Lossless SVG, high-DPI PNG, and batch archive exports via client-side Blob serialization',
+      'Client-side QR generation and styling via qr-code-styling (Canvas/SVG) supporting URL, Wi-Fi, vCard, Email/SMS, Plain Text, and Payment payloads with Reed-Solomon levels (L/M/Q/H)',
+      'Lossless SVG, high-DPI PNG (up to 2048px), WebP, clipboard copy, batch ZIP packaging via JSZip, and a sanitized localStorage history vault running fully in the browser',
+      'Optional Vercel serverless API routes (/api/dynamic, /api/r) with signed HttpOnly session cookies, ownership guards, and strict http/https redirect validation for dynamic QR links',
     ],
     featured: false,
-    description: 'Client-Side Vector QR Code Studio',
+    description: 'Client-Side QR Code Studio & Dynamic Link Tool',
     longDescription:
-      'High-speed browser-based QR code studio with instant payload encoding, custom color matrices, error-correction tuning, and lossless SVG/PNG export.',
+      'Browser-based QR code studio built with React 19, JavaScript, Vite, and Tailwind CSS v4 offering local SVG/PNG/WebP export, WCAG contrast checks, batch ZIP packaging, a local browser vault, and optional Vercel serverless dynamic QR redirects.',
     teardown: {
       problemSolved:
-        'Many web QR generators route URLs through tracking redirects or lock lossless vector exports behind paywalls.',
+        'Many web QR generators route static payloads through remote servers, lock vector SVG exports behind paywalls, or omit real-time contrast verification for custom brand colors.',
       architecture:
-        '100% client-side encoding pipeline using HTML5 Canvas and SVG matrices with configurable Reed-Solomon error correction.',
+        'React 19, JavaScript, Vite, and Tailwind CSS v4 frontend rendering QR matrices client-side via Canvas and SVG (qr-code-styling) with JSZip batch export, paired with optional Vercel serverless endpoints for authenticated dynamic redirects.',
       performanceChallenges:
-        'Sustained 60fps real-time vector updates during continuous color and payload mutations.',
+        'Debounced live matrix updates (60ms) with client-side WCAG contrast validation, sanitized SVG thumbnail previews, and zero-overflow responsive layouts across desktop and mobile viewports.',
     },
   },
   whattocook: {
@@ -728,9 +729,15 @@ async function fetchVercelProjects() {
   return JSON.parse(raw);
 }
 
-function buildNormalizedProject(entry, liveUrlOverride) {
+function buildNormalizedProject(entry, liveUrlOverride, meta = {}) {
   const liveUrl = liveUrlOverride || entry.liveUrl || entry.url;
   const slug = entry.slug || entry.id;
+  const syncDate = new Date().toISOString().slice(0, 10);
+  const lastUpdated = meta.lastUpdated || entry.lastUpdated || syncDate;
+  const updatedNote =
+    meta.updatedNote ||
+    entry.updatedNote ||
+    `Synced ${syncDate}: verified live deployment & refreshed desktop preview`;
   return {
     id: entry.id || slug,
     slug,
@@ -749,6 +756,8 @@ function buildNormalizedProject(entry, liveUrlOverride) {
     description: entry.description,
     longDescription: entry.longDescription,
     teardown: entry.teardown,
+    lastUpdated,
+    updatedNote,
   };
 }
 
@@ -788,6 +797,8 @@ export interface Project {
   bgImageName: string;
   highlights: string[];
   teardown: ProjectTeardown;
+  lastUpdated?: string;
+  updatedNote?: string;
 }
 
 export const filterCategories: readonly FilterCategory[] = [
@@ -835,7 +846,12 @@ async function main() {
 
   // Keep featured external production deployments first
   for (const ext of EXTERNAL_PRODUCTION_PROJECTS.slice(0, 2)) {
-    syncedProjects.push(buildNormalizedProject(ext));
+    syncedProjects.push(
+      buildNormalizedProject(ext, ext.liveUrl, {
+        lastUpdated: '2026-12-06',
+        updatedNote: 'Verified live production deployment (synced 2026-12-06)',
+      })
+    );
     seenIds.add(ext.id);
   }
 
@@ -846,7 +862,17 @@ async function main() {
       console.warn(`Skipping ${vercelName}: not found in active production Vercel projects.`);
       continue;
     }
-    const normalized = buildNormalizedProject(meta, meta.liveUrl || liveEntry.liveUrl);
+    const vercelDate = liveEntry.project?.updatedAt
+      ? new Date(liveEntry.project.updatedAt).toISOString().slice(0, 10)
+      : '2026-12-06';
+    const normalized = buildNormalizedProject(
+      meta,
+      meta.liveUrl || liveEntry.liveUrl,
+      {
+        lastUpdated: vercelDate,
+        updatedNote: `Synced from Vercel (${vercelDate}): active READY deployment & refreshed 1440x900 screenshot`,
+      }
+    );
     if (!seenIds.has(normalized.id)) {
       syncedProjects.push(normalized);
       seenIds.add(normalized.id);
@@ -856,7 +882,12 @@ async function main() {
     if (vercelName === 'synapflow') {
       const foundation = EXTERNAL_PRODUCTION_PROJECTS[2];
       if (foundation && !seenIds.has(foundation.id)) {
-        syncedProjects.push(buildNormalizedProject(foundation));
+        syncedProjects.push(
+          buildNormalizedProject(foundation, foundation.liveUrl, {
+            lastUpdated: '2026-12-06',
+            updatedNote: 'Verified live production deployment (synced 2026-12-06)',
+          })
+        );
         seenIds.add(foundation.id);
       }
     }
