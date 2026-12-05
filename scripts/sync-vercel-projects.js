@@ -51,6 +51,8 @@ const EXCLUDED_NAMES = new Set([
   // Duplicate deployments
   'mrt-bro',
   'nrl-zeta',
+  // Single-screen UI prototypes excluded from showcase
+  'kirjaswappi',
 ]);
 
 const EXTERNAL_PRODUCTION_PROJECTS = [
@@ -453,28 +455,28 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'handson',
     title: 'HandsOn',
     tagline:
-      'Community workshop and developer event platform with atomic seat capacity constraints and multi-track scheduling.',
-    category: 'EdTech & Events',
+      'Community volunteering and mutual aid platform with transactional Prisma seat capacity, organizer hour verification, and map-based event discovery.',
+    category: 'Civic & Community',
     filterCategory: 'EdTech & Health',
     liveUrl: 'https://handsoncom.vercel.app/',
     bgImageName: 'handsOn',
-    techStack: ['Next.js', 'React.js', 'TypeScript', 'Node.js', 'Express.js', 'MongoDB'],
+    techStack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'Express.js', 'Prisma', 'SQLite'],
     architectureHighlights: [
-      'Real-time workshop seat reservations protected by atomic capacity counters and waitlist queues',
-      'Organizer RBAC dashboard for publishing multi-track technical sessions and tracking attendance',
-      'Responsive schedule filters with optimistic registration mutations and zero mobile overflow',
+      'Transactional Prisma seat reservations enforcing event capacity limits and preventing duplicate registrations',
+      'Organizer and admin RBAC hour-verification workflow blocking self-approval, backed by expiring JWT auth and server-verified Google OAuth',
+      'Responsive grid and Leaflet map discovery for local volunteer events, neighborhood mutual aid requests, and volunteer teams',
     ],
     featured: false,
-    description: 'Developer Workshop & Event Platform',
+    description: 'Community Volunteering & Mutual Aid Platform',
     longDescription:
-      'Event management and hands-on workshop platform enabling organizers to coordinate community workshops, enforce seat capacity, and manage multi-track schedules.',
+      'Full-stack community volunteering and mutual aid platform enabling organizers to publish local events, enforce seat capacity with Prisma transactions, verify volunteer hours with RBAC, and coordinate neighborhood support.',
     teardown: {
       problemSolved:
-        'Community organizers lacked a unified system to coordinate volunteer workshops, enforce seat limits, and sync multi-track schedules.',
+        'Community organizers needed a unified system to coordinate local volunteer drives, enforce event capacity, verify contributed hours, and triage neighborhood mutual aid requests.',
       architecture:
-        'Node.js and Express.js REST API backed by normalized MongoDB collections for event registrations, RBAC guards, and atomic seat counters.',
+        'Node.js and Express.js REST API backed by Prisma and SQLite with transactional seat reservations, organizer/admin RBAC guards, and a Next.js App Router frontend.',
       performanceChallenges:
-        'Eliminated redundant client re-renders across filterable event feeds using memoized selectors and optimistic UI mutations.',
+        'Maintained responsive grid and Leaflet map filtering across volunteer events, teams, and mutual aid feeds while enforcing atomic seat-capacity checks.',
     },
   },
   nrl: {
@@ -671,34 +673,6 @@ const VERCEL_PROJECT_CATALOG = {
         'React 19 SPA bundled with Vite, React Router v7, and Firebase Auth session hooks.',
       performanceChallenges:
         'Minimized route transition delays and poster loading jank across multi-row media carousels.',
-    },
-  },
-  kirjaswappi: {
-    id: 'kirjaswappi',
-    slug: 'kirjaswappi',
-    title: 'KirjaSwappi',
-    tagline:
-      'Peer-to-peer book exchange marketplace enabling readers to list titles, browse genres, and coordinate swaps.',
-    category: 'Community Marketplace',
-    filterCategory: 'Consumer & Utilities',
-    liveUrl: 'https://kirjaswappi.vercel.app/',
-    techStack: ['React 19', 'Vite', 'Tailwind CSS v4', 'Axios'],
-    architectureHighlights: [
-      'Community catalog interface for listing personal books and requesting peer-to-peer swaps',
-      'Axios API integration layer with clean search, genre discovery, and swap status tracking',
-      'Lightweight Vite + Tailwind CSS v4 frontend built for fast mobile browsing',
-    ],
-    featured: false,
-    description: 'Peer-to-Peer Book Exchange Platform',
-    longDescription:
-      'Community book-swapping web application built with React 19, Vite, and Tailwind CSS v4 to connect readers for local book exchanges.',
-    teardown: {
-      problemSolved:
-        'Readers looking to trade physical books lacked a lightweight, distraction-free interface to list and discover swap candidates.',
-      architecture:
-        'React 19 and Tailwind CSS v4 client communicating with REST exchange endpoints via Axios.',
-      performanceChallenges:
-        'Kept bundle footprint minimal with Vite tree-shaking and responsive card rendering.',
     },
   },
 };

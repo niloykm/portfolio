@@ -609,38 +609,39 @@
       "id": "nqr",
       "slug": "nqr",
       "title": "NQR (Vector QR Studio)",
-      "tagline": "100% client-side vector QR generator with Reed-Solomon error-correction tuning and lossless SVG/PNG export.",
+      "tagline": "Client-side vector & raster QR studio with Reed-Solomon error-correction tuning, batch ZIP export, and optional serverless dynamic redirect links.",
       "category": "Developer Utility",
       "filterCategory": "Consumer & Utilities",
       "liveUrl": "https://nqr.vercel.app/",
       "url": "https://nqr.vercel.app/",
       "techStack": [
-        "React.js",
-        "TypeScript",
-        "Tailwind CSS",
-        "HTML5 Canvas",
-        "SVG",
-        "JSZip"
+        "React 19",
+        "JavaScript",
+        "Vite",
+        "Tailwind CSS v4",
+        "Canvas & SVG",
+        "JSZip",
+        "Vercel Serverless"
       ],
       "architectureHighlights": [
-        "Zero external network requests — all QR payload encoding runs locally in the browser for complete privacy",
-        "Sub-16ms real-time vector rendering across color matrix edits and Reed-Solomon levels (L/M/Q/H)",
-        "Lossless SVG, high-DPI PNG, and batch archive exports via client-side Blob serialization"
+        "Client-side QR generation and styling via qr-code-styling (Canvas/SVG) supporting URL, Wi-Fi, vCard, Email/SMS, Plain Text, and Payment payloads with Reed-Solomon levels (L/M/Q/H)",
+        "Lossless SVG, high-DPI PNG (up to 2048px), WebP, clipboard copy, batch ZIP packaging via JSZip, and a sanitized localStorage history vault running fully in the browser",
+        "Optional Vercel serverless API routes (/api/dynamic, /api/r) with signed HttpOnly session cookies, ownership guards, and strict http/https redirect validation for dynamic QR links"
       ],
       "highlights": [
-        "Zero external network requests — all QR payload encoding runs locally in the browser for complete privacy",
-        "Sub-16ms real-time vector rendering across color matrix edits and Reed-Solomon levels (L/M/Q/H)",
-        "Lossless SVG, high-DPI PNG, and batch archive exports via client-side Blob serialization"
+        "Client-side QR generation and styling via qr-code-styling (Canvas/SVG) supporting URL, Wi-Fi, vCard, Email/SMS, Plain Text, and Payment payloads with Reed-Solomon levels (L/M/Q/H)",
+        "Lossless SVG, high-DPI PNG (up to 2048px), WebP, clipboard copy, batch ZIP packaging via JSZip, and a sanitized localStorage history vault running fully in the browser",
+        "Optional Vercel serverless API routes (/api/dynamic, /api/r) with signed HttpOnly session cookies, ownership guards, and strict http/https redirect validation for dynamic QR links"
       ],
       "image": "/projects/nqr.webp",
       "bgImageName": "nqr",
       "featured": false,
-      "description": "Client-Side Vector QR Code Studio",
-      "longDescription": "High-speed browser-based QR code studio with instant payload encoding, custom color matrices, error-correction tuning, and lossless SVG/PNG export.",
+      "description": "Client-Side QR Code Studio & Dynamic Link Tool",
+      "longDescription": "Browser-based QR code studio built with React 19, JavaScript, Vite, and Tailwind CSS v4 offering local SVG/PNG/WebP export, WCAG contrast checks, batch ZIP packaging, a local browser vault, and optional Vercel serverless dynamic QR redirects.",
       "teardown": {
-        "problemSolved": "Many web QR generators route URLs through tracking redirects or lock lossless vector exports behind paywalls.",
-        "architecture": "100% client-side encoding pipeline using HTML5 Canvas and SVG matrices with configurable Reed-Solomon error correction.",
-        "performanceChallenges": "Sustained 60fps real-time vector updates during continuous color and payload mutations."
+        "problemSolved": "Many web QR generators route static payloads through remote servers, lock vector SVG exports behind paywalls, or omit real-time contrast verification for custom brand colors.",
+        "architecture": "React 19, JavaScript, Vite, and Tailwind CSS v4 frontend rendering QR matrices client-side via Canvas and SVG (qr-code-styling) with JSZip batch export, paired with optional Vercel serverless endpoints for authenticated dynamic redirects.",
+        "performanceChallenges": "Debounced live matrix updates (60ms) with client-side WCAG contrast validation, sanitized SVG thumbnail previews, and zero-overflow responsive layouts across desktop and mobile viewports."
       }
     },
     {
@@ -679,42 +680,6 @@
         "problemSolved": "Home cooks face decision paralysis and food waste when recipe sites require specialized ingredients instead of matching available pantry items.",
         "architecture": "Next.js and TypeScript app combining Fuse.js fuzzy matching over structured ingredient dictionaries with Supabase and Prisma.",
         "performanceChallenges": "Computed ingredient intersection rankings in under 5ms via in-memory client recipe indexes."
-      }
-    },
-    {
-      "id": "imagegallery",
-      "slug": "imagegallery",
-      "title": "Cloud Gallery",
-      "tagline": "Next.js 15 media vault with Cloudinary upload pipelines, responsive grid layouts, and instant asset previews.",
-      "category": "Media Utility",
-      "filterCategory": "Consumer & Utilities",
-      "liveUrl": "https://imagegallery-lime.vercel.app/",
-      "url": "https://imagegallery-lime.vercel.app/",
-      "techStack": [
-        "Next.js 15",
-        "React 19",
-        "Cloudinary",
-        "Tailwind CSS v4"
-      ],
-      "architectureHighlights": [
-        "Direct Cloudinary media ingestion and optimized CDN image transformations",
-        "Responsive masonry/grid gallery supporting instant modal previews and toast notifications",
-        "Server-side media indexing with clean Next.js App Router image optimization"
-      ],
-      "highlights": [
-        "Direct Cloudinary media ingestion and optimized CDN image transformations",
-        "Responsive masonry/grid gallery supporting instant modal previews and toast notifications",
-        "Server-side media indexing with clean Next.js App Router image optimization"
-      ],
-      "image": "/projects/imagegallery.webp",
-      "bgImageName": "imagegallery",
-      "featured": false,
-      "description": "Cloudinary Media & Image Gallery App",
-      "longDescription": "Cloud-backed image gallery built on Next.js 15 and Cloudinary for fast asset upload, CDN transformation, and responsive browsing.",
-      "teardown": {
-        "problemSolved": "Lightweight media collections need automated CDN resizing and fast upload workflows without heavy CMS overhead.",
-        "architecture": "Next.js 15 App Router frontend paired with Cloudinary SDK upload endpoints and responsive Tailwind CSS v4 grids.",
-        "performanceChallenges": "Served automatically resized CDN thumbnails to avoid layout shift and excessive initial payload sizes."
       }
     },
     {
@@ -789,42 +754,6 @@
         "problemSolved": "Demonstrated gated streaming UI patterns with persistent Firebase auth state and responsive media carousels.",
         "architecture": "React 19 SPA bundled with Vite, React Router v7, and Firebase Auth session hooks.",
         "performanceChallenges": "Minimized route transition delays and poster loading jank across multi-row media carousels."
-      }
-    },
-    {
-      "id": "kirjaswappi",
-      "slug": "kirjaswappi",
-      "title": "KirjaSwappi",
-      "tagline": "Peer-to-peer book exchange marketplace enabling readers to list titles, browse genres, and coordinate swaps.",
-      "category": "Community Marketplace",
-      "filterCategory": "Consumer & Utilities",
-      "liveUrl": "https://kirjaswappi.vercel.app/",
-      "url": "https://kirjaswappi.vercel.app/",
-      "techStack": [
-        "React 19",
-        "Vite",
-        "Tailwind CSS v4",
-        "Axios"
-      ],
-      "architectureHighlights": [
-        "Community catalog interface for listing personal books and requesting peer-to-peer swaps",
-        "Axios API integration layer with clean search, genre discovery, and swap status tracking",
-        "Lightweight Vite + Tailwind CSS v4 frontend built for fast mobile browsing"
-      ],
-      "highlights": [
-        "Community catalog interface for listing personal books and requesting peer-to-peer swaps",
-        "Axios API integration layer with clean search, genre discovery, and swap status tracking",
-        "Lightweight Vite + Tailwind CSS v4 frontend built for fast mobile browsing"
-      ],
-      "image": "/projects/kirjaswappi.webp",
-      "bgImageName": "kirjaswappi",
-      "featured": false,
-      "description": "Peer-to-Peer Book Exchange Platform",
-      "longDescription": "Community book-swapping web application built with React 19, Vite, and Tailwind CSS v4 to connect readers for local book exchanges.",
-      "teardown": {
-        "problemSolved": "Readers looking to trade physical books lacked a lightweight, distraction-free interface to list and discover swap candidates.",
-        "architecture": "React 19 and Tailwind CSS v4 client communicating with REST exchange endpoints via Axios.",
-        "performanceChallenges": "Kept bundle footprint minimal with Vite tree-shaking and responsive card rendering."
       }
     }
   ],
