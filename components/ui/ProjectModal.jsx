@@ -138,7 +138,7 @@ const ProjectModal = ({
               {projectImg && !imgError ? (
                 <Image
                   src={projectImg}
-                  alt={`${project.title} live interface preview`}
+                  alt={project.imageAlt || `${project.title} live interface preview`}
                   fill
                   sizes="(max-width: 768px) 100vw, 672px"
                   onError={() => setImgError(true)}

@@ -79,6 +79,7 @@ const EXTERNAL_PRODUCTION_PROJECTS = [
       'Delivered responsive SSR/ISR opportunity discovery with accessible WCAG AA navigation across desktop and mobile',
     ],
     image: '/projects/scholarpass.webp',
+    imageAlt: 'ScholarPASS production platform showing K–12 to career scholarship discovery and LaunchPad portal entry',
     bgImageName: 'scholarpass',
     featured: true,
     description: 'Scholarship-as-a-Service & Multi-Tenant LMS Platform',
@@ -115,6 +116,7 @@ const EXTERNAL_PRODUCTION_PROJECTS = [
       'Memoized state selectors and deterministic client caching eliminating redundant re-renders during itinerary filtering',
     ],
     image: '/projects/tripbooking.webp',
+    imageAlt: 'TripBooking.ai live travel booking interface with multi-vertical hotel, flight, cruise, and car rental search',
     bgImageName: 'tripbooking',
     featured: true,
     description: 'AI-Powered Travel & Tour Booking Platform',
@@ -151,6 +153,7 @@ const EXTERNAL_PRODUCTION_PROJECTS = [
       'High-contrast editorial UI optimized for fast LCP across both desktop and emerging-market mobile connections',
     ],
     image: '/projects/scholarpass-org.webp',
+    imageAlt: 'ScholarPASS Foundation philanthropy portal highlighting student scholarship and STEM lab funding campaigns',
     bgImageName: 'scholarpass-org',
     featured: false,
     description: 'Impact Investing & Education Philanthropy Portal',
@@ -174,27 +177,28 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'newcare',
     title: 'NewCare',
     tagline:
-      'Clinical care coordination portal with three-tier JWT RBAC and atomic MongoDB slot locking to prevent double bookings.',
+      'RN-coordinated home care and clinical scheduling portal with a Care Cost Estimator, three-tier JWT RBAC, and atomic MongoDB slot locking.',
     category: 'Healthcare Full-Stack',
     filterCategory: 'EdTech & Health',
     liveUrl: 'https://newcare.vercel.app/',
-    techStack: ['Next.js', 'TypeScript', 'NestJS', 'MongoDB', 'Mongoose', 'JWT RBAC', 'Playwright'],
+    imageAlt: 'NewCare home nursing and specialist care portal displaying the interactive Care Cost Estimator and clinical navigation',
+    techStack: ['Next.js', 'TypeScript', 'NestJS', 'MongoDB', 'Mongoose', 'Zustand', 'Cloudinary', 'JWT RBAC'],
     architectureHighlights: [
-      'Conflict-free doctor appointment reservations enforced via atomic MongoDB conditional $addToSet updates',
-      'Strict three-tier RBAC guards isolating Patient, Doctor, and Administrative clinical dashboards',
-      'Longitudinal patient medical history ledger with verified digital prescription indexing and Playwright E2E coverage',
+      'Interactive Care Cost Estimator calculating hourly/weekly rates across skilled nursing, shift lengths, and Tri-State service zones',
+      'Conflict-free appointment and RN intake reservations enforced via atomic MongoDB conditional $addToSet updates',
+      'Standardized three-tier JWT RBAC guards isolating Patient, Clinician/Doctor, and Admin portals across Next.js and NestJS',
     ],
     featured: true,
-    description: 'Healthcare Appointment & Clinical Portal',
+    description: 'RN-Coordinated Home Care & Clinical Portal',
     longDescription:
-      'Role-based healthcare appointment booking and patient record portal featuring doctor schedule discovery, concurrency-safe slot booking, and longitudinal medical history tracking.',
+      'Role-based home nursing and clinical appointment portal featuring an interactive Care Cost Estimator, specialist directory, concurrency-safe slot booking, standardized JWT auth guards, and longitudinal care tracking.',
     teardown: {
       problemSolved:
-        'Clinics and patients faced fragmented consultation scheduling, double-booked time slots, and disconnected medical histories across roles.',
+        'Clinics, home-care coordinators, and families faced opaque care pricing, double-booked consultation slots, and disconnected medical records across roles.',
       architecture:
-        'Modular NestJS backend with three-tier JWT RBAC guards (Admin, Doctor, Patient) backed by MongoDB and Mongoose atomic conditional $addToSet slot locking.',
+        'Next.js, Zustand, and Radix UI frontend paired with a modular NestJS + Mongoose backend enforcing standardized three-tier JWT RBAC guards (Admin, Doctor, Patient) and atomic $addToSet slot locking.',
       performanceChallenges:
-        'Prevented concurrent double-bookings under simultaneous reservations and kept specialty filtering under 100ms.',
+        'Prevented concurrent double-bookings under simultaneous reservations and kept specialist and estimator updates under 100ms.',
     },
   },
   inventory: {
@@ -202,28 +206,29 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'inventory',
     title: 'Niloy Inventory',
     tagline:
-      'Enterprise SKU telemetry and multi-location warehouse inventory platform with atomic decrement locks and audit trails.',
+      'Multi-warehouse BDT inventory ledger and ERP command center with atomic decrement locks, stock transfers, and PO replenishment.',
     category: 'Enterprise Operations',
     filterCategory: 'Enterprise & Operations',
     liveUrl: 'https://niloyinventory.vercel.app/dashboard',
+    imageAlt: 'Niloy Inventory Enterprise ERP command center displaying multi-warehouse BDT valuation, SKU table, and immutable audit stream',
     bgImageName: 'niloyinventory',
-    techStack: ['Next.js 15', 'React 19', 'Node.js', 'Express', 'MongoDB Atlas', 'Radix UI'],
+    techStack: ['Next.js 15', 'React 19', 'Express', 'MongoDB Atlas', 'Radix UI', 'Recharts'],
     architectureHighlights: [
       'Transactional inventory mutations using atomic decrement operations to eliminate negative-stock race conditions',
-      'End-to-end warehouse ledger covering purchase orders, stock transfers, employee assignments, and audit logs',
-      'Real-time replenishment threshold alerts and indexed SKU aggregation queries across multi-location hubs',
+      'Multi-warehouse Operations Command Center covering SKU catalog, reorder urgency, inter-warehouse transfers, PO replenishment, and stock adjustments',
+      'Immutable warehouse balance audit stream, employee product assignments, approvals, and Recharts operational telemetry',
     ],
     featured: true,
     description: 'Enterprise Inventory & Warehouse Control System',
     longDescription:
-      'Comprehensive warehouse and stock control platform engineered to track inventory items, product assignments, purchase orders, transfers, and automated audit logs across multi-location hubs.',
+      'Enterprise ERP and multi-warehouse BDT inventory control platform built with Next.js 15, Express, and MongoDB Atlas to manage SKU catalogs, reorder urgency, inter-warehouse stock transfers, purchase orders, and immutable audit logs.',
     teardown: {
       problemSolved:
-        'Warehouse teams suffered from stock discrepancies, untracked internal transfers, and concurrency errors during simultaneous order dispatches.',
+        'Warehouse teams suffered from stock discrepancies, untracked inter-warehouse transfers, and concurrency errors during simultaneous order dispatches.',
       architecture:
-        'Next.js 15 & React 19 dashboard paired with an Express.js and MongoDB Atlas API using indexed SKU ledgers and transaction-guarded mutations.',
+        'Next.js 15 & React 19 command center with Radix UI and Recharts paired with an Express.js + MongoDB Atlas API using indexed SKU ledgers and transaction-guarded mutations.',
       performanceChallenges:
-        'Optimized MongoDB aggregation pipelines for real-time SKU telemetry cards, rendering large movement logs smoothly.',
+        'Optimized MongoDB aggregation pipelines for real-time SKU valuation cards, low-stock alerts, and high-density movement audit logs.',
     },
   },
   nexusops: {
@@ -235,6 +240,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'Cloud & DevOps',
     filterCategory: 'Systems & DevOps',
     liveUrl: 'https://nexusops-six.vercel.app/',
+    imageAlt: 'NexusOps dark operations console displaying Kubernetes cluster telemetry, pod log drawer, and RAG workbench',
     techStack: ['Next.js 15', 'TypeScript', 'Tailwind CSS', 'Zustand', 'Framer Motion'],
     architectureHighlights: [
       'Interactive multi-cluster Kubernetes simulator with replica scaling, rolling restarts, SVG sparklines, and streaming pod log drawer',
@@ -263,6 +269,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'Workflow Orchestration',
     filterCategory: 'Systems & DevOps',
     liveUrl: 'https://synapflow-three.vercel.app/',
+    imageAlt: 'SynapFlow visual DAG workflow composer displaying connected webhook, router, and LLM agent nodes',
     techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'React Flow', 'Zustand', 'NestJS'],
     architectureHighlights: [
       'Implements Kahn’s algorithm with an index-pointer queue in O(V + E) for topological execution ordering and explicit cycle rejection',
@@ -287,27 +294,28 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'jobcraft-ats',
     title: 'JobCraft ATS',
     tagline:
-      'Full-stack job intake and ATS alignment workspace with SSRF-guarded URL parsing, gap breakdown, and PDF packet generation.',
+      'Full-stack job intake, Automated Job Radar, and ATS packet studio with GitHub grounding, SSRF guards, and PDF exports.',
     category: 'Enterprise & Career SaaS',
     filterCategory: 'Enterprise & Operations',
     liveUrl: 'https://jobcraft-ats.vercel.app/',
-    techStack: ['Next.js 15', 'NestJS', 'TypeScript', 'Gemini API', 'pdf-lib', 'Tailwind CSS'],
+    imageAlt: 'JobCraft ATS workspace showing job post intake, candidate skill grounding, and ATS alignment packet studio',
+    techStack: ['Next.js 15', 'NestJS', 'TypeScript', 'Gemini API', 'pdf-lib', 'unpdf'],
     architectureHighlights: [
-      'Ingests pasted job descriptions and URLs with SSRF URL validation and deterministic skill-gap scoring',
-      'Generates tailored application packets and ATS-compliant PDF exports using pdf-lib and unpdf',
-      'Shared TypeScript domain package enforcing strict schema contracts between Next.js and NestJS',
+      'Multi-step Job Intake, Automated Job Radar (/radar), and Candidate & GitHub Grounding (/candidate) with deterministic ATS skill-gap scoring',
+      'Hardened SSRF URL validation, strict production auth secret enforcement, and per-user guest workspace isolation',
+      'Shared @jobcraft/shared TypeScript domain package driving tailored application packets and pdf-lib/unpdf exports',
     ],
     featured: false,
-    description: 'Job Intake & ATS Alignment Studio',
+    description: 'Job Intake, Radar & ATS Packet Studio',
     longDescription:
-      'Full-stack job-post intake and application packet studio combining Next.js App Router, NestJS, and a shared TypeScript verification package for grounded ATS gap analysis.',
+      'White-label job-post intake, Automated Job Radar, grounded resume/GitHub verification, and application packet studio built with Next.js 15 App Router, NestJS, and @jobcraft/shared.',
     teardown: {
       problemSolved:
-        'Engineers lacked a deterministic tool to audit job-description skill alignment and assemble tailored application packets without fabricated claims.',
+        'Engineers lacked a deterministic workspace to discover roles, audit job-description skill alignment against verified GitHub/resume evidence, and assemble tailored packets without fabricated claims.',
       architecture:
-        'Monorepo architecture with Next.js 15 frontend, NestJS API, and shared TypeScript validation and SSRF protection guards.',
+        'Monorepo with Next.js 15 frontend, NestJS API, and @jobcraft/shared TypeScript domain package enforcing SSRF guards, guest workspace isolation, and strict production auth validation.',
       performanceChallenges:
-        'Streamlined PDF parsing and packet synthesis pipelines for sub-second client preview updates.',
+        'Streamlined PDF parsing (unpdf) and packet generation (pdf-lib) pipelines for sub-second client preview updates.',
     },
   },
   'rolecraft-ats': {
@@ -319,6 +327,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'Enterprise & Career SaaS',
     filterCategory: 'Enterprise & Operations',
     liveUrl: 'https://rolecraft-ats.vercel.app/',
+    imageAlt: 'RoleCraft ATS Career Evidence Graph and live public job board skill-overlap tailoring studio',
     techStack: ['Next.js', 'NestJS', 'TypeScript', 'Shared ATS Engine', 'Tailwind CSS'],
     architectureHighlights: [
       'Builds a verifiable Career Evidence Graph to match candidates against live public job boards with transparent overlap scoring',
@@ -347,6 +356,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'EdTech LMS',
     filterCategory: 'EdTech & Health',
     liveUrl: 'https://ndemy-frontend.vercel.app/',
+    imageAlt: 'Ndemy Learning Management System catalog showing multi-format courses and progress tracking',
     bgImageName: 'ndemy1',
     techStack: ['Next.js', 'TypeScript', 'NestJS 10', 'TypeORM', 'PostgreSQL', 'JWT RBAC', 'Stripe'],
     architectureHighlights: [
@@ -376,6 +386,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'Security Sandbox',
     filterCategory: 'Systems & DevOps',
     liveUrl: 'https://nobot.vercel.app/',
+    imageAlt: 'NoBot browser telemetry sandbox displaying live Canvas/WebGL entropy signals and threat scenario verdicts',
     techStack: ['React 19', 'JavaScript', 'Vite', 'Tailwind CSS v4', 'Canvas & WebGL APIs', 'Lucide'],
     architectureHighlights: [
       'Live client-side telemetry inspector measuring browser Canvas/WebGL entropy, hardware concurrency, pointer dynamics, and navigator.webdriver signals',
@@ -404,6 +415,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'E-Commerce',
     filterCategory: 'Enterprise & Operations',
     liveUrl: 'https://ecwearable.vercel.app/',
+    imageAlt: 'ECWearable technical apparel storefront displaying editorial product grid and unit/currency toggles',
     techStack: ['Next.js 15', 'React 19', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Zustand', 'Cloudinary'],
     architectureHighlights: [
       'Local preview storage mode with Zustand + localStorage persistence for cart, wishlist, unit/currency (IN/CM, BDT/USD) toggles, and sandbox order dockets',
@@ -460,6 +472,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'Civic & Community',
     filterCategory: 'EdTech & Health',
     liveUrl: 'https://handsoncom.vercel.app/',
+    imageAlt: 'HandsOn community volunteering interface with local event discovery and mutual aid requests',
     bgImageName: 'handsOn',
     techStack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'Express.js', 'Prisma', 'SQLite'],
     architectureHighlights: [
@@ -483,29 +496,30 @@ const VERCEL_PROJECT_CATALOG = {
   nrl: {
     id: 'nrl',
     slug: 'nrl',
-    title: 'NRL (Railway Intelligence)',
+    title: 'RailDesk BD',
     tagline:
-      'High-density Bangladesh Railway timetable workstation with route progression steppers and instant corridor search.',
+      'Bilingual (EN / বাংলা) Bangladesh Railway intercity timetable with 22 verified services, segment-accurate fare math, and route steppers.',
     category: 'Transit Utility',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://nrl-zeta.vercel.app/',
-    techStack: ['React.js', 'TypeScript', 'Tailwind CSS', 'Lucide'],
+    imageAlt: 'RailDesk BD bilingual Bangladesh Railway timetable workstation showing intercity corridor schedules and route stepper',
+    techStack: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS v4', 'Framer Motion'],
     architectureHighlights: [
-      'Tabular monospace schedule hierarchy for rapid station, departure, and fare scanning',
-      'Vertical route timeline stepper displaying cumulative stops and corridor milestones',
-      'Instant client-side timetable filtering (<16ms) with 1-click origin/destination swap',
+      '22 verified bidirectional intercity services across 5 corridors (including Padma Bridge routes) with overnight +1d rollover and off-day filtering',
+      'Segment-accurate distance, departure/arrival, and proportional statutory fare engine computed identically across timetable and route steppers',
+      'Zero-backend static SPA with instant EN / বাংলা switching, QR journey sharing, and deterministic client route indexes',
     ],
     featured: false,
-    description: 'Railway Journey Intelligence & Timetable Tool',
+    description: 'Bilingual Bangladesh Railway Timetable & Fare Engine',
     longDescription:
-      'Engineered transit workstation for Bangladesh Railway passengers providing fast journey lookup, live station progression steppers, and fare matrices.',
+      'Fast, deterministic bilingual (EN / বাংলা) Bangladesh Railway intercity timetable and journey-planning workstation covering 22 verified directional services with segment-accurate distance and fare calculations.',
     teardown: {
       problemSolved:
-        'Commuters struggled with slow official train timetable portals lacking clear stop-by-stop route visualization.',
+        'Commuters lacked a fast, accurate timetable tool capable of computing intermediate-station segment distances, proportional fares, weekly off-days, and overnight arrival rollovers.',
       architecture:
-        'Lightweight React/TypeScript interface with pre-indexed corridor routes, fare matrices, and bilingual typography.',
+        'Zero-backend React 19, TypeScript, Vite, and Tailwind CSS v4 static SPA driven by verified corridor datasets, proportional fare math, and QR code journey sharing.',
       performanceChallenges:
-        'Delivered sub-16ms schedule rendering without external API blocking using pre-compiled client route indexes.',
+        'Delivered instant sub-16ms corridor search, bilingual UI switching, and vertical route stepper rendering without external API latency.',
     },
   },
   'niloy-mrt': {
@@ -517,6 +531,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'Transit Utility',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://niloy-mrt.vercel.app/',
+    imageAlt: 'Niloy MRT Dhaka Metro Line 6 fare calculator and contactless Web NFC card balance checker',
     techStack: ['React 19', 'JavaScript', 'Vite', 'Tailwind CSS v4', 'Framer Motion', 'Web NFC API'],
     architectureHighlights: [
       'Calculates official DMTCL single-journey fares (৳20–৳100) and 10% MRT Pass / Rapid Pass discounts across all 16 operational MRT Line 6 stations (Uttara North to Motijheel)',
@@ -545,6 +560,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'Developer Utility',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://nqr.vercel.app/',
+    imageAlt: 'NQR client-side vector QR code studio showing real-time QR styling controls and export options',
     techStack: ['React 19', 'JavaScript', 'Vite', 'Tailwind CSS v4', 'Canvas & SVG', 'JSZip', 'Vercel Serverless'],
     architectureHighlights: [
       'Client-side QR generation and styling via qr-code-styling (Canvas/SVG) supporting URL, Wi-Fi, vCard, Email/SMS, Plain Text, and Payment payloads with Reed-Solomon levels (L/M/Q/H)',
@@ -569,27 +585,28 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'whattocook',
     title: 'What To Cook',
     tagline:
-      'Pantry-matching recipe decision engine with Fuse.js fuzzy ingredient scoring and guided step-by-step cooking mode.',
+      'Bilingual (EN / বাংলা) pantry-matching recipe engine with Fuse.js fuzzy scoring, Gemini AI Chef assistant, and guided cooking mode.',
     category: 'Consumer Web',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://whattocook-niloy.vercel.app/',
-    techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Prisma', 'Supabase', 'Fuse.js'],
+    imageAlt: 'What To Cook bilingual pantry-matching recipe discovery interface with ingredient filters and cooking cards',
+    techStack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS v4', 'Prisma', 'Supabase', 'Fuse.js', 'Gemini API'],
     architectureHighlights: [
-      'Fuzzy pantry-matching algorithm ranking recipes by ingredient overlap and staple priority in under 5ms',
-      'Interactive guided cooking mode with serving multipliers and tabular monospace step timers',
-      'Instant dietary filtering with clean responsive cards and zero layout shift',
+      'Bilingual (EN / বাংলা) pantry search with phonetic/synonym normalization and Fuse.js fuzzy ranking of on-hand vs. missing ingredients',
+      'AI Chef & Kitchen Assistant powered by Gemini with Supabase token-validated user server actions and Zod schema validation',
+      'Interactive guided cooking mode featuring dynamic serving multipliers, step timers, and YouTube recipe transcript extraction',
     ],
     featured: false,
-    description: 'Pantry-Matching Recipe Decision Engine',
+    description: 'Bilingual Pantry & AI Chef Recipe Engine',
     longDescription:
-      'Culinary web app resolving cooking decision fatigue through real-time pantry inventory matching, duration sorting, and guided recipe workflows.',
+      'Bilingual (English / বাংলা) recipe discovery and smart pantry assistant built with Next.js 16, React 19, Prisma/PostgreSQL, Supabase auth, Fuse.js, and Google Gemini.',
     teardown: {
       problemSolved:
-        'Home cooks face decision paralysis and food waste when recipe sites require specialized ingredients instead of matching available pantry items.',
+        'Home cooks face decision paralysis and food waste when recipe sites ignore available pantry staples or fail to support bilingual English/Bengali ingredient names.',
       architecture:
-        'Next.js and TypeScript app combining Fuse.js fuzzy matching over structured ingredient dictionaries with Supabase and Prisma.',
+        'Next.js 16 App Router and TypeScript app combining Fuse.js fuzzy matching over normalized bilingual ingredient dictionaries with Prisma/PostgreSQL, Supabase token-validated server actions, and Gemini AI Chef endpoints.',
       performanceChallenges:
-        'Computed ingredient intersection rankings in under 5ms via in-memory client recipe indexes.',
+        'Computed instant client-side pantry intersection scores and serving-size scaling with smooth Framer Motion transitions.',
     },
   },
   imagegallery: {
@@ -625,27 +642,28 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'blog-next',
     title: "Nil's Tech Blog",
     tagline:
-      'Full-stack editorial publishing platform powered by Next.js 15, Mongoose/MongoDB, and category-driven article feeds.',
+      'Full-stack editorial publishing platform with Next.js 15, cached Mongoose pooling, Vercel Blob/Cloudinary cover uploads, and HMAC admin auth.',
     category: 'Publishing Platform',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://blog-next-kappa-five.vercel.app/',
-    techStack: ['Next.js 15', 'React 19', 'MongoDB', 'Mongoose', 'Axios', 'Tailwind CSS'],
+    imageAlt: "Nil's Tech Blog editorial article feed showing category filters, cover imagery, and newsletter signup",
+    techStack: ['Next.js 15', 'React 19', 'MongoDB', 'Mongoose', 'Vercel Blob', 'Tailwind CSS', 'Zod'],
     architectureHighlights: [
-      'Server-backed article publishing and subscription endpoints backed by Mongoose schemas',
-      'Clean editorial reading layout with category filtering and persistent newsletter signup',
-      'Admin management flow for creating, listing, and moderating published technical posts',
+      'HMAC-SHA256 HttpOnly session cookies enforcing admin protection across Edge Middleware, Server Components, and API mutation routes',
+      'Magic-byte validated cover image upload API persisting media to Vercel Blob or Cloudinary instead of ephemeral serverless disks',
+      'Cached Mongoose connection pooling with graceful fallback articles plus sanitized GitHub-Flavored Markdown and syntax highlighting',
     ],
     featured: false,
-    description: 'Full-Stack Next.js & MongoDB Publishing Platform',
+    description: 'Full-Stack Next.js & Cloud-Media Publishing Platform',
     longDescription:
-      'Full-stack blogging platform built with Next.js 15 and Mongoose, featuring category-filtered feeds, dedicated article routes, and an editorial management dashboard.',
+      'Engineering blog and editorial publishing platform built with Next.js 15 App Router, React 19, Mongoose 8, Vercel Blob/Cloudinary cover uploads, HMAC-SHA256 admin auth, and sanitized Markdown rendering.',
     teardown: {
       problemSolved:
-        'Needed a self-hosted editorial publishing workflow with structured category filtering and database-backed post management.',
+        'Needed a serverless-resilient self-hosted publishing platform with secure admin authentication, durable cloud image uploads, and safe Markdown rendering.',
       architecture:
-        'Next.js 15 App Router API routes connected to MongoDB via Mongoose models and Axios client services.',
+        'Next.js 15 App Router connected to MongoDB via cached Mongoose pooling, HMAC-SHA256 Edge Middleware/API guards, Zod validation, and Vercel Blob/Cloudinary cover media storage.',
       performanceChallenges:
-        'Structured article queries and asset rendering for fast initial page loads across category views.',
+        'Prevented cold-start connection exhaustion via globalThis Mongoose caching and 5s timeouts with automatic fallback article rendering.',
     },
   },
   nflix: {
@@ -653,27 +671,28 @@ const VERCEL_PROJECT_CATALOG = {
     slug: 'nflix',
     title: 'Nflix',
     tagline:
-      'Streaming catalog UI featuring Firebase authentication, TMDB-backed media rows, and trailer playback routing.',
+      'Streaming catalog interface with hardened Firebase auth routing, environment-scoped TMDB media rows, and trailer playback.',
     category: 'Media Streaming UI',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://nflix-ten.vercel.app/',
+    imageAlt: 'Nflix streaming catalog interface displaying featured hero banner and categorized media carousels',
     techStack: ['React 19', 'Vite', 'Firebase Auth', 'React Router'],
     architectureHighlights: [
-      'Protected user sessions powered by Firebase Authentication and React Router guards',
-      'Categorized horizontal media carousels with dynamic detail and player views',
-      'Fast Vite client bundling with responsive navigation and toast error handling',
+      'Protected user sessions powered by Firebase Authentication and hardened React Router v7 guards',
+      'Environment-scoped TMDB catalog rows with horizontal carousels, dynamic detail views, and trailer player routing',
+      'Improved accessibility landmarks, semantic metadata, and clean request lifecycle handling with Vite bundling',
     ],
     featured: false,
     description: 'Firebase-Authenticated Media Streaming UI',
     longDescription:
-      'Responsive media browsing interface combining Firebase user authentication with categorized movie/series rows and dedicated player routes.',
+      'Responsive media browsing interface combining hardened Firebase user authentication with environment-scoped TMDB movie/series rows and dedicated trailer player routes.',
     teardown: {
       problemSolved:
-        'Demonstrated gated streaming UI patterns with persistent Firebase auth state and responsive media carousels.',
+        'Demonstrated gated streaming UI patterns with persistent Firebase auth state, clean route protection, and accessible media carousels.',
       architecture:
         'React 19 SPA bundled with Vite, React Router v7, and Firebase Auth session hooks.',
       performanceChallenges:
-        'Minimized route transition delays and poster loading jank across multi-row media carousels.',
+        'Minimized route transition delays, tightened request cleanup lifecycles, and reduced poster loading jank across multi-row carousels.',
     },
   },
 };
@@ -751,6 +770,7 @@ function buildNormalizedProject(entry, liveUrlOverride, meta = {}) {
     architectureHighlights: entry.architectureHighlights,
     highlights: entry.highlights || entry.architectureHighlights,
     image: entry.image || `/projects/${slug}.webp`,
+    imageAlt: entry.imageAlt || `${entry.title} live interface preview`,
     bgImageName: entry.bgImageName || slug,
     featured: Boolean(entry.featured),
     description: entry.description,
@@ -789,6 +809,7 @@ export interface Project {
   techStack: string[];
   architectureHighlights: string[];
   image: string;
+  imageAlt?: string;
   featured: boolean;
   // Compatibility fields
   description: string;
@@ -844,12 +865,14 @@ async function main() {
   const syncedProjects = [];
   const seenIds = new Set();
 
+  const syncDate = new Date().toISOString().slice(0, 10);
+
   // Keep featured external production deployments first
   for (const ext of EXTERNAL_PRODUCTION_PROJECTS.slice(0, 2)) {
     syncedProjects.push(
       buildNormalizedProject(ext, ext.liveUrl, {
-        lastUpdated: '2026-12-06',
-        updatedNote: 'Verified live production deployment (synced 2026-12-06)',
+        lastUpdated: syncDate,
+        updatedNote: `Verified live production deployment (synced ${syncDate})`,
       })
     );
     seenIds.add(ext.id);
@@ -884,8 +907,8 @@ async function main() {
       if (foundation && !seenIds.has(foundation.id)) {
         syncedProjects.push(
           buildNormalizedProject(foundation, foundation.liveUrl, {
-            lastUpdated: '2026-12-06',
-            updatedNote: 'Verified live production deployment (synced 2026-12-06)',
+            lastUpdated: syncDate,
+            updatedNote: `Verified live production deployment (synced ${syncDate})`,
           })
         );
         seenIds.add(foundation.id);

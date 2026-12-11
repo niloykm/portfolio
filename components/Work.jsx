@@ -620,7 +620,7 @@ const Work = ({
                         {!hasImageError && projectImg ? (
                           <Image
                             src={projectImg}
-                            alt={`${project.title} live interface preview`}
+                            alt={project.imageAlt || `${project.title} live interface preview`}
                             fill
                             sizes="(max-width: 1024px) 100vw, 50vw"
                             priority={index < 2}
@@ -846,7 +846,7 @@ const Work = ({
                           {!hasArchiveImgError && projectImg ? (
                             <Image
                               src={projectImg}
-                              alt={`${project.title} live interface preview`}
+                              alt={project.imageAlt || `${project.title} live interface preview`}
                               fill
                               sizes="(max-width: 768px) 100vw, 50vw"
                               onError={() =>

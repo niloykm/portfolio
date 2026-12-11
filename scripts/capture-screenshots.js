@@ -3,7 +3,7 @@
 /**
  * Captures fresh desktop (1440x900) and mobile (390x844) viewport screenshots
  * for every showcased project in data/portfolio-data.json, saving optimized
- * .webp and .png assets into public/projects/.
+ * .webp assets into public/projects/.
  */
 
 const fs = require('fs');
@@ -50,7 +50,35 @@ function loadProjects() {
     }));
 }
 
+async function dismissTransientOverlays(page) {
+  await page.evaluate(() => {
+    const bannerSelectors = [
+      '[id*="cookie" i]',
+      '[class*="cookie" i]',
+      '[id*="consent" i]',
+      '[class*="consent" i]',
+      '[role="dialog"]',
+      '[aria-label*="cookie" i]',
+      '[aria-label*="banner" i]',
+    ];
+    const containers = Array.from(document.querySelectorAll(bannerSelectors.join(',')));
+    for (const container of containers) {
+      const style = window.getComputedStyle(container);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      const buttons = Array.from(container.querySelectorAll('button, [role="button"]'));
+      const dismissBtn = buttons.find((btn) => {
+        const text = (btn.textContent || btn.getAttribute('aria-label') || '').trim();
+        return /^(accept|accept all|i agree|got it|dismiss|close|ok|okay|understand)$/i.test(text);
+      });
+      if (dismissBtn && typeof dismissBtn.click === 'function') {
+        dismissBtn.click();
+      }
+    }
+  });
+}
+
 async function waitForPageReady(page, delayMs) {
+  await dismissTransientOverlays(page);
   await page.evaluate(async () => {
     window.scrollTo(0, 0);
     if (document.fonts && document.fonts.ready) {
@@ -74,6 +102,8 @@ async function waitForPageReady(page, delayMs) {
     );
   });
   await page.waitForTimeout(delayMs);
+  await dismissTransientOverlays(page);
+  await page.waitForTimeout(250);
 }
 
 async function captureViewport(context, proj, viewport, suffix = '') {
@@ -95,15 +125,8 @@ async function captureViewport(context, proj, viewport, suffix = '') {
     const webpPath = path.join(OUTPUT_DIR, `${proj.slug}${suffix}.webp`);
     await sharp(rawPngBuffer).webp({ quality: 88, effort: 4 }).toFile(webpPath);
 
-    let pngSize = null;
-    if (!suffix) {
-      const pngPath = path.join(OUTPUT_DIR, `${proj.slug}.png`);
-      await sharp(rawPngBuffer).png({ compressionLevel: 8 }).toFile(pngPath);
-      pngSize = fs.statSync(pngPath).size;
-    }
-
     const webpSize = fs.statSync(webpPath).size;
-    return { ok: true, webpSize, pngSize };
+    return { ok: true, webpSize };
   } finally {
     await page.close();
   }
@@ -146,13 +169,12 @@ async function captureAll() {
       const desktopRes = await captureViewport(desktopContext, proj, { width: 1440, height: 900 });
       const mobileRes = await captureViewport(mobileContext, proj, { width: 390, height: 844 }, '-mobile');
       console.log(
-        `  OK: ${proj.slug}.webp (${(desktopRes.webpSize / 1024).toFixed(1)} KB) | ${proj.slug}.png (${(desktopRes.pngSize / 1024).toFixed(1)} KB) | ${proj.slug}-mobile.webp (${(mobileRes.webpSize / 1024).toFixed(1)} KB)`
+        `  OK: ${proj.slug}.webp (${(desktopRes.webpSize / 1024).toFixed(1)} KB) | ${proj.slug}-mobile.webp (${(mobileRes.webpSize / 1024).toFixed(1)} KB)`
       );
       results.push({
         slug: proj.slug,
         name: proj.name,
         desktopWebpKB: (desktopRes.webpSize / 1024).toFixed(1),
-        desktopPngKB: (desktopRes.pngSize / 1024).toFixed(1),
         mobileWebpKB: (mobileRes.webpSize / 1024).toFixed(1),
         status: 'OK',
       });
