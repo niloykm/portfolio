@@ -232,4 +232,20 @@ test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Veri
     await expect(page.getByRole("button", { name: "Scroll back to top of page" })).toHaveCount(0);
     await expect(footer.getByRole("button", { name: "Back to top of page" })).toBeVisible();
   });
+
+  test("should serve valid, byte-identical ATS-safe resume PDFs at /niloy.pdf and /resume/Niloy_Kumar_Mohonta_Resume.pdf", async ({
+    request,
+  }) => {
+    const legacyRes = await request.get("/niloy.pdf");
+    expect(legacyRes.status()).toBe(200);
+    expect(legacyRes.headers()["content-type"]).toContain("application/pdf");
+    const legacyBody = await legacyRes.body();
+    expect(legacyBody.subarray(0, 5).toString("utf8")).toBe("%PDF-");
+
+    const primaryRes = await request.get("/resume/Niloy_Kumar_Mohonta_Resume.pdf");
+    expect(primaryRes.status()).toBe(200);
+    expect(primaryRes.headers()["content-type"]).toContain("application/pdf");
+    const primaryBody = await primaryRes.body();
+    expect(primaryBody.equals(legacyBody)).toBe(true);
+  });
 });

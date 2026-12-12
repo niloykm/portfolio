@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "0b75034b0850474012fb05ed07bd46c221c959f55eff9578878946204532ea7f",
+  "pdfSha256": "adf333bd256353854480694d9d7e3a0c254ceb0630722bb8dcebe4ff13b5e9e9",
+  "projectSlugs": [
+    "newcare",
+    "inventory",
+    "ndemy",
+    "handson",
+    "synapflow"
+  ],
+  "acknowledgedFeaturedSlugs": [
+    "scholarpass",
+    "tripbooking",
+    "nexusops"
+  ],
+  "portfolioSlugs": [
+    "scholarpass",
+    "tripbooking",
+    "newcare",
+    "inventory",
+    "nexusops",
+    "synapflow",
+    "scholarpass-org",
+    "jobcraft-ats",
+    "rolecraft-ats",
+    "ndemy",
+    "nobot",
+    "ecwearable",
+    "handson",
+    "nrl",
+    "niloy-mrt",
+    "nqr",
+    "whattocook",
+    "blog-next",
+    "nflix"
+  ],
+  "builtAt": "2026-12-12T07:01:37.119Z"
+}

@@ -5,28 +5,30 @@
     "location": "Dhaka, Bangladesh",
     "phone": "+8801518323782",
     "email": "niloykumarmohonta@gmail.com",
+    "github": "https://github.com/niloykm",
+    "githubLabel": "github.com/niloykm",
     "linkedin": "https://www.linkedin.com/in/niloykumarmohonta000/",
     "linkedinLabel": "linkedin.com/in/niloykumarmohonta000",
     "portfolio": "https://niloykm.vercel.app/",
     "portfolioLabel": "niloykm.vercel.app"
   },
-  "summary": "Full-Stack Software Engineer experienced in building production web applications with React.js, Next.js App Router, TypeScript, Node.js, NestJS, PostgreSQL, and MongoDB. Proven track record shipping multi-tenant Learning Management Systems, role-based clinical and enterprise platforms, and Core Web Vitals optimizations (reducing LCP from 3.2s to 1.5s and database query latency by 30%).",
+  "summary": "Full-Stack Software Engineer experienced in shipping production web applications with TypeScript, React.js, Next.js App Router, Node.js, NestJS, Express.js, PostgreSQL, MongoDB, and Docker. Proven track record architecting multi-tenant LMS, clinical, and enterprise platforms with JWT/RBAC security, Core Web Vitals optimization (cutting LCP from 3.2s to 1.5s), and 30% database query latency reductions.",
   "technicalSkills": [
     {
       "category": "Languages",
-      "items": "TypeScript, JavaScript (ES6+), C++, C, SQL, HTML5, CSS3"
+      "items": "TypeScript, JavaScript (ES6+), SQL, C++, C, HTML5, CSS3"
     },
     {
       "category": "Frontend",
-      "items": "React.js, Next.js (App Router, SSR/ISR), Tailwind CSS, Zustand, Redux Toolkit, Framer Motion"
+      "items": "React.js, Next.js (App Router, SSR/ISR), Tailwind CSS, Zustand, Redux Toolkit, Core Web Vitals, WCAG AA"
     },
     {
       "category": "Backend & Databases",
       "items": "Node.js, NestJS, Express.js, PostgreSQL, MongoDB, Prisma, TypeORM, Mongoose, REST APIs, JWT, OAuth 2.0, RBAC"
     },
     {
-      "category": "Tools & Testing",
-      "items": "Git, Docker, Playwright E2E, Vercel, CI/CD Pipelines, Postman, Linux"
+      "category": "DevOps & Testing",
+      "items": "Docker, Git, GitHub Actions, Playwright E2E, CI/CD Pipelines, Vercel, Postman, Linux"
     }
   ],
   "workExperience": [
@@ -36,10 +38,11 @@
       "role": "Full-Stack Software Engineer",
       "startDate": "11/2025",
       "endDate": "Present",
+      "portfolioSlug": "scholarpass",
       "bullets": [
-        "Built multi-tenant Learning Management System (LMS) and LaunchPad portals isolating student, sponsor, instructor, and admin workflows using Next.js, Node.js, Express, and MongoDB.",
-        "Implemented JWT and OAuth 2.0 role-based access control (RBAC) across enrollment, donor management, and partner governance portals.",
-        "Engineered compound-indexed MongoDB aggregation pipelines, reducing curriculum and catalog query latency by 30%."
+        "Multi-Tenant LMS Architecture: Engineered multi-tenant LMS and LaunchPad portals isolating student, sponsor, instructor, and admin workflows with Next.js, TypeScript, Node.js, Express.js, and MongoDB.",
+        "Auth & Governance: Implemented JWT and OAuth 2.0 role-based access control (RBAC) guards across enrollment, scholarship application, donor, and partner management workflows.",
+        "Query Optimization: Designed compound-indexed MongoDB aggregation pipelines, cutting curriculum and opportunity catalog query latency by 30%."
       ]
     },
     {
@@ -48,29 +51,99 @@
       "role": "Frontend Engineer (Contract)",
       "startDate": "01/2026",
       "endDate": "08/2026",
+      "portfolioSlug": "tripbooking",
       "bullets": [
-        "Architected multi-vertical travel search, dynamic property listings, and booking workflows spanning hotels, flights, cruises, and tours using Next.js, TypeScript, and Tailwind CSS.",
-        "Optimized Core Web Vitals across dynamic search feeds, cutting Largest Contentful Paint (LCP) from 3.2s to 1.5s and eliminating redundant client re-renders with memoized state selectors."
+        "Multi-Vertical Travel Search: Architected synchronized hotel, flight, cruise, car rental, and tour search interfaces with Next.js, React.js, TypeScript, Tailwind CSS, and REST APIs.",
+        "Core Web Vitals & State: Reduced Largest Contentful Paint (LCP) from 3.2s to 1.5s across dynamic search feeds and eliminated redundant re-renders via memoized state selectors and deterministic client caching."
       ]
     },
     {
       "company": "TutorsPlan",
       "location": "Dhaka, Bangladesh",
-      "role": "Frontend Developer",
+      "role": "Frontend Engineer",
       "startDate": "04/2025",
       "endDate": "08/2025",
       "bullets": [
-        "Built marketplace interfaces, tutor scheduling matrices, and administrative analytics dashboards using Next.js, TypeScript, and Tailwind CSS.",
-        "Integrated RESTful APIs and standardized client state with Zustand and Redux Toolkit while delivering WCAG AA compliant, zero-CLS responsive layouts."
+        "Scheduling & Analytics UI: Built marketplace interfaces, interactive tutor scheduling matrices, and admin dashboards using Next.js, React.js, TypeScript, and Tailwind CSS.",
+        "State & Accessibility: Standardized REST API integration with Zustand and Redux Toolkit while shipping WCAG AA compliant, zero-CLS responsive layouts across mobile and desktop viewports."
       ]
     }
   ],
   "projectSlugs": [
     "newcare",
     "inventory",
-    "nexusops",
+    "ndemy",
+    "handson",
     "synapflow"
   ],
+  "acknowledgedFeaturedSlugs": [
+    "scholarpass",
+    "tripbooking",
+    "nexusops"
+  ],
+  "projectHighlights": {
+    "newcare": {
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "NestJS",
+        "MongoDB",
+        "JWT RBAC"
+      ],
+      "bullets": [
+        "Clinical Scheduling & Concurrency: Engineered a three-tier JWT RBAC home-care portal (Patient, Clinician, Admin) with atomic MongoDB $addToSet slot locking preventing double-bookings and a live Care Cost Estimator."
+      ]
+    },
+    "inventory": {
+      "stack": [
+        "Next.js 15",
+        "React 19",
+        "Express.js",
+        "MongoDB",
+        "Recharts"
+      ],
+      "bullets": [
+        "Enterprise Stock Ledger: Built a multi-warehouse ERP command center with atomic decrement locks preventing negative-stock race conditions, inter-warehouse transfers, PO replenishment, and an immutable audit stream."
+      ]
+    },
+    "ndemy": {
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "NestJS",
+        "TypeORM",
+        "PostgreSQL",
+        "Stripe"
+      ],
+      "bullets": [
+        "Relational LMS & Payments: Built four-role JWT RBAC portals with PostgreSQL per-lesson completion tracking, batched TypeORM IN-clause loaders eliminating N+1 queries, and server-verified Stripe webhook enrollment."
+      ]
+    },
+    "handson": {
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "Express.js",
+        "Prisma"
+      ],
+      "bullets": [
+        "Transactional Civic Platform: Implemented Prisma transactional seat-capacity reservations, anti-self-approval RBAC hour verification with JWT/Google OAuth, and Leaflet map-based local event discovery."
+      ]
+    },
+    "synapflow": {
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "React Flow",
+        "Zustand",
+        "NestJS"
+      ],
+      "bullets": [
+        "DAG Workflow Engine: Built a visual pipeline composer implementing Kahn's algorithm with an index-pointer queue in O(V + E) for topological execution ordering, cycle rejection, and step-level trace playback."
+      ]
+    }
+  },
   "education": [
     {
       "institution": "Daffodil International University",
@@ -78,7 +151,7 @@
       "degree": "B.Sc. in Computer Science & Engineering (CSE)",
       "status": "In Progress",
       "details": [
-        "Coursework in Data Structures, Algorithms, Operating Systems, and Database Management Systems; solved 200+ algorithmic problems in C++."
+        "Core CS & Algorithms: Coursework in Data Structures, Algorithms, Operating Systems, and Database Management Systems; solved 200+ algorithmic problems in C++."
       ]
     }
   ]

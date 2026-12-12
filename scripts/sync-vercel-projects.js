@@ -1185,6 +1185,7 @@ async function main() {
   for (const p of syncedProjects) {
     console.log(`  - ${p.slug}: ${p.title} -> ${p.liveUrl}`);
   }
+  console.log('\nNext step: Run "npm run sync:resume" to audit portfolio-to-resume drift and refresh public/niloy.pdf.');
 }
 
 main().catch((err) => {

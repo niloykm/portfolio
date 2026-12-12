@@ -10,7 +10,9 @@
     "lint": "next lint",
     "sync:vercel": "node scripts/sync-vercel-projects.js",
     "capture:screenshots": "node scripts/capture-screenshots.js",
-    "build:resume": "node scripts/build-resume.js"
+    "build:resume": "node scripts/build-resume.js",
+    "check:resume": "node scripts/sync-resume.js --check",
+    "sync:resume": "node scripts/sync-resume.js --fix"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
