@@ -39,6 +39,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import ProjectModal from "@/components/ui/ProjectModal";
+import { getVisualIdentityMeta } from "@/lib/visualIdentity";
 import {
   EXAMPLE_SEARCH_PROMPTS,
   EMPTY_STATE_SUGGESTIONS,
@@ -595,6 +596,7 @@ const Work = ({
                 const indexLabel = String(index + 1).padStart(2, "0");
                 const hasImageError = Boolean(failedImages[projectId]);
                 const searchHit = searchReasonMap.get(projectId);
+                const visualMeta = getVisualIdentityMeta(project);
 
                 return (
                   <motion.article
@@ -604,6 +606,10 @@ const Work = ({
                     className="group rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 interactive-card-surface overflow-hidden flex flex-col justify-between"
                   >
                     <div>
+                      <div
+                        className={`h-[2px] w-full ${visualMeta.topBarClass}`}
+                        aria-hidden="true"
+                      />
                       {/* 16:9 Preview Frame with High-Contrast Opaque Badges & Shared VT Anchor */}
                       <button
                         type="button"
@@ -703,7 +709,21 @@ const Work = ({
                           )}
                         </div>
 
-                        {/* Concrete Architecture & Outcome Ledger */}
+                        {project.visualIdentity && (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border font-mono text-xs font-semibold ${visualMeta.badgeClass}`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${visualMeta.dotClass}`}
+                                aria-hidden="true"
+                              />
+                              <span>{project.visualIdentity.domainLabel}</span>
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Concrete Architecture, Visual System & Outcome Ledger */}
                         <dl className="p-3.5 rounded-md bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs leading-relaxed">
                           <div>
                             <dt className="inline font-mono font-semibold text-zinc-900 dark:text-zinc-200">
@@ -713,6 +733,17 @@ const Work = ({
                               {teardown.architecture}
                             </dd>
                           </div>
+                          {project.visualIdentity && (
+                            <div>
+                              <dt className="inline font-mono font-semibold text-zinc-900 dark:text-zinc-200">
+                                Visual System:{" "}
+                              </dt>
+                              <dd className="inline text-zinc-600 dark:text-zinc-400">
+                                {project.visualIdentity.layoutGrammar} —{" "}
+                                {project.visualIdentity.surfaceTone}
+                              </dd>
+                            </div>
+                          )}
                           <div>
                             <dt className="inline font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                               Outcome:{" "}
@@ -809,6 +840,7 @@ const Work = ({
                   const techList = project.techStack || [];
                   const liveUrl = project.liveUrl || project.url;
                   const hasArchiveImgError = Boolean(failedImages[projectId]);
+                  const visualMeta = getVisualIdentityMeta(project);
 
                   return (
                     <motion.article
@@ -835,6 +867,10 @@ const Work = ({
                       className="group rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 interactive-card-surface overflow-hidden flex flex-col justify-between"
                     >
                       <div>
+                        <div
+                          className={`h-[2px] w-full ${visualMeta.topBarClass}`}
+                          aria-hidden="true"
+                        />
                         <button
                           type="button"
                           onClick={() =>
@@ -873,9 +909,22 @@ const Work = ({
                         <div className="p-5 space-y-2.5">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                              {project.category}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                                {project.category}
+                              </span>
+                              {project.visualIdentity && (
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono text-xs font-medium ${visualMeta.badgeClass}`}
+                                >
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${visualMeta.dotClass}`}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{project.visualIdentity.domainLabel}</span>
+                                </span>
+                              )}
+                            </div>
                             <h4 className="text-base font-bold text-zinc-950 dark:text-zinc-50 tracking-tight mt-0.5">
                               <MotionButton
                                 type="button"

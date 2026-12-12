@@ -106,6 +106,20 @@ async function waitForPageReady(page, delayMs) {
   await page.waitForTimeout(250);
 }
 
+async function runPostLoadHook(page, slug) {
+  if (slug !== 'nflix') return;
+  try {
+    const guestBtn = page.getByRole('button', { name: /continue as guest/i }).first();
+    if (await guestBtn.isVisible({ timeout: 2000 })) {
+      await guestBtn.click();
+      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(1800);
+    }
+  } catch {
+    // Proceed gracefully if guest mode is unavailable or page stays on sign-in
+  }
+}
+
 async function captureViewport(context, proj, viewport, suffix = '') {
   const page = await context.newPage();
   await page.setViewportSize(viewport);
@@ -115,6 +129,7 @@ async function captureViewport(context, proj, viewport, suffix = '') {
     } catch {
       await page.goto(proj.url, { waitUntil: 'domcontentloaded', timeout: 15000 });
     }
+    await runPostLoadHook(page, proj.slug);
     await waitForPageReady(page, proj.delay);
 
     const rawPngBuffer = await page.screenshot({

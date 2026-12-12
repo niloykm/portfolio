@@ -16,6 +16,7 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import DevTerminal from "@/components/ui/DevTerminal";
 import { useGitHubStats } from "@/lib/useGitHubStats";
 import { FALLBACK_METRICS, GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
+import { projects as defaultProjects } from "@/data/projects";
 import { GENTLE_SPRING, TACTILE_HOVER_SUBTLE } from "@/lib/motion";
 import {
   MotionButton,
@@ -82,7 +83,7 @@ const EXPERIENCE_TIMELINE = [
 ];
 
 const About = ({
-  projectCount = 22,
+  projectCount = defaultProjects.length,
   initialGithubStats = FALLBACK_METRICS,
   workData = [],
 }) => {
@@ -283,7 +284,7 @@ const About = ({
                   <div className="font-mono text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     <AnimatedCounter
                       value={projectCount}
-                      fallbackValue={22}
+                      fallbackValue={defaultProjects.length}
                     />
                   </div>
                   <div className="font-mono text-xs text-zinc-600 dark:text-zinc-400 mt-1">

@@ -47,18 +47,22 @@ test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Veri
     await expect(projectsSection).toBeVisible();
     await expect(projectsSection).toContainText("Featured Engineering Projects");
     await expect(projectsSection).not.toContainText("tithyniloy");
+    await expect(page.locator('a[href*="tithyniloy"], a[href*="/vt"]')).toHaveCount(0);
 
     // Zero GitHub/source-code links or Private Repo labels inside #projects
     await expect(projectsSection.locator('a[href*="github.com"]')).toHaveCount(0);
     await expect(projectsSection).not.toContainText(/Private Repo/i);
 
-    // Verify featured project screenshots load with non-zero naturalWidth
+    // Verify project screenshots load with non-zero naturalWidth when scrolled into view
     const images = projectsSection.locator("article img");
     const imageCount = await images.count();
     expect(imageCount).toBeGreaterThan(0);
     for (let i = 0; i < imageCount; i++) {
-      const loaded = await images.nth(i).evaluate((img) => img.complete && img.naturalWidth > 0);
-      expect(loaded).toBe(true);
+      const img = images.nth(i);
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0))
+        .toBe(true);
     }
 
     // Verify category tab count matches rendered cards dynamically from data/portfolio-data.json
@@ -70,13 +74,21 @@ test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Veri
     const renderedArticles = projectsSection.locator("article");
     await expect(renderedArticles).toHaveCount(expectedSystemsCount);
 
-    // Open technical teardown modal and verify structured sections and zero source links
+    // Open technical teardown modal and verify structured sections, mobile toggle, and zero source links
     await projectsSection.getByRole("button", { name: /Inspect technical teardown/i }).first().click();
     const modal = page.getByRole("dialog");
     await expect(modal).toBeVisible();
     await expect(modal).toContainText("01 // Problem");
     await expect(modal).toContainText("02 // System Architecture & Stack");
     await expect(modal).toContainText("03 // Key Engineering Trade-offs");
+    await expect(modal).toContainText("04 // Visual Identity & Domain Design System");
+    await modal.getByRole("button", { name: /^Mobile$/i }).click();
+    const modalImg = modal.locator("img").first();
+    await expect(modalImg).toBeVisible();
+    await expect.poll(async () => {
+      return modalImg.evaluate((img) => img.complete && img.naturalWidth > 0);
+    }).toBe(true);
+    await modal.getByRole("button", { name: /^Desktop$/i }).click();
     await expect(modal.locator('a[href*="github.com"]')).toHaveCount(0);
     await expect(modal).not.toContainText(/Private Client Repo/i);
     await page.keyboard.press("Escape");
@@ -150,10 +162,11 @@ test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Veri
     await expect(dialog).toBeVisible();
   });
 
-  test("should have zero horizontal overflow across 390px mobile, 768px tablet, and 1440px desktop viewports", async ({
+  test("should have zero horizontal overflow across 360px, 390px mobile, 768px tablet, and 1440px desktop viewports", async ({
     page,
   }) => {
     const viewports = [
+      { width: 360, height: 800 },
       { width: 390, height: 844 },
       { width: 768, height: 1024 },
       { width: 1440, height: 900 },

@@ -93,6 +93,16 @@ const EXTERNAL_PRODUCTION_PROJECTS = [
       performanceChallenges:
         'Cut curriculum and opportunity catalog query latency by 30% via compound-indexed MongoDB aggregation pipelines while keeping zero layout shift.',
     },
+    visualIdentity: {
+      archetype: 'edtech-civic',
+      domainLabel: 'Syllabus & Civic Rhythm',
+      surfaceTone: 'Clean white editorial surface (#FFFFFF) with structured pathway bands',
+      typographyRhythm: 'High-contrast sans display paired with legible K-12 to career body hierarchy',
+      layoutGrammar: 'Guided pathway hero + LaunchPad portal entry rather than generic KPI grids',
+      accentDirection: 'Focused academic violet-blue brand anchor kept strictly to primary CTAs',
+      differentiationNote:
+        'Separates multi-role EdTech portals (Student, Sponsor, Instructor) with calm academic spacing and clear progression cues instead of dark dashboard chrome.',
+    },
   },
   {
     id: 'tripbooking',
@@ -129,6 +139,16 @@ const EXTERNAL_PRODUCTION_PROJECTS = [
         'Next.js and React/TypeScript frontend with multi-tab search controls, date-range and guest selectors, and typed REST API integrations.',
       performanceChallenges:
         'Reduced Largest Contentful Paint (LCP) from 3.2s to 1.5s and eliminated redundant client re-renders with memoized state selectors.',
+    },
+    visualIdentity: {
+      archetype: 'consumer-utility',
+      domainLabel: 'Warm Consumer Utility',
+      surfaceTone: 'Atmospheric coastal daylight canvas with crisp white search pill surfaces',
+      typographyRhythm: 'Expressive editorial serif accent paired with compact booking control labels',
+      layoutGrammar: 'Multi-vertical horizontal search dock (Hotels, Cruises, Cars, Flights) above destination cards',
+      accentDirection: 'Sky-azure booking CTAs evoking open travel rather than clinical or ops slate',
+      differentiationNote:
+        'Uses hospitality imagery, expressive display contrast, and an inline travel search bar instead of boxed SaaS feature grids.',
     },
   },
   {
@@ -167,6 +187,16 @@ const EXTERNAL_PRODUCTION_PROJECTS = [
       performanceChallenges:
         'Optimized hero imagery and campaign media pipelines for fast LCP across variable network conditions.',
     },
+    visualIdentity: {
+      archetype: 'edtech-civic',
+      domainLabel: 'Syllabus & Civic Rhythm',
+      surfaceTone: 'Warm documentary photography overlay transitioning into clean campaign white cards',
+      typographyRhythm: 'Impact-first editorial headline scale with clear donor metric callouts',
+      layoutGrammar: 'Philanthropy campaign showcase + direct CSR partnership action split',
+      accentDirection: 'Warm amber-orange impact CTA differentiating donor flows from the core LMS',
+      differentiationNote:
+        'Breaks away from flat gray SaaS layouts by pairing human-centered campaign photography with high-contrast donor action blocks.',
+    },
   },
 ];
 
@@ -200,6 +230,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Prevented concurrent double-bookings under simultaneous reservations and kept specialist and estimator updates under 100ms.',
     },
+    visualIdentity: {
+      archetype: 'clinical-trust',
+      domainLabel: 'Clinical Clarity',
+      surfaceTone: 'Calm misty clinical paper (#F4F7F6) with soft 1px hairline separation',
+      typographyRhythm: 'Reassuring editorial sans paired with tabular-nums hourly & weekly rate breakdowns',
+      layoutGrammar: 'Left clinical trust credentials paired with an interactive Care Cost Estimator worksheet',
+      accentDirection: 'Restrained deep clinical teal (#0F766E) avoiding stark dashboard blacks or neon tones',
+      differentiationNote:
+        'Clinical healthcare needs calm airy breathing room, credential scannability, and transparent tabular pricing rather than generic SaaS marketing cards.',
+    },
   },
   inventory: {
     id: 'inventory',
@@ -230,6 +270,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Optimized MongoDB aggregation pipelines for real-time SKU valuation cards, low-stock alerts, and high-density movement audit logs.',
     },
+    visualIdentity: {
+      archetype: 'enterprise-pipeline',
+      domainLabel: 'Structured Pipeline Density',
+      surfaceTone: 'High-contrast daylight ERP ledger (#F8FAFC / #FFFFFF) built for long warehouse shifts',
+      typographyRhythm: 'Tabular monospace SKUs, BDT currency figures, and compact status badges',
+      layoutGrammar: '3-pane Operations Command Center: sidebar nav, dense SKU table, and immutable audit stream',
+      accentDirection: 'Semantic threshold states (emerald healthy, amber reorder, rose stockout) over neutral slate',
+      differentiationNote:
+        'Back-office warehouse ERP demands high information density, sortable tabular columns, and live audit streams—the exact opposite of spacious storefront merchandising.',
+    },
   },
   nexusops: {
     id: 'nexusops',
@@ -258,6 +308,16 @@ const VERCEL_PROJECT_CATALOG = {
         'Next.js 15 App Router and TypeScript frontend with Zustand state management, simulated multi-cluster telemetry models, in-memory vector chunking/scoring, and rate-limited API routes.',
       performanceChallenges:
         'Kept multi-pane telemetry views, live log filtering, and real-time chunk re-indexing responsive across desktop and mobile viewports with zero horizontal overflow.',
+    },
+    visualIdentity: {
+      archetype: 'ops-telemetry',
+      domainLabel: 'Dark Ops Telemetry',
+      surfaceTone: 'Low-glare obsidian console (#0B0D10) with crisp 1px dark hairlines',
+      typographyRhythm: 'Monospace-led pod metrics, sparklines, and status badges with tabular alignment',
+      layoutGrammar: 'Multi-cluster sidebar + incident alert banner + 4-KPI strip + live workload fleet table',
+      accentDirection: 'Operational semantic signals (red CrashLoopBackOff, amber Pending, emerald Healthy)',
+      differentiationNote:
+        'Built like a real incident-response control plane with dense cluster telemetry and streaming log drawers rather than padded consumer cards.',
     },
   },
   synapflow: {
@@ -288,6 +348,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Enforced O(V + E) topological ordering with index-pointer queuing, cycle rejection before execution, and responsive Zustand canvas updates across desktop and mobile viewports.',
     },
+    visualIdentity: {
+      archetype: 'ops-telemetry',
+      domainLabel: 'Dark Ops Telemetry',
+      surfaceTone: 'Infinite spatial dark canvas (#111215) flanked by docked node library & inspector rails',
+      typographyRhythm: 'Micro technical mono labels for node IDs, HTTP verbs, and step latencies (ms)',
+      layoutGrammar: '3-column IDE graph studio (palette + React Flow canvas + config inspector + waterfall dock)',
+      accentDirection: 'Category-coded node borders (triggers, SQL queries, conditional branches, actions)',
+      differentiationNote:
+        'Replaces standard scroll-page sections with a full-viewport node-graph workbench and bottom execution waterfall.',
+    },
   },
   'jobcraft-ats': {
     id: 'jobcraft-ats',
@@ -317,6 +387,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Streamlined PDF parsing (unpdf) and packet generation (pdf-lib) pipelines for sub-second client preview updates.',
     },
+    visualIdentity: {
+      archetype: 'enterprise-pipeline',
+      domainLabel: 'Structured Pipeline Density',
+      surfaceTone: 'Crisp cool-paper workbench (#F4F6F9) with clear 3-step pipeline progression',
+      typographyRhythm: 'Compact form labels paired with monospace URL/skill-gap extraction readouts',
+      layoutGrammar: '3-step horizontal intake stepper above split role-source input and live ATS preview',
+      accentDirection: 'Focused cobalt-blue primary action (#2563EB) distinguishing recruiter/ATS workflows from emerald consumer tools',
+      differentiationNote:
+        'Structured ATS intake and packet generation require tight workflow steppers, inline readiness banners, and dual-pane alignment previews instead of hero marketing copy.',
+    },
   },
   'rolecraft-ats': {
     id: 'rolecraft-ats',
@@ -345,6 +425,16 @@ const VERCEL_PROJECT_CATALOG = {
         'Next.js App Router + NestJS monorepo powered by a pure TypeScript ATS scoring and evidence-graph engine.',
       performanceChallenges:
         'Aggregated multi-board listings and computed deterministic overlap rankings with zero ungrounded mutations.',
+    },
+    visualIdentity: {
+      archetype: 'enterprise-pipeline',
+      domainLabel: 'Structured Pipeline Density',
+      surfaceTone: 'Warm archival paper (#F4F3EE) evoking verifiable documents and LaTeX typesetting',
+      typographyRhythm: 'Clean sans headings paired with monospace `.tex`/`.md` resume input zones',
+      layoutGrammar: 'Top segmented pipeline bar (Evidence -> Jobs -> Tailor -> Saved) over 2-column ingestion studio',
+      accentDirection: 'Restrained forest-slate verification badge signaling deterministic non-hallucinated output',
+      differentiationNote:
+        'Warm archival paper and document-centric ingestion panels visually differentiate Career Evidence Graph auditing from generic dark or emerald dashboards.',
     },
   },
   'ndemy-frontend': {
@@ -376,6 +466,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Replaced per-course N+1 lookups with batched TypeORM IN-clause queries for lessons and ratings alongside fast client catalog filtering.',
     },
+    visualIdentity: {
+      archetype: 'edtech-civic',
+      domainLabel: 'Syllabus & Civic Rhythm',
+      surfaceTone: 'High-readability study paper (#F7F9F8) paired with a dark interactive CLI lesson card',
+      typographyRhythm: 'Generous educational display scale with structured syllabus numbering (01, 02, 03) and progress readouts',
+      layoutGrammar: 'Curriculum search hero + live interactive lesson & knowledge-check preview studio',
+      accentDirection: 'Academic emerald progress indicators paired with dark code/CLI terminal contrast',
+      differentiationNote:
+        'Foregrounds an actual interactive lesson + quiz check and syllabus progression rather than generic course-grid marketing.',
+    },
   },
   nobot: {
     id: 'nobot',
@@ -405,6 +505,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Computed real-time client-side Canvas/WebGL/behavioral heuristics in-browser within milliseconds while maintaining zero horizontal overflow and responsive dark-mode UI.',
     },
+    visualIdentity: {
+      archetype: 'ops-telemetry',
+      domainLabel: 'Dark Ops Telemetry',
+      surfaceTone: 'Deep security-terminal obsidian (#0A0C0E) with crisp hairline telemetry frames',
+      typographyRhythm: 'Monospace entropy hashes, sub-10ms probe timings, and threat verdict readouts',
+      layoutGrammar: 'Centered security headline + 4 live telemetry metric tiles + interactive 4-scenario threat switcher',
+      accentDirection: 'Signal-driven threat palette (emerald human pass, amber credential stuffer, red headless bot)',
+      differentiationNote:
+        'Centers a live browser-probe diagnostic sandbox and multi-scenario verdict switcher rather than static SaaS feature blocks.',
+    },
   },
   ecwearable: {
     id: 'ecwearable',
@@ -415,7 +525,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'E-Commerce',
     filterCategory: 'Enterprise & Operations',
     liveUrl: 'https://ecwearable.vercel.app/',
-    imageAlt: 'ECWearable technical apparel storefront displaying editorial product grid and unit/currency toggles',
+    imageAlt: 'ECWearable technical apparel storefront header with dual IN/CM and BDT/USD toggles and modular system spec grid',
     techStack: ['Next.js 15', 'React 19', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Zustand', 'Cloudinary'],
     architectureHighlights: [
       'Local preview storage mode with Zustand + localStorage persistence for cart, wishlist, unit/currency (IN/CM, BDT/USD) toggles, and sandbox order dockets',
@@ -433,6 +543,16 @@ const VERCEL_PROJECT_CATALOG = {
         'Next.js 15 App Router frontend with Zustand local preview persistence, HMAC-signed HttpOnly admin session auth, validated Cloudinary upload routes, and an optional NestJS + Prisma backend scaffold.',
       performanceChallenges:
         'Eliminated Cumulative Layout Shift (CLS) across dynamic product cards and multi-angle zoom galleries while keeping Next.js AVIF/WebP image optimization and Framer Motion transitions smooth.',
+    },
+    visualIdentity: {
+      archetype: 'editorial-commerce',
+      domainLabel: 'Editorial Merchandising',
+      surfaceTone: 'Crisp technical lookbook neutral (#F4F4F2) paired with stark obsidian utility bar',
+      typographyRhythm: 'Bold uppercase condensed-feel merchandising headlines + monospace GSM/fabric spec blocks',
+      layoutGrammar: 'Utility topbar (IN/CM & BDT/USD toggles) + 2-column garment spec matrix & interactive lookbook pin stage',
+      accentDirection: 'High-contrast monochrome ink (#111111) with sharp 2px-4px geometric edges—zero soft SaaS pills',
+      differentiationNote:
+        'Commercial apparel lookbook grammar (fabric GSM spec grid, unit/currency switchers, sharp corners) sets it starkly apart from software dashboards.',
     },
   },
   ecclothing: {
@@ -492,6 +612,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Maintained responsive grid and Leaflet map filtering across volunteer events, teams, and mutual aid feeds while enforcing atomic seat-capacity checks.',
     },
+    visualIdentity: {
+      archetype: 'edtech-civic',
+      domainLabel: 'Syllabus & Civic Rhythm',
+      surfaceTone: 'Clean civic daylight canvas (#F5F7F6) with live neighborhood pulse ticker',
+      typographyRhythm: 'Accessible community sans paired with clear seat-capacity progress bars and location tags',
+      layoutGrammar: 'Action-first civic hero + featured upcoming event seat tracker + live community pulse bar',
+      accentDirection: 'Trustworthy civic green (#059669) anchored to seat availability and verified-hour badges',
+      differentiationNote:
+        'Surfaces live seat-capacity bars, neighborhood venues, and verified-hour trust signals so volunteers can act immediately without corporate dashboard clutter.',
+    },
   },
   nrl: {
     id: 'nrl',
@@ -520,6 +650,16 @@ const VERCEL_PROJECT_CATALOG = {
         'Zero-backend React 19, TypeScript, Vite, and Tailwind CSS v4 static SPA driven by verified corridor datasets, proportional fare math, and QR code journey sharing.',
       performanceChallenges:
         'Delivered instant sub-16ms corridor search, bilingual UI switching, and vertical route stepper rendering without external API latency.',
+    },
+    visualIdentity: {
+      archetype: 'consumer-utility',
+      domainLabel: 'Warm Consumer Utility',
+      surfaceTone: 'High-legibility transit card surface (#F2F5F4 / #FFFFFF) with live BST clock & EN/বাংলা switch',
+      typographyRhythm: 'Large departure/arrival tabular times (06:00 -> 11:40) and concise fare badges in BDT',
+      layoutGrammar: 'Single-card journey planner with quick corridor chips above scannable train schedule rows',
+      accentDirection: 'Bangladesh Railway transit green (#059669) tuned for rapid daylight mobile legibility',
+      differentiationNote:
+        'Prioritizes instant timetable scannability, bilingual toggle, and departure/fare typography over decorative marketing sections.',
     },
   },
   'niloy-mrt': {
@@ -550,6 +690,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Provided graceful fallback simulation on non-NFC desktop browsers while keeping initial bundle size minimal.',
     },
+    visualIdentity: {
+      archetype: 'consumer-utility',
+      domainLabel: 'Warm Consumer Utility',
+      surfaceTone: 'Compact transit utility sheet paired with a physical dark smartcard balance visual',
+      typographyRhythm: 'Oversized BDT fare readout (৳0.00) and crisp station-pair pills',
+      layoutGrammar: 'Split utility workstation: left NFC smartcard reader + right 16-station fare calculator',
+      accentDirection: 'Metro-line emerald paired with amber NFC capability status chips',
+      differentiationNote:
+        'Tactile smartcard metaphor and oversized fare readout deliver immediate commuter utility on mobile without hero fluff.',
+    },
   },
   nqr: {
     id: 'nqr',
@@ -579,6 +729,16 @@ const VERCEL_PROJECT_CATALOG = {
       performanceChallenges:
         'Debounced live matrix updates (60ms) with client-side WCAG contrast validation, sanitized SVG thumbnail previews, and zero-overflow responsive layouts across desktop and mobile viewports.',
     },
+    visualIdentity: {
+      archetype: 'consumer-utility',
+      domainLabel: 'Warm Consumer Utility',
+      surfaceTone: 'Precision studio darkroom (#121316) framing a high-contrast pure white vector QR stage',
+      typographyRhythm: 'Technical mono parameter labels, ISO contrast ratio badge (19.9:1), and pixel-scale selectors',
+      layoutGrammar: 'Payload tabs + left parameter accordion stack + right sticky live reactive vector canvas',
+      accentDirection: 'Crisp emerald validation states confirming scan contrast compliance in real time',
+      differentiationNote:
+        'Behaves like a tactile hardware/vector studio tool with an always-visible live output stage rather than a multi-page app template.',
+    },
   },
   whattocook: {
     id: 'whattocook',
@@ -607,6 +767,16 @@ const VERCEL_PROJECT_CATALOG = {
         'Next.js 16 App Router and TypeScript app combining Fuse.js fuzzy matching over normalized bilingual ingredient dictionaries with Prisma/PostgreSQL, Supabase token-validated server actions, and Gemini AI Chef endpoints.',
       performanceChallenges:
         'Computed instant client-side pantry intersection scores and serving-size scaling with smooth Framer Motion transitions.',
+    },
+    visualIdentity: {
+      archetype: 'consumer-utility',
+      domainLabel: 'Warm Consumer Utility',
+      surfaceTone: 'Warm kitchen parchment (#F5F3EE) with appetizing editorial food photography cards',
+      typographyRhythm: 'Inviting consumer sans + bilingual EN/বাংলা toggle + warm coral/ochre recipe tags',
+      layoutGrammar: 'Left interactive pantry ingredient checklist paired with a 3-column recipe match grid',
+      accentDirection: 'Warm terracotta/saffron (#EA580C / #D97706) culinary warmth—distinct from cold slate/emerald SaaS UIs',
+      differentiationNote:
+        'Warm kitchen parchment tones, interactive pantry chips, and dish photography create an authentic culinary utility feel instead of a generic dashboard.',
     },
   },
   imagegallery: {
@@ -646,7 +816,7 @@ const VERCEL_PROJECT_CATALOG = {
     category: 'Publishing Platform',
     filterCategory: 'Consumer & Utilities',
     liveUrl: 'https://blog-next-kappa-five.vercel.app/',
-    imageAlt: "Nil's Tech Blog editorial article feed showing category filters, cover imagery, and newsletter signup",
+    imageAlt: 'blogger engineering journal by Niloy Kumar Mohonta showing editorial article feed, newsletter form, and topic filters',
     techStack: ['Next.js 15', 'React 19', 'MongoDB', 'Mongoose', 'Vercel Blob', 'Tailwind CSS', 'Zod'],
     architectureHighlights: [
       'HMAC-SHA256 HttpOnly session cookies enforcing admin protection across Edge Middleware, Server Components, and API mutation routes',
@@ -664,6 +834,16 @@ const VERCEL_PROJECT_CATALOG = {
         'Next.js 15 App Router connected to MongoDB via cached Mongoose pooling, HMAC-SHA256 Edge Middleware/API guards, Zod validation, and Vercel Blob/Cloudinary cover media storage.',
       performanceChallenges:
         'Prevented cold-start connection exhaustion via globalThis Mongoose caching and 5s timeouts with automatic fallback article rendering.',
+    },
+    visualIdentity: {
+      archetype: 'consumer-utility',
+      domainLabel: 'Warm Consumer Utility',
+      surfaceTone: 'Warm literary newsprint (#F4F1EA) inspired by long-form print engineering journals',
+      typographyRhythm: 'Classic editorial serif headlines paired with restrained sans metadata and topic `#tags`',
+      layoutGrammar: 'Centered single-column editorial masthead + newsletter input + searchable article archive',
+      accentDirection: 'Minimal ink black CTAs with a subtle burnt-orange journal dot—zero dashboard widgets',
+      differentiationNote:
+        'Serif editorial typography and warm newsprint paper establish a clear publishing voice instead of a card-grid app shell.',
     },
   },
   nflix: {
@@ -693,6 +873,16 @@ const VERCEL_PROJECT_CATALOG = {
         'React 19 SPA bundled with Vite, React Router v7, and Firebase Auth session hooks.',
       performanceChallenges:
         'Minimized route transition delays, tightened request cleanup lifecycles, and reduced poster loading jank across multi-row carousels.',
+    },
+    visualIdentity: {
+      archetype: 'consumer-utility',
+      domainLabel: 'Warm Consumer Utility',
+      surfaceTone: 'Cinema-dark obsidian stage (#000000 / #141414) over full-bleed poster backdrop',
+      typographyRhythm: 'Bold cinema display titles with high-contrast action buttons and guest-entry flow',
+      layoutGrammar: 'Full-bleed theatrical poster backdrop with centered auth/guest gate leading to horizontal media rails',
+      accentDirection: 'Signature cinema crimson (#E50914) primary action distinguishing entertainment UI from productivity tools',
+      differentiationNote:
+        'Theatrical poster backdrop and crimson cinema controls deliver unmistakable media-streaming visual hierarchy.',
     },
   },
 };
@@ -749,6 +939,11 @@ async function fetchVercelProjects() {
 }
 
 function buildNormalizedProject(entry, liveUrlOverride, meta = {}) {
+  const nextJson = buildNormalizedProjectCore(entry, liveUrlOverride, meta);
+  return nextJson;
+}
+
+function buildNormalizedProjectCore(entry, liveUrlOverride, meta = {}) {
   const liveUrl = liveUrlOverride || entry.liveUrl || entry.url;
   const slug = entry.slug || entry.id;
   const syncDate = new Date().toISOString().slice(0, 10);
@@ -770,12 +965,14 @@ function buildNormalizedProject(entry, liveUrlOverride, meta = {}) {
     architectureHighlights: entry.architectureHighlights,
     highlights: entry.highlights || entry.architectureHighlights,
     image: entry.image || `/projects/${slug}.webp`,
+    mobileImage: entry.mobileImage || `/projects/${slug}-mobile.webp`,
     imageAlt: entry.imageAlt || `${entry.title} live interface preview`,
     bgImageName: entry.bgImageName || slug,
     featured: Boolean(entry.featured),
     description: entry.description,
     longDescription: entry.longDescription,
     teardown: entry.teardown,
+    ...(entry.visualIdentity ? { visualIdentity: entry.visualIdentity } : {}),
     lastUpdated,
     updatedNote,
   };
@@ -798,6 +995,24 @@ export interface ProjectTeardown {
   performanceChallenges: string;
 }
 
+export type VisualDomainArchetype =
+  | 'clinical-trust'
+  | 'editorial-commerce'
+  | 'ops-telemetry'
+  | 'enterprise-pipeline'
+  | 'edtech-civic'
+  | 'consumer-utility';
+
+export interface ProjectVisualIdentity {
+  archetype: VisualDomainArchetype;
+  domainLabel: string;
+  surfaceTone: string;
+  typographyRhythm: string;
+  layoutGrammar: string;
+  accentDirection: string;
+  differentiationNote: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -809,6 +1024,7 @@ export interface Project {
   techStack: string[];
   architectureHighlights: string[];
   image: string;
+  mobileImage?: string;
   imageAlt?: string;
   featured: boolean;
   // Compatibility fields
@@ -818,6 +1034,7 @@ export interface Project {
   bgImageName: string;
   highlights: string[];
   teardown: ProjectTeardown;
+  visualIdentity?: ProjectVisualIdentity;
   lastUpdated?: string;
   updatedNote?: string;
 }
