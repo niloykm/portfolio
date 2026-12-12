@@ -73,6 +73,45 @@ export function Reveal({
   );
 }
 
+export function MaskedReveal({
+  children,
+  className = "",
+  delay = 0,
+  y = 14,
+  as = "div",
+  ...rest
+}) {
+  const shouldReduceMotion = useReducedMotion();
+  const ref = useRef(null);
+  const isVisible = useReliableViewportVisibility(ref, shouldReduceMotion);
+  const MotionTag = motion[as] || motion.div;
+
+  return (
+    <MotionTag
+      ref={ref}
+      initial={
+        shouldReduceMotion
+          ? false
+          : { opacity: 0, y, clipPath: "inset(0 0 100% 0)" }
+      }
+      animate={
+        isVisible
+          ? { opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" }
+          : { opacity: 0, y, clipPath: "inset(0 0 100% 0)" }
+      }
+      transition={
+        shouldReduceMotion
+          ? { duration: 0.01 }
+          : { ...REVEAL_TRANSITION, delay }
+      }
+      className={className}
+      {...rest}
+    >
+      {children}
+    </MotionTag>
+  );
+}
+
 export function StaggerGroup({
   children,
   className = "",

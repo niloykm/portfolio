@@ -1,43 +1,57 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
+import { TACTILE_SPRING } from "@/lib/motion";
+
+const MAX_DISPLACEMENT = 8;
 
 export default function MagneticButton({
   children,
   className = "",
-  strength = 0.25,
+  strength = 0.24,
   ...props
 }) {
-  const buttonRef = useRef(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const containerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, TACTILE_SPRING);
+  const y = useSpring(rawY, TACTILE_SPRING);
 
   const handleMouseMove = (e) => {
-    if (shouldReduceMotion || !buttonRef.current) return;
-    const { clientX, clientY } = e;
-    const { left, top, width, height } = buttonRef.current.getBoundingClientRect();
-    const middleX = clientX - (left + width / 2);
-    const middleY = clientY - (top + height / 2);
-    setPosition({ x: middleX * strength, y: middleY * strength });
+    if (shouldReduceMotion || !containerRef.current) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches
+    ) {
+      return;
+    }
+
+    const rect = containerRef.current.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+
+    rawX.set(Math.max(-MAX_DISPLACEMENT, Math.min(MAX_DISPLACEMENT, dx)));
+    rawY.set(Math.max(-MAX_DISPLACEMENT, Math.min(MAX_DISPLACEMENT, dy)));
   };
 
   const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
+    rawX.set(0);
+    rawY.set(0);
   };
 
   return (
     <motion.div
-      ref={buttonRef}
+      ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      animate={shouldReduceMotion ? {} : { x: position.x, y: position.y }}
-      transition={{
-        type: "spring",
-        stiffness: 350,
-        damping: 20,
-        mass: 0.5,
-      }}
+      style={shouldReduceMotion ? undefined : { x, y }}
       className={`inline-block ${className}`}
       {...props}
     >

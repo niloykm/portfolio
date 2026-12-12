@@ -14,10 +14,12 @@ import { projects as staticProjects } from "@/data/projects";
 import { getPublicProjects } from "@/lib/projects";
 import {
   InteractiveChip,
+  MaskedReveal,
   Reveal,
   StaggerGroup,
   StaggerItem,
 } from "@/components/ui/MotionPrimitives";
+import SpotlightCard from "@/components/ui/SpotlightCard";
 
 const ARCHITECTURAL_DOMAINS = [
   {
@@ -151,29 +153,29 @@ const Services = ({ onSelectStackTag, workData = [] }) => {
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 scroll-mt-16 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#09090b] relative"
+      className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 scroll-mt-16 border-b border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#090a0d] relative"
     >
       {/* Alias anchor for #expertise */}
       <div id="expertise" className="absolute -top-20 left-0" aria-hidden="true" />
 
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-zinc-800">
+        <MaskedReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-white/[0.08]">
           <div>
             <div className="font-mono text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold mb-1.5">
               03 // Capabilities &amp; Stack
             </div>
             <h2
               id="services-heading"
-              className="fluid-h2 font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
+              className="fluid-h2 font-bold text-zinc-950 dark:text-[#f4f4f6]"
             >
               Technical Capabilities &amp; Stack Matrix
             </h2>
           </div>
-          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-prose leading-relaxed">
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-[#9ca3af] max-w-prose leading-relaxed">
             End-to-end engineering across client rendering, modular backend services, transactional databases, and automated QA.
           </p>
-        </Reveal>
+        </MaskedReveal>
 
         {/* 2x2 Architectural Domain Grid */}
         <StaggerGroup
@@ -188,60 +190,61 @@ const Services = ({ onSelectStackTag, workData = [] }) => {
                 key={domain.num}
                 whileHover={shouldReduceMotion ? undefined : { y: -3 }}
                 transition={TACTILE_SPRING}
-                className="rounded-lg bg-[#fafafa] dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 interactive-card-surface p-5 sm:p-6 flex flex-col justify-between"
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-200 dark:border-zinc-800">
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <div className="p-2 rounded-md bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 flex-shrink-0">
-                        <Icon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <SpotlightCard className="h-full rounded-lg bg-[#fafafa] dark:bg-[#111318] border border-zinc-200 dark:border-white/[0.08] interactive-card-surface p-5 sm:p-6 flex flex-col justify-between">
+                  <div className="relative z-10">
+                    <div className="flex items-start justify-between gap-2 pb-3.5 mb-4 border-b border-zinc-200 dark:border-white/[0.08]">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="p-2 rounded-md bg-white dark:bg-[#090a0d] border border-zinc-200 dark:border-white/[0.08] flex-shrink-0">
+                          <Icon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        </div>
+                        <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400 leading-snug break-words pt-0.5">
+                          {domain.tag}
+                        </span>
                       </div>
-                      <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400 leading-snug break-words pt-0.5">
-                        {domain.tag}
+                      <span className="font-mono tabular-nums text-xs font-bold text-zinc-500 dark:text-[#9ca3af] flex-shrink-0 pt-0.5">
+                        {domain.num}
                       </span>
                     </div>
-                    <span className="font-mono tabular-nums text-xs font-bold text-zinc-500 dark:text-zinc-400 flex-shrink-0 pt-0.5">
-                      {domain.num}
-                    </span>
+
+                    <h3 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-[#f4f4f6] tracking-tight mb-2">
+                      {domain.title}
+                    </h3>
+
+                    <p className="text-sm text-zinc-600 dark:text-[#9ca3af] leading-relaxed mb-4">
+                      {domain.description}
+                    </p>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50 tracking-tight mb-2">
-                    {domain.title}
-                  </h3>
-
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4">
-                    {domain.description}
-                  </p>
-                </div>
-
-                <ul className="pt-3.5 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                  {domain.deliverables.map((item, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-2 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 mt-1 flex-shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                  <ul className="relative z-10 pt-3.5 border-t border-zinc-200 dark:border-white/[0.08] space-y-2">
+                    {domain.deliverables.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 mt-1 flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </SpotlightCard>
               </StaggerItem>
             );
           })}
         </StaggerGroup>
 
         {/* High-Density Interactive Stack Matrix */}
-        <Reveal delay={0.05} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#fafafa] dark:bg-[#111114] overflow-hidden">
-          <div className="px-5 py-3.5 bg-zinc-100/80 dark:bg-zinc-900/70 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+        <Reveal delay={0.05} className="rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-[#fafafa] dark:bg-[#111318] overflow-hidden">
+          <div className="px-5 py-3.5 bg-zinc-100/80 dark:bg-[#090a0d] border-b border-zinc-200 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-[#f4f4f6]">
               Production Stack Matrix
             </span>
-            <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+            <span className="font-mono text-xs text-zinc-600 dark:text-[#9ca3af]">
               Select a counted technology to filter projects
             </span>
           </div>
 
-          <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <div className="divide-y divide-zinc-200 dark:divide-white/[0.08]">
             {STACK_SPECIFICATION_ROWS.map((row) => (
               <div
                 key={row.category}
@@ -259,7 +262,7 @@ const Services = ({ onSelectStackTag, workData = [] }) => {
                           key={item.label}
                           onClick={() => onSelectStackTag?.(item.query)}
                           aria-label={`Filter projects by ${item.label} (${matchCount} projects)`}
-                          className="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-md bg-white dark:bg-[#09090b] hover:bg-zinc-950 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-950 hover:border-zinc-950 dark:hover:border-zinc-100 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 transition-colors duration-150"
+                          className="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-md bg-white dark:bg-[#090a0d] hover:bg-zinc-950 hover:text-white dark:hover:bg-[#f4f4f6] dark:hover:text-[#090a0d] hover:border-zinc-950 dark:hover:border-[#f4f4f6] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-white/[0.08] transition-colors duration-150"
                         >
                           <span>{item.label}</span>
                           <span className="tabular-nums text-[11px] opacity-70">
@@ -272,7 +275,7 @@ const Services = ({ onSelectStackTag, workData = [] }) => {
                     return (
                       <span
                         key={item.label}
-                        className="inline-flex items-center font-mono text-xs px-2.5 py-1 rounded-md bg-zinc-100/80 dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800/80"
+                        className="inline-flex items-center font-mono text-xs px-2.5 py-1 rounded-md bg-zinc-100/80 dark:bg-[#090a0d]/60 text-zinc-600 dark:text-[#9ca3af] border border-zinc-200/80 dark:border-white/[0.06]"
                       >
                         {item.label}
                       </span>

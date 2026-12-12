@@ -15,6 +15,7 @@ import { useToast } from "@/components/ui/Toast";
 import { GITHUB_PROFILE_URL, GITHUB_USERNAME } from "@/lib/github";
 import { projects as staticProjects } from "@/data/projects";
 import { getPublicProjects } from "@/lib/projects";
+import { semanticFallbackSearch } from "@/lib/projectSearch";
 import {
   FILTER_EXIT_TRANSITION,
   MICRO_TRANSITION,
@@ -31,6 +32,7 @@ const QUICK_COMMANDS = [
   "help",
   "skills",
   "projects",
+  "search rbac",
   "cat resume",
   "contact",
   "clear",
@@ -85,6 +87,7 @@ const DevTerminal = ({ autoFocusOnMount = false, workData = [] }) => {
     }
 
     let commandType = "unknown";
+    let searchArg = "";
     if (normalized === "help" || normalized === "--help" || normalized === "-h") {
       commandType = "help";
     } else if (normalized === "skills" || normalized === "stack") {
@@ -95,6 +98,13 @@ const DevTerminal = ({ autoFocusOnMount = false, workData = [] }) => {
       normalized === "work"
     ) {
       commandType = "projects";
+    } else if (
+      normalized.startsWith("search ") ||
+      normalized.startsWith("find ") ||
+      normalized.startsWith("grep ")
+    ) {
+      commandType = "search";
+      searchArg = trimmed.replace(/^(search|find|grep)\s+/i, "").trim();
     } else if (
       normalized === "cat resume" ||
       normalized === "cat resume.pdf" ||
@@ -118,7 +128,7 @@ const DevTerminal = ({ autoFocusOnMount = false, workData = [] }) => {
     setHistory((prev) => [
       ...prev,
       { type: "input", text: trimmed },
-      { type: "output", command: commandType, raw: trimmed },
+      { type: "output", command: commandType, raw: trimmed, query: searchArg },
     ]);
   };
 
@@ -213,6 +223,11 @@ const DevTerminal = ({ autoFocusOnMount = false, workData = [] }) => {
               <span className="sm:col-span-4 text-emerald-400 font-semibold">projects</span>
               <span className="sm:col-span-8 text-zinc-300">
                 Lists featured shipped systems with verified live deployment links
+              </span>
+
+              <span className="sm:col-span-4 text-emerald-400 font-semibold">search &lt;query&gt;</span>
+              <span className="sm:col-span-8 text-zinc-300">
+                Fuzzy semantic search across problem domains, architecture &amp; stack
               </span>
 
               <span className="sm:col-span-4 text-emerald-400 font-semibold">cat resume</span>
@@ -326,6 +341,71 @@ const DevTerminal = ({ autoFocusOnMount = false, workData = [] }) => {
                 );
               })}
             </div>
+          </div>
+        );
+      }
+
+      case "search": {
+        const allPublic = getPublicProjects(
+          workData && workData.length > 0 ? workData : staticProjects
+        );
+        const hits = semanticFallbackSearch(allPublic, item.query || "");
+        const byId = new Map(allPublic.map((p) => [p.id || p.slug, p]));
+        const matched = hits
+          .map((hit) => ({
+            project: byId.get(hit.id),
+            reason: hit.reason,
+          }))
+          .filter((entry) => Boolean(entry.project))
+          .slice(0, 6);
+
+        return (
+          <div className="space-y-2 text-xs sm:text-sm break-words pl-3 border-l border-emerald-500/50">
+            <div className="text-emerald-400 font-bold">
+              Semantic Search Results for &ldquo;{item.query}&rdquo; ({matched.length}):
+            </div>
+            {matched.length === 0 ? (
+              <p className="text-zinc-400 text-xs">
+                No matching public systems found. Try keywords like &ldquo;rbac&rdquo;, &ldquo;booking&rdquo;, &ldquo;inventory&rdquo;, or &ldquo;nextjs&rdquo;.
+              </p>
+            ) : (
+              <div className="space-y-1.5">
+                {matched.map(({ project, reason }) => {
+                  const liveUrl = project.liveUrl || project.url;
+                  const cleanDomain = liveUrl
+                    ? liveUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+                    : "";
+                  return (
+                    <div
+                      key={project.id || project.slug}
+                      className="p-2 rounded bg-[#111318] border border-white/[0.08] flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-white font-semibold">
+                          {project.title}
+                        </span>
+                        {reason && (
+                          <span className="block text-xs text-zinc-400">
+                            {reason}
+                          </span>
+                        )}
+                      </div>
+                      {liveUrl && (
+                        <a
+                          href={liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-emerald-400 hover:underline inline-flex items-center gap-1 flex-shrink-0"
+                        >
+                          <span>{cleanDomain}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         );
       }
@@ -471,9 +551,9 @@ const DevTerminal = ({ autoFocusOnMount = false, workData = [] }) => {
   };
 
   return (
-    <div className="w-full max-w-full rounded-lg overflow-hidden bg-[#09090b] border border-zinc-800 font-mono text-xs sm:text-sm text-zinc-200">
+    <div className="w-full max-w-full rounded-lg overflow-hidden bg-[#090a0d] border border-white/[0.08] font-mono text-xs sm:text-sm text-zinc-200">
       {/* Terminal Titlebar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-zinc-900 border-b border-zinc-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#111318] border-b border-white/[0.08]">
         <div className="flex items-center gap-2 min-w-0">
           <div className="flex items-center gap-1.5 flex-shrink-0" aria-hidden="true">
             <div className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
@@ -550,7 +630,7 @@ const DevTerminal = ({ autoFocusOnMount = false, workData = [] }) => {
         role="log"
         aria-live="polite"
         aria-label="Terminal output log"
-        className="p-4 sm:p-5 h-60 sm:h-64 overflow-y-auto overflow-x-hidden space-y-3 bg-[#09090b] leading-relaxed cursor-text break-words"
+        className="p-4 sm:p-5 h-60 sm:h-64 overflow-y-auto overflow-x-hidden space-y-3 bg-[#090a0d] leading-relaxed cursor-text break-words"
         onClick={() => inputRef.current?.focus()}
       >
         {history.length === 0 && (

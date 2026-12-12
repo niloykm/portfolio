@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -8,15 +9,19 @@ import Navbar from "@/components/Navbar";
 import Services from "@/components/Services";
 import Work from "@/components/Work";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
-import CommandPalette from "@/components/ui/CommandPalette";
 import { ToastProvider } from "@/components/ui/Toast";
 import { smoothScrollTo } from "@/lib/motion";
 import { runViewTransition } from "@/lib/viewTransition";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { projects as staticProjects } from "@/data/projects";
 import { FALLBACK_METRICS } from "@/lib/github";
 import { getPublicProjects } from "@/lib/projects";
+
+const CommandPalette = dynamic(
+  () => import("@/components/ui/CommandPalette"),
+  { ssr: false }
+);
 
 export default function PortfolioShell({
   initialProjects = staticProjects,
@@ -26,7 +31,10 @@ export default function PortfolioShell({
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [themeHydrated, setThemeHydrated] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [hasOpenedPalette, setHasOpenedPalette] = useState(false);
   const [activeStackTag, setActiveStackTag] = useState("");
+  const [selectedProjectFromPalette, setSelectedProjectFromPalette] =
+    useState(null);
   const workData = getPublicProjects(initialProjects);
 
   useEffect(() => {
@@ -42,6 +50,26 @@ export default function PortfolioShell({
     document.documentElement.classList.toggle("dark", isDarkMode);
     localStorage.setItem("theme", isDarkMode ? "dark" : "light");
   }, [isDarkMode, themeHydrated]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setHasOpenedPalette(true);
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handleSetPaletteOpen = useCallback((nextVal) => {
+    setIsCommandPaletteOpen((prev) => {
+      const next = typeof nextVal === "function" ? nextVal(prev) : nextVal;
+      if (next) setHasOpenedPalette(true);
+      return next;
+    });
+  }, []);
 
   const handleToggleTheme = (nextValue) => {
     const nextDark =
@@ -61,22 +89,38 @@ export default function PortfolioShell({
     smoothScrollTo("projects", shouldReduceMotion);
   };
 
+  const handleSelectProjectFromPalette = useCallback(
+    (project) => {
+      if (!project) return;
+      setSelectedProjectFromPalette(project);
+      smoothScrollTo("projects", shouldReduceMotion);
+    },
+    [shouldReduceMotion]
+  );
+
+  const handleExternalProjectHandled = useCallback(() => {
+    setSelectedProjectFromPalette(null);
+  }, []);
+
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 relative overflow-x-clip">
+      <div className="min-h-screen bg-[#fafafa] dark:bg-[#090a0d] text-zinc-900 dark:text-[#f4f4f6] relative overflow-x-clip">
         <ScrollProgressBar />
-        <CommandPalette
-          isDarkMode={isDarkMode}
-          setIsDarkMode={handleToggleTheme}
-          isOpen={isCommandPaletteOpen}
-          setIsOpen={setIsCommandPaletteOpen}
-          workData={workData}
-          onFilterByStack={handleFilterByStack}
-        />
+        {(hasOpenedPalette || isCommandPaletteOpen) && (
+          <CommandPalette
+            isDarkMode={isDarkMode}
+            setIsDarkMode={handleToggleTheme}
+            isOpen={isCommandPaletteOpen}
+            setIsOpen={handleSetPaletteOpen}
+            workData={workData}
+            onFilterByStack={handleFilterByStack}
+            onSelectProject={handleSelectProjectFromPalette}
+          />
+        )}
         <Navbar
           isDarkMode={isDarkMode}
           setIsDarkMode={handleToggleTheme}
-          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          onOpenCommandPalette={() => handleSetPaletteOpen(true)}
         />
         <main id="main-content">
           <Header
@@ -88,6 +132,8 @@ export default function PortfolioShell({
             activeStackTag={activeStackTag}
             onClearStackTag={() => setActiveStackTag("")}
             onSelectStackTag={(tag) => setActiveStackTag(tag)}
+            externalSelectedProject={selectedProjectFromPalette}
+            onExternalProjectHandled={handleExternalProjectHandled}
           />
           <About
             projectCount={workData.length}

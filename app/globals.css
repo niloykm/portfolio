@@ -30,26 +30,26 @@
   }
 
   .dark {
-    /* 60% Dominant Surface (Obsidian Slate) */
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    /* 60% Dominant Surface (Obsidian Studio) */
+    --background: 225 18% 4.3%;
+    --foreground: 240 14% 96%;
     /* 30% Structural Surfaces & Hairlines */
-    --card: 240 6% 7%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 4.5%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 96%;
-    --primary-foreground: 240 10% 3.9%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    --card: 223 17% 8%;
+    --card-foreground: 240 14% 96%;
+    --popover: 225 18% 5.5%;
+    --popover-foreground: 240 14% 96%;
+    --primary: 240 14% 96%;
+    --primary-foreground: 225 18% 4.3%;
+    --secondary: 223 14% 13%;
+    --secondary-foreground: 240 14% 96%;
+    --muted: 223 14% 13%;
+    --muted-foreground: 218 11% 65%;
+    --accent: 223 14% 13%;
+    --accent-foreground: 240 14% 96%;
     --destructive: 347 77% 55%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 16%;
-    --input: 240 3.7% 16%;
+    --border: 220 12% 16%;
+    --input: 220 12% 16%;
     /* 10% Primary Accent Focus Ring (Emerald) */
     --ring: 160 84% 39%;
   }
@@ -59,19 +59,19 @@
   }
 
   body {
-    @apply bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 font-sans antialiased;
+    @apply bg-[#fafafa] dark:bg-[#090a0d] text-zinc-900 dark:text-[#f4f4f6] font-sans antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
   /* Crisp Accessible Keyboard Focus Rings */
   :focus-visible {
-    @apply outline-none ring-2 ring-emerald-500 ring-offset-2 ring-offset-[#fafafa] dark:ring-offset-[#09090b];
+    @apply outline-none ring-2 ring-emerald-500 ring-offset-2 ring-offset-[#fafafa] dark:ring-offset-[#090a0d];
   }
 }
 
 @layer components {
   .structural-surface {
-    @apply rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 transition-colors duration-150 ease-out;
+    @apply rounded-lg bg-white dark:bg-[#111318] border border-zinc-200 dark:border-white/[0.08] transition-colors duration-150 ease-out;
   }
 
   .interactive-card {
@@ -95,23 +95,33 @@
 
   .dark .structural-grid {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     background-size: 48px 48px;
+  }
+
+  .studio-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.014;
+    pointer-events: none;
+  }
+
+  .dark .studio-grain {
+    opacity: 0.024;
   }
 }
 
 /* Fluid typography scale with tight display tracking */
 .fluid-h1 {
-  font-size: clamp(2.125rem, 4vw + 1rem, 3.625rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.375rem, 4.5vw + 0.85rem, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
 }
 
 .fluid-h2 {
-  font-size: clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.625rem, 2.6vw + 0.5rem, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
 }
 
 /* Custom scrollbar */

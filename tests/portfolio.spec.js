@@ -248,4 +248,97 @@ test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Veri
     const primaryBody = await primaryRes.body();
     expect(primaryBody.equals(legacyBody)).toBe(true);
   });
+
+  test("should load Plus Jakarta Sans and JetBrains Mono, show live GMT+6 Dhaka clock, and switch Hero architecture layers", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const loadedFontFamilies = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return Array.from(document.fonts)
+        .filter((f) => f.status === "loaded")
+        .map((f) => f.family.replace(/["']/g, ""));
+    });
+    expect(
+      loadedFontFamilies.some((fam) => fam.toLowerCase().includes("plus jakarta sans"))
+    ).toBe(true);
+    expect(
+      loadedFontFamilies.some((fam) => fam.toLowerCase().includes("jetbrains mono"))
+    ).toBe(true);
+
+    const hero = page.locator("#top");
+    await expect(hero).toContainText(/GMT\+6/);
+
+    const archTabs = hero.getByRole("tablist", {
+      name: /Inspect production architecture layers/i,
+    });
+    await archTabs.getByRole("tab", { name: /API & RBAC/i }).click();
+    await expect(hero).toContainText("NestJS / Node.js");
+
+    await archTabs.getByRole("tab", { name: /Data & Infra/i }).click();
+    await expect(hero).toContainText("PostgreSQL ACID");
+  });
+
+  test("should lock body scroll in slide-over Teardown drawer and support Cmd+K semantic project search", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // Open slide-over Technical Teardown drawer
+    await page
+      .locator("#projects")
+      .getByRole("button", { name: /Inspect technical teardown/i })
+      .first()
+      .click();
+
+    const drawer = page.getByRole("dialog");
+    await expect(drawer).toBeVisible();
+
+    const overflowWhenOpen = await page.evaluate(
+      () => document.body.style.overflow
+    );
+    expect(overflowWhenOpen).toBe("hidden");
+
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
+
+    const overflowAfterClose = await page.evaluate(
+      () => document.body.style.overflow
+    );
+    expect(overflowAfterClose).not.toBe("hidden");
+
+    // Open Command Palette and run semantic search by domain/architecture keyword
+    await page.keyboard.press("Control+k");
+    const palette = page.getByRole("dialog", { name: "Command Palette" });
+    await expect(palette).toBeVisible();
+
+    const input = palette.locator("#command-palette-input");
+    await input.fill("warehouse");
+    await expect(palette).toContainText("Niloy Inventory");
+    await input.press("Enter");
+
+    await expect(palette).toHaveCount(0);
+    const openedFromPalette = page.getByRole("dialog", { name: "Niloy Inventory" });
+    await expect(openedFromPalette).toBeVisible();
+    await expect(openedFromPalette).toContainText("Niloy Inventory");
+    await expect(openedFromPalette).toContainText("01 // Problem");
+  });
+
+  test("should render all sections visibly without elements stuck at opacity 0 under prefers-reduced-motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    for (const selector of ["#top", "#projects", "#about", "#services", "#contact", "footer"]) {
+      const section = page.locator(selector);
+      await expect(section).toBeVisible();
+      await section.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+      const opacity = await section.evaluate((el) =>
+        parseFloat(window.getComputedStyle(el).opacity)
+      );
+      expect(opacity).toBeGreaterThan(0.95);
+    }
+  });
 });

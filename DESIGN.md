@@ -7,13 +7,13 @@
 ## 2. Color System (60-30-10 Balance & WCAG AA)
 All palette tokens are defined in CSS custom properties in `app/globals.css` and mapped in `tailwind.config.mjs`.
 
-### Dark Mode (Default)
-- **60% Dominant Surface:** `#09090B` (Obsidian Slate)
+### Dark Mode (Default — Precision Engineering Studio)
+- **60% Dominant Surface:** `#090A0D` (Obsidian Studio)
 - **30% Structural Surfaces & Borders:**
-  - Elevated card surface: `#111114` (`zinc-900/70`)
-  - Hairline borders: `#27272A` (`zinc-800`)
-  - Primary foreground: `#FAFAFA` (`zinc-50`, >18:1 contrast)
-  - Secondary body text: `#A1A1AA` (`zinc-400`, 7.7:1 contrast on `#09090B`)
+  - Elevated studio card surface: `#111318`
+  - Hairline borders: `1px solid rgba(255, 255, 255, 0.08)`
+  - Primary foreground: `#F4F4F6` (Warm off-white ink, >17:1 contrast)
+  - Secondary body text: `#9CA3AF` (Muted zinc, >7.1:1 contrast on `#090A0D`)
 - **10% Primary Accent & Semantic States:**
   - Primary brand accent: Emerald (`#34D399` `emerald-400` text, `#10B981` `emerald-500` active dots/rings — >10:1 on `#09090B`)
   - Primary CTA surface: High-contrast inverted monochrome (`#F4F4F5` bg / `#09090B` text)
@@ -31,9 +31,9 @@ All palette tokens are defined in CSS custom properties in `app/globals.css` and
   - Destructive / Error: `#E11D48` (`rose-600`)
 
 ## 3. Typography (Strict 2-Font Pairing)
-- **UI & Display Sans:** `Inter` (`--font-inter`)
-  - Hero H1: `clamp(2.25rem, 4vw + 1rem, 3.75rem)`, `font-extrabold`, `tracking-[-0.03em]`, `leading-[1.08]`
-  - Section H2: `clamp(1.625rem, 2.5vw + 0.5rem, 2.25rem)`, `font-bold`, `tracking-[-0.025em]`, `leading-[1.15]`
+- **UI & Display Sans:** `Plus Jakarta Sans` (`--font-sans`)
+  - Hero H1: `clamp(2.375rem, 4.5vw + 0.85rem, 4rem)`, `font-extrabold`, `tracking-[-0.035em]`, `leading-[1.05]`
+  - Section H2: `clamp(1.625rem, 2.6vw + 0.5rem, 2.5rem)`, `font-bold`, `tracking-[-0.03em]`, `leading-[1.12]`
   - Body Copy: `14px`–`16px` (`text-sm` / `text-base`), `leading-relaxed` (`1.55–1.6`)
 - **Monospace / Code / Metrics:** `JetBrains Mono` (`--font-mono`)
   - Applied to section indices, stack chips, dates, URLs, CLI elements, and all numeric metrics with `tabular-nums`.
@@ -44,8 +44,8 @@ All palette tokens are defined in CSS custom properties in `app/globals.css` and
 - **Container Width:** `max-w-6xl` (`1152px`) for optimal reading line length and scannable density without excessive horizontal spread.
 - **Border Radius:** `rounded-md` (`6px`) for buttons, inputs, and chips; `rounded-lg` (`8px`) for cards, modals, and panels.
 - **Section Hierarchy (Hiring Conversion Flow):**
-  1. **Hero (Above-the-Fold):** Name, exact engineering role & availability, concrete shipped-work summary, core stack chips, focused primary CTAs (View Projects + Resume PDF + Direct Email), and compact verified Engineer Profile card.
-  2. **Featured Shipped Work (`#projects`):** Top 6 curated flagship & production systems in a balanced 2-column grid (Problem → Architecture → Outcome), followed by a compact, filterable **Additional Shipped Systems** archive toggle so visitors see immediate proof without a 10,000px scroll wall.
+  1. **Hero (Above-the-Fold Split Stage):** Asymmetric editorial positioning, live Dhaka `GMT+6` clock & availability telemetry, magnetic primary CTAs (`Explore Work`, `Download Resume`, `Copy Email`), clickable core stack filters, and interactive 3-layer architecture preview stage.
+  2. **Featured Shipped Work (`#projects`):** Asymmetric 12-column editorial bento spotlight (browser-framed live screenshots with zero noisy image overlays, `layoutId` domain filter pills, AI + semantic search) paired with an expandable archive and right-docked spring slide-over Technical Teardown drawer.
   3. **Experience & Track Record (`#about`):** Chronological Career & Academic Ledger paired with verified live GitHub telemetry (`@niloykm`), timezone status, and an opt-in (collapsed by default) Interactive Workstation CLI.
   4. **Technical Capabilities & Stack (`#services`):** High-density 4-domain capability matrix + concise 5-layer stack specification table.
   5. **Direct Contact (`#contact`) & Footer:** Zero-friction email copy, direct `mailto:`, verified GitHub (`@niloykm`) & LinkedIn links, and validated inquiry form.

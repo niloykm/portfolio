@@ -23,9 +23,9 @@ import {
   VIEWPORT_CONFIG,
 } from "@/lib/motion";
 import {
+  MaskedReveal,
   MotionButton,
   MotionLink,
-  Reveal,
   StateSwap,
 } from "@/components/ui/MotionPrimitives";
 
@@ -201,22 +201,22 @@ const Contact = () => {
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-zinc-800">
+        <MaskedReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-10 border-b border-zinc-200 dark:border-white/[0.08]">
           <div>
             <div className="font-mono text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold mb-1.5">
               04 // Direct Contact
             </div>
             <h2
               id="contact-heading"
-              className="fluid-h2 font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
+              className="fluid-h2 font-bold text-zinc-950 dark:text-[#f4f4f6]"
             >
               Get in Touch
             </h2>
           </div>
-          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-prose leading-relaxed">
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-[#9ca3af] max-w-prose leading-relaxed">
             Available for full-time software engineering roles, full-stack product builds, and remote technical contracts.
           </p>
-        </Reveal>
+        </MaskedReveal>
 
         {/* Equal-Height Two-Column Contact Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 items-stretch gap-6">
@@ -227,23 +227,23 @@ const Contact = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT_CONFIG}
             transition={REVEAL_TRANSITION}
-            className="h-full flex flex-col justify-between rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8"
+            className="h-full flex flex-col justify-between rounded-lg bg-white dark:bg-[#111318] border border-zinc-200 dark:border-white/[0.08] p-6 sm:p-8"
           >
             <div className="space-y-6">
               <div>
                 <div className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1.5">
                   Direct Channels
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 tracking-tight">
+                <h3 className="text-lg sm:text-xl font-bold text-zinc-950 dark:text-[#f4f4f6] tracking-tight">
                   Reach Niloy Directly
                 </h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1.5 leading-relaxed max-w-prose">
+                <p className="text-sm text-zinc-600 dark:text-[#9ca3af] mt-1.5 leading-relaxed max-w-prose">
                   Prefer direct outreach over a form? Copy my email or message me on GitHub or LinkedIn for a fast, direct reply.
                 </p>
               </div>
 
-              <div className="space-y-3 pt-5 border-t border-zinc-200 dark:border-zinc-800">
-                <div className="flex items-center justify-between gap-2 p-3.5 rounded-md bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-[220ms]">
+              <div className="space-y-3 pt-5 border-t border-zinc-200 dark:border-white/[0.08]">
+                <div className="flex items-center justify-between gap-2 p-3.5 rounded-md bg-zinc-50 dark:bg-[#090a0d] border border-zinc-200 dark:border-white/[0.08] hover:border-zinc-400 dark:hover:border-white/25 transition-colors duration-[220ms]">
                   <a
                     href="mailto:niloykumarmohonta@gmail.com"
                     aria-label="Send direct email to niloykumarmohonta@gmail.com"
@@ -286,13 +286,13 @@ const Contact = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Visit Niloy's GitHub profile (${GITHUB_PROFILE_URL})`}
-                  className="group flex items-center justify-between p-3.5 min-h-[48px] rounded-md bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 border border-zinc-200 dark:border-zinc-800 font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-200 transition-colors duration-150"
+                  className="group flex items-center justify-between p-3.5 min-h-[48px] rounded-md bg-zinc-50 dark:bg-[#090a0d] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-white/25 border border-zinc-200 dark:border-white/[0.08] font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-200 transition-colors duration-150"
                 >
                   <span className="flex items-center gap-2.5 truncate">
                     <Github className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                     <span className="truncate">github.com/{GITHUB_USERNAME}</span>
                   </span>
-                  <ArrowUpRight className="w-4 h-4 text-zinc-500 dark:text-zinc-400 flex-shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="w-4 h-4 text-zinc-500 dark:text-[#9ca3af] flex-shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </MotionLink>
 
                 <MotionLink
@@ -300,21 +300,21 @@ const Contact = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Visit Niloy's LinkedIn profile"
-                  className="group flex items-center justify-between p-3.5 min-h-[48px] rounded-md bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 border border-zinc-200 dark:border-zinc-800 font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-200 transition-colors duration-150"
+                  className="group flex items-center justify-between p-3.5 min-h-[48px] rounded-md bg-zinc-50 dark:bg-[#090a0d] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-white/25 border border-zinc-200 dark:border-white/[0.08] font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-200 transition-colors duration-150"
                 >
                   <span className="flex items-center gap-2.5 truncate">
                     <Linkedin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                     <span className="truncate">linkedin.com/in/niloykumarmohonta000</span>
                   </span>
-                  <ArrowUpRight className="w-4 h-4 text-zinc-500 dark:text-zinc-400 flex-shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="w-4 h-4 text-zinc-500 dark:text-[#9ca3af] flex-shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </MotionLink>
               </div>
             </div>
 
             {/* Bottom Anchored Row — Aligned Flush with Send Message Row */}
-            <div className="pt-6 mt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="font-mono text-xs text-zinc-600 dark:text-zinc-400 tabular-nums leading-relaxed">
-                Dhaka, Bangladesh · UTC+6 · Replies within 24h
+            <div className="pt-6 mt-6 border-t border-zinc-200 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="font-mono text-xs text-zinc-600 dark:text-[#9ca3af] tabular-nums leading-relaxed">
+                Dhaka, Bangladesh · GMT+6 · Replies within 24h
               </div>
 
               <MotionLink
@@ -323,7 +323,7 @@ const Contact = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Download Resume PDF"
-                className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-emerald-600/50 dark:hover:border-emerald-500/50 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-zinc-100 font-mono text-xs sm:text-sm font-semibold rounded-md transition-colors duration-150 flex-shrink-0"
+                className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-zinc-50 dark:bg-[#090a0d] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-emerald-600/50 dark:hover:border-emerald-500/50 border border-zinc-300 dark:border-white/[0.12] text-zinc-950 dark:text-[#f4f4f6] font-mono text-xs sm:text-sm font-semibold rounded-md transition-colors duration-150 flex-shrink-0"
               >
                 <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0.5" />
                 <span>Resume (PDF)</span>
@@ -340,7 +340,7 @@ const Contact = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT_CONFIG}
             transition={{ ...REVEAL_TRANSITION, delay: 0.06 }}
-            className="h-full flex flex-col justify-between rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8"
+            className="h-full flex flex-col justify-between rounded-lg bg-white dark:bg-[#111318] border border-zinc-200 dark:border-white/[0.08] p-6 sm:p-8"
           >
             <div className="space-y-5">
               <div className="grid sm:grid-cols-2 gap-5">
@@ -363,10 +363,10 @@ const Contact = () => {
                     aria-describedby={errors.name ? "contact-name-error" : undefined}
                     placeholder="Enter your full name"
                     required
-                    className={`w-full px-3.5 py-2.5 min-h-[44px] bg-zinc-50 dark:bg-[#09090b] border rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors duration-[220ms] text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 text-sm ${
+                    className={`w-full px-3.5 py-2.5 min-h-[44px] bg-zinc-50 dark:bg-[#090a0d] border rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors duration-[220ms] text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-[#9ca3af] text-sm ${
                       errors.name
                         ? "border-rose-500 dark:border-rose-500"
-                        : "border-zinc-200 dark:border-zinc-800"
+                        : "border-zinc-200 dark:border-white/[0.08]"
                     }`}
                   />
                   <AnimatePresence initial={false}>
@@ -407,10 +407,10 @@ const Contact = () => {
                     }
                     placeholder="name@company.com"
                     required
-                    className={`w-full px-3.5 py-2.5 min-h-[44px] bg-zinc-50 dark:bg-[#09090b] border rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors duration-[220ms] text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 text-sm ${
+                    className={`w-full px-3.5 py-2.5 min-h-[44px] bg-zinc-50 dark:bg-[#090a0d] border rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors duration-[220ms] text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-[#9ca3af] text-sm ${
                       errors.email
                         ? "border-rose-500 dark:border-rose-500"
-                        : "border-zinc-200 dark:border-zinc-800"
+                        : "border-zinc-200 dark:border-white/[0.08]"
                     }`}
                   />
                   <AnimatePresence initial={false}>
@@ -451,10 +451,10 @@ const Contact = () => {
                   }
                   placeholder="Share role details, team stack, project scope, or timeline..."
                   required
-                  className={`w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-[#09090b] border rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors duration-[220ms] resize-none text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 text-sm ${
+                  className={`w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-[#090a0d] border rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors duration-[220ms] resize-none text-zinc-950 dark:text-white placeholder-zinc-500 dark:placeholder-[#9ca3af] text-sm ${
                     errors.message
                       ? "border-rose-500 dark:border-rose-500"
-                      : "border-zinc-200 dark:border-zinc-800"
+                      : "border-zinc-200 dark:border-white/[0.08]"
                   }`}
                 />
                 <AnimatePresence initial={false}>
@@ -477,8 +477,8 @@ const Contact = () => {
 
             {/* Bottom Anchored Submit Row — Aligned Flush with Left Card Bottom */}
             <div>
-              <div className="pt-6 mt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+              <div className="pt-6 mt-6 border-t border-zinc-200 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span className="font-mono text-xs text-zinc-600 dark:text-[#9ca3af]">
                   Direct dispatch to inbox
                 </span>
 
@@ -486,7 +486,7 @@ const Contact = () => {
                   type="submit"
                   disabled={isSubmitting}
                   aria-label={isSubmitting ? "Sending message" : "Send message"}
-                  className={`group relative overflow-hidden inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] min-w-[164px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold rounded-md transition-colors duration-150 text-xs sm:text-sm flex-shrink-0 ${
+                  className={`group relative overflow-hidden inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] min-w-[164px] bg-zinc-950 dark:bg-[#f4f4f6] hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-[#090a0d] font-mono font-semibold rounded-md transition-colors duration-150 text-xs sm:text-sm flex-shrink-0 ${
                     isSubmitting ? "opacity-75 cursor-not-allowed" : ""
                   }`}
                 >

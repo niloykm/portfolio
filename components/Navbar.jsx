@@ -112,8 +112,8 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
         aria-label="Main Navigation"
         className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-150 ease-out border-b ${
           isScrolled
-            ? "bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-md border-zinc-200 dark:border-zinc-800"
-            : "bg-[#fafafa]/85 dark:bg-[#09090b]/85 backdrop-blur-sm border-zinc-200/70 dark:border-zinc-800/70"
+            ? "bg-white/95 dark:bg-[#090a0d]/95 backdrop-blur-md border-zinc-200 dark:border-white/[0.08]"
+            : "bg-[#fafafa]/85 dark:bg-[#090a0d]/80 backdrop-blur-sm border-zinc-200/70 dark:border-white/[0.06]"
         }`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -190,11 +190,11 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
               type="button"
               onClick={onOpenCommandPalette}
               aria-label="Open command palette (Cmd+K)"
-              className="inline-flex items-center gap-2 px-2.5 py-1.5 min-h-[38px] rounded-md bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors duration-150"
+              className="inline-flex items-center gap-2 px-2.5 py-1.5 min-h-[38px] rounded-md bg-white dark:bg-[#111318] border border-zinc-200 dark:border-white/[0.08] text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-zinc-400 dark:hover:border-white/25 transition-colors duration-150"
             >
-              <Search className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+              <Search className="w-3.5 h-3.5 text-zinc-500 dark:text-[#9ca3af]" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden sm:inline-block font-mono tabular-nums text-[11px] bg-zinc-100 dark:bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 font-semibold text-zinc-700 dark:text-zinc-300">
+              <kbd className="hidden sm:inline-block font-mono tabular-nums text-[11px] bg-zinc-100 dark:bg-[#090a0d] px-1.5 py-0.5 rounded border border-zinc-200 dark:border-white/[0.1] font-semibold text-zinc-700 dark:text-zinc-300">
                 ⌘K
               </kbd>
             </MotionButton>
@@ -205,7 +205,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
               aria-label={
                 isDarkMode ? "Switch to light mode" : "Switch to dark mode"
               }
-              className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 transition-colors duration-150 overflow-hidden"
+              className="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:border-zinc-400 dark:hover:border-white/25 text-zinc-700 dark:text-zinc-300 transition-colors duration-150 overflow-hidden"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {isDarkMode ? (
@@ -256,7 +256,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
                 e.preventDefault();
                 handleNavClick("#contact");
               }}
-              className="group hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 font-mono font-semibold text-xs rounded-md transition-colors duration-150"
+              className="group hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] bg-zinc-950 dark:bg-[#f4f4f6] hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-[#090a0d] font-mono font-semibold text-xs rounded-md transition-colors duration-150"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>Get in Touch</span>
@@ -274,7 +274,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
               }
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-navigation"
-              className="md:hidden p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-800 dark:text-zinc-200 transition-colors duration-150 ease-out overflow-hidden"
+              className="md:hidden p-2 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-md border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-[#111318] text-zinc-800 dark:text-zinc-200 transition-colors duration-150 ease-out overflow-hidden"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {isMobileMenuOpen ? (
@@ -346,7 +346,7 @@ const Navbar = ({ isDarkMode, setIsDarkMode, onOpenCommandPalette }) => {
               animate={shouldReduceMotion ? { opacity: 1 } : { x: "0%" }}
               exit={shouldReduceMotion ? { opacity: 0 } : { x: "100%" }}
               transition={DRAWER_TRANSITION}
-              className="fixed top-0 right-0 h-full w-[280px] max-w-[85vw] bg-white dark:bg-[#09090b] z-50 md:hidden border-l border-zinc-200 dark:border-zinc-800 flex flex-col justify-between p-5"
+              className="fixed top-0 right-0 h-full w-[280px] max-w-[85vw] bg-white dark:bg-[#090a0d] z-50 md:hidden border-l border-zinc-200 dark:border-white/[0.08] flex flex-col justify-between p-5"
             >
               <div>
                 <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-200 dark:border-zinc-800">
