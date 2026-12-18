@@ -38,17 +38,14 @@ export default function PortfolioShell({
   const workData = getPublicProjects(initialProjects);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const shouldBeDark = savedTheme !== "light";
-    setIsDarkMode(shouldBeDark);
-    document.documentElement.classList.toggle("dark", shouldBeDark);
+    document.documentElement.classList.remove("dark");
+    setIsDarkMode(false);
     setThemeHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!themeHydrated) return;
-    document.documentElement.classList.toggle("dark", isDarkMode);
-    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
+    document.documentElement.classList.remove("dark");
   }, [isDarkMode, themeHydrated]);
 
   useEffect(() => {
@@ -104,7 +101,7 @@ export default function PortfolioShell({
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#090a0d] text-zinc-900 dark:text-[#f4f4f6] relative overflow-x-clip">
+      <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)] relative overflow-x-clip">
         <ScrollProgressBar />
         {(hasOpenedPalette || isCommandPaletteOpen) && (
           <CommandPalette

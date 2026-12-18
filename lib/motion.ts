@@ -1,42 +1,61 @@
-// Restrained, tactile GPU-composited motion tokens (easings, springs, durations, variants)
-// Strictly animates transform, opacity, and clip-path; never layout properties (width/height/top/left/margin).
+// Editorial Light choreography tokens (MOTION_SPEC.md)
+// Animate GPU-composited properties only (transform, clip-path, opacity).
 
-export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
-export const EASE_IN_OUT_QUART = [0.76, 0, 0.24, 1];
+export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
+
+export const DURATION = {
+  fast: 0.28,
+  base: 0.65,
+  slow: 0.95,
+} as const;
+
+export const STAGGER = {
+  lines: 0.06,
+  rows: 0.045,
+} as const;
+
+export const VIEWPORT = {
+  once: true,
+  amount: 0.15,
+} as const;
+
+// Legacy aliases retained during staged migration so untouched lower sections compile
+export const EASE_OUT_EXPO = EASE_EDITORIAL;
+export const EASE_IN_OUT_QUART = [0.76, 0, 0.24, 1] as const;
 
 export const MICRO_TRANSITION = {
   duration: 0.22,
-  ease: EASE_OUT_EXPO,
+  ease: EASE_EDITORIAL,
 };
 
 export const HERO_TRANSITION = {
   duration: 0.34,
-  ease: EASE_OUT_EXPO,
+  ease: EASE_EDITORIAL,
 };
 
 export const REVEAL_TRANSITION = {
   duration: 0.26,
-  ease: EASE_OUT_EXPO,
+  ease: EASE_EDITORIAL,
 };
 
 export const DRAWER_TRANSITION = {
   duration: 0.26,
-  ease: EASE_OUT_EXPO,
+  ease: EASE_EDITORIAL,
 };
 
 export const MODAL_TRANSITION = {
   duration: 0.25,
-  ease: EASE_OUT_EXPO,
+  ease: EASE_EDITORIAL,
 };
 
 export const ICON_SWAP_TRANSITION = {
   duration: 0.18,
-  ease: EASE_OUT_EXPO,
+  ease: EASE_EDITORIAL,
 };
 
 export const FILTER_EXIT_TRANSITION = {
   duration: 0.14,
-  ease: EASE_OUT_EXPO,
+  ease: EASE_EDITORIAL,
 };
 
 export const FILTER_SPRING = {
@@ -82,7 +101,7 @@ export const TAB_LAYOUT_TRANSITION = SNAPPY_SPRING;
 
 export const VIEWPORT_CONFIG = {
   once: true,
-  amount: "some",
+  amount: "some" as const,
 };
 
 export const TACTILE_HOVER = {
@@ -103,15 +122,18 @@ export const TACTILE_TAP_SUBTLE = {
 
 /**
  * Smoothly scrolls to `#top` or an element/selector while honoring
- * Framer Motion `useReducedMotion()` and CSS `prefers-reduced-motion`.
+ * reduced-motion preferences.
  */
-export function smoothScrollTo(target, shouldReduceMotion = false) {
+export function smoothScrollTo(
+  target: string | HTMLElement | null,
+  shouldReduceMotion = false
+): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
   const prefersReduced =
     shouldReduceMotion ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const behavior = prefersReduced ? "auto" : "smooth";
+  const behavior: ScrollBehavior = prefersReduced ? "auto" : "smooth";
 
   if (target === "#top" || target === "top") {
     window.scrollTo({ top: 0, behavior });
@@ -152,7 +174,6 @@ export const heroItemVariants = {
   },
 };
 
-// Keeps H1 & portrait at opacity: 1 on mount so initial LCP paint is never delayed
 export const heroLcpItemVariants = {
   hidden: {
     opacity: 1,
