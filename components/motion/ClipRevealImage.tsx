@@ -19,6 +19,7 @@ export interface ClipRevealImageProps {
   imageClassName?: string;
   sizes?: string;
   priority?: boolean;
+  loading?: "eager" | "lazy";
   immediate?: boolean;
   parallax?: boolean;
   delay?: number;
@@ -38,6 +39,7 @@ export default function ClipRevealImage({
   imageClassName = "object-cover object-center",
   sizes = "(min-width: 1024px) 32vw, 100vw",
   priority = false,
+  loading,
   immediate = false,
   parallax = false,
   delay = 0,
@@ -45,9 +47,11 @@ export default function ClipRevealImage({
 }: ClipRevealImageProps) {
   const shouldReduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [hasMounted, setHasMounted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    setHasMounted(true);
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(min-width: 1024px)");
     const update = () => setIsDesktop(mq.matches);
@@ -56,58 +60,33 @@ export default function ClipRevealImage({
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
+
   const isInView = useInView(containerRef, {
     once: VIEWPORT.once,
     amount: VIEWPORT.amount,
   });
-  const isRevealed = immediate || isInView;
+  const isRevealed = immediate || isInView || reduceMotion;
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end start"],
   });
   const parallaxY = useTransform(scrollYProgress, [0, 1], ["-3%", "3%"]);
-  const isParallaxActive = Boolean(parallax && isDesktop && !shouldReduceMotion);
+  const isParallaxActive = Boolean(parallax && isDesktop && !reduceMotion);
 
   const frameClassName =
     `relative w-full overflow-hidden bg-[var(--bg-subtle)] ${aspectClassName} ${
       className ?? ""
     }`.trim();
 
-  if (shouldReduceMotion) {
-    return (
-      <div ref={containerRef} className={frameClassName}>
-        <motion.div
-          className="relative h-full w-full will-change-[clip-path]"
-          initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
-          animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
-          transition={{ duration: 0 }}
-        >
-          <motion.div
-            className="relative h-full w-full will-change-transform"
-            initial={{ scale: 1 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0 }}
-          >
-            <Image
-              src={src}
-              alt={alt}
-              fill
-              priority={priority}
-              sizes={sizes}
-              className={imageClassName}
-            />
-          </motion.div>
-        </motion.div>
-      </div>
-    );
-  }
-
-  const transition = {
-    duration,
-    delay,
-    ease: EASE_EDITORIAL,
-  };
+  const transition = reduceMotion
+    ? { duration: 0 }
+    : {
+        duration,
+        delay,
+        ease: EASE_EDITORIAL,
+      };
 
   return (
     <div ref={containerRef} className={frameClassName}>
@@ -124,8 +103,8 @@ export default function ClipRevealImage({
         <motion.div
           style={isParallaxActive ? { y: parallaxY } : undefined}
           className={
-            isParallaxActive
-              ? "absolute inset-x-0 -top-[4%] -bottom-[4%] will-change-transform"
+            parallax
+              ? "relative h-full w-full lg:absolute lg:inset-x-0 lg:-top-[4%] lg:-bottom-[4%] lg:h-auto will-change-transform"
               : "relative h-full w-full will-change-transform"
           }
         >
@@ -140,6 +119,7 @@ export default function ClipRevealImage({
               alt={alt}
               fill
               priority={priority}
+              loading={priority ? undefined : loading}
               sizes={sizes}
               className={imageClassName}
             />

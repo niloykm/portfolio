@@ -69,7 +69,7 @@ export default function CareerLedger() {
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-20 md:py-28 lg:py-36">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-14 md:py-20 lg:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-10">
           {/* Cols 1–3: Sticky Section Index & Download CV Action */}
           <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
@@ -80,7 +80,7 @@ export default function CareerLedger() {
             <a
               href="/niloy.pdf"
               download="Niloy_Kumar_Mohonta_Resume.pdf"
-              className="mt-6 min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+              className="mt-6 min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
             >
               <span>Download CV (PDF)</span>
               <Download
@@ -96,30 +96,35 @@ export default function CareerLedger() {
             <MaskedText
               as="h2"
               id="about-heading"
-              className="editorial-h2 font-normal text-[var(--ink-primary)]"
+              className="editorial-h2 font-display font-bold text-[var(--ink-primary)]"
               lines={["Engineering Career Ledger"]}
             />
 
-            <ol className="mt-10 md:mt-14 border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+            <p className="mt-3 font-serif italic text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.4] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[54ch]">
+              Production roles and computer science foundations — verified
+              timelines and measurable architectural impact.
+            </p>
+
+            <ol className="mt-8 md:mt-10 border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
               {LEDGER_ENTRIES.map((entry) => (
                 <li
                   key={entry.index}
-                  className="py-8 md:py-10 transition-colors duration-200 hover:bg-[var(--bg-subtle)] lg:px-5"
+                  className="group py-6 md:py-8 transition-colors duration-200 hover:bg-[var(--bg-subtle)] lg:px-5"
                 >
                   <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
                     <div className="flex items-baseline gap-4 min-w-0">
                       <span
-                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 ${
+                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
                           entry.isCurrent
-                            ? "text-[var(--accent)]"
+                            ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)]"
                             : "text-[var(--ink-muted)]"
                         }`}
                       >
                         {entry.index}
                       </span>
-                      <h3 className="editorial-h3 font-normal text-[var(--ink-primary)]">
+                      <h3 className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
                         {entry.role}{" "}
-                        <span className="text-[var(--ink-secondary)]">
+                        <span className="text-[var(--ink-secondary)] font-medium">
                           @ {entry.organization}
                         </span>
                       </h3>
@@ -128,14 +133,14 @@ export default function CareerLedger() {
                     <div className="inline-flex items-center gap-2 shrink-0 pl-8 md:pl-0">
                       {entry.isCurrent && (
                         <span
-                          className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0"
+                          className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)] group-hover:bg-[var(--accent-hover)] shrink-0 transition-colors duration-200"
                           aria-hidden="true"
                         />
                       )}
                       <span
-                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums ${
+                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums transition-colors duration-200 ${
                           entry.isCurrent
-                            ? "text-[var(--accent)] font-medium"
+                            ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
                             : "text-[var(--ink-muted)]"
                         }`}
                       >

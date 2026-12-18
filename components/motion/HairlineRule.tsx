@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { EASE_EDITORIAL, VIEWPORT } from "@/lib/motion";
 
@@ -22,6 +23,13 @@ export default function HairlineRule({
   duration = 0.85,
 }: HairlineRuleProps) {
   const shouldReduceMotion = useReducedMotion();
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   const borderClassName = strong
     ? "border-[var(--border-strong)]"
@@ -32,20 +40,7 @@ export default function HairlineRule({
       className ?? ""
     }`.trim();
 
-  if (shouldReduceMotion) {
-    return (
-      <motion.div
-        aria-hidden="true"
-        style={{ transformOrigin: "left center" }}
-        className={ruleClassName}
-        initial={{ scaleX: 1 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: 0 }}
-      />
-    );
-  }
-
-  const targetProps = immediate
+  const targetProps = reduceMotion || immediate
     ? { animate: { scaleX: 1 } }
     : { whileInView: { scaleX: 1 }, viewport: VIEWPORT };
 
@@ -56,11 +51,15 @@ export default function HairlineRule({
       className={ruleClassName}
       initial={{ scaleX: 0 }}
       {...targetProps}
-      transition={{
-        duration,
-        delay,
-        ease: EASE_EDITORIAL,
-      }}
+      transition={
+        reduceMotion
+          ? { duration: 0 }
+          : {
+              duration,
+              delay,
+              ease: EASE_EDITORIAL,
+            }
+      }
     />
   );
 }

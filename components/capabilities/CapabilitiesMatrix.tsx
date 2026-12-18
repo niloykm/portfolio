@@ -63,9 +63,9 @@ export default function CapabilitiesMatrix() {
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-20 md:py-28 lg:py-36">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-14 md:py-20 lg:py-24">
         {/* 3 / 9 Asymmetric Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10 pb-12 md:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10 pb-10 md:pb-12">
           <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
             <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
               03 / CAPABILITIES
@@ -76,9 +76,13 @@ export default function CapabilitiesMatrix() {
             <MaskedText
               as="h2"
               id="services-heading"
-              className="editorial-h2 font-normal text-[var(--ink-primary)]"
+              className="editorial-h2 font-display font-bold text-[var(--ink-primary)]"
               lines={["Technical Capabilities & Architecture"]}
             />
+            <p className="mt-3 font-serif italic text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.4] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[54ch]">
+              Full-stack architecture, security boundaries, query tuning, and
+              browser-verified delivery.
+            </p>
           </div>
         </div>
 
@@ -87,14 +91,14 @@ export default function CapabilitiesMatrix() {
           {CAPABILITY_COLUMNS.map((col) => (
             <article
               key={col.index}
-              className="bg-[var(--bg-paper)] hover:bg-[var(--bg-subtle)] transition-colors duration-200 p-7 md:p-8 flex flex-col justify-between gap-8"
+              className="group bg-[var(--bg-paper)] hover:bg-[var(--bg-subtle)] transition-colors duration-200 p-6 md:p-7 flex flex-col justify-between gap-7"
             >
               <div>
-                <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums">
+                <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] group-hover:text-[var(--accent-hover)] transition-colors duration-200 tabular-nums">
                   {col.index}
                 </p>
 
-                <h3 className="mt-4 editorial-h3 font-normal text-[var(--ink-primary)]">
+                <h3 className="mt-4 editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
                   {col.title}
                 </h3>
 

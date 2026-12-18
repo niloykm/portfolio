@@ -236,8 +236,8 @@ export default function DirectContact() {
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-20 md:py-28 lg:py-36">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-14 lg:gap-x-12 xl:gap-x-16 items-start">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-14 md:py-20 lg:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12 xl:gap-x-16 items-start">
           {/* Cols 1–5: Direct Channels, Copy Email & 16:10 Editorial Plate */}
           <div className="lg:col-span-5">
             <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
@@ -247,11 +247,16 @@ export default function DirectContact() {
             <MaskedText
               as="h2"
               id="contact-heading"
-              className="editorial-h2 font-normal text-[var(--ink-primary)] mt-4"
+              className="editorial-h2 font-display font-bold text-[var(--ink-primary)] mt-4"
               lines={["Get in Touch"]}
             />
 
-            <p className="mt-5 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
+            <p className="mt-3 font-serif italic text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.4] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[44ch]">
+              Open to full-stack engineering roles, product builds, and remote
+              technical partnerships.
+            </p>
+
+            <p className="mt-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
               Dhaka, Bangladesh · GMT+6 · Replies within 24h
             </p>
 
@@ -272,7 +277,7 @@ export default function DirectContact() {
                     ? `Email copied: ${CONTACT_EMAIL}`
                     : `Copy email address ${CONTACT_EMAIL}`
                 }
-                className="min-h-[44px] px-4 py-2.5 border-t sm:border-t-0 sm:border-l border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="min-h-[44px] px-4 py-2.5 border-t sm:border-t-0 sm:border-l border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 {copied ? (
                   <>
@@ -310,7 +315,7 @@ export default function DirectContact() {
                     href={GITHUB_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200"
+                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <span>GitHub · github.com/niloykm</span>
                     <ArrowUpRight
@@ -325,7 +330,7 @@ export default function DirectContact() {
                     href={LINKEDIN_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200"
+                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <span>LinkedIn · /in/niloykumarmohonta000</span>
                     <ArrowUpRight
@@ -341,7 +346,7 @@ export default function DirectContact() {
                     download="Niloy_Kumar_Mohonta_Resume.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200"
+                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
                     <span>Resume PDF</span>
                     <Download
@@ -596,7 +601,7 @@ export function ColophonFooter() {
           onClick={() =>
             scrollTo(0, { immediate: Boolean(shouldReduceMotion) })
           }
-          className="self-start md:self-auto min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+          className="self-start md:self-auto min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
         >
           <span>Back to Top</span>
           <ArrowUp

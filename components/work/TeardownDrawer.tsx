@@ -189,7 +189,7 @@ export default function TeardownDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close technical teardown"
-                className="inline-flex items-center gap-2 px-3 py-1.5 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:text-[var(--accent)] active:scale-[0.98] transition-[border-color,color,transform] duration-200 font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] shrink-0"
+                className="inline-flex items-center gap-2 px-3 py-1.5 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] shrink-0"
               >
                 <span>ESC</span>
                 <X className="w-3.5 h-3.5" strokeWidth={1.25} aria-hidden="true" />
@@ -205,7 +205,7 @@ export default function TeardownDrawer({
               <div className="px-6 pt-6 pb-5 border-b border-[var(--border-hairline)]">
                 <h2
                   id="teardown-drawer-title"
-                  className="editorial-h3 font-normal text-[var(--ink-primary)]"
+                  className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]"
                 >
                   {project.title}
                 </h2>

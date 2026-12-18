@@ -241,13 +241,11 @@ export default function Navbar(_props: NavbarProps) {
       </div>
 
       {/* 2px Accent Scroll-Progress Hairline */}
-      {!shouldReduceMotion && (
-        <motion.div
-          aria-hidden="true"
-          style={{ scaleX }}
-          className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[var(--accent)] will-change-transform"
-        />
-      )}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[var(--accent)] will-change-transform motion-reduce:hidden"
+      />
 
       {/* Mobile Architectural Navigation Panel */}
       <AnimatePresence>

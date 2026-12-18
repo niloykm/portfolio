@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { DURATION, EASE_EDITORIAL, STAGGER, VIEWPORT } from "@/lib/motion";
 
@@ -18,7 +18,8 @@ export interface MaskedTextProps {
 
 /**
  * Line-by-line overflow-masked reveal rising from y: 110% to 0%.
- * Renders immediately at rest when reduced motion is active.
+ * Renders immediately at rest after mount when reduced motion is active,
+ * while keeping SSR and first client render DOM/initial styles identical.
  */
 export default function MaskedText({
   lines,
@@ -32,6 +33,13 @@ export default function MaskedText({
   immediate = false,
 }: MaskedTextProps) {
   const shouldReduceMotion = useReducedMotion();
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
   const Tag = as;
 
   return (
@@ -43,22 +51,7 @@ export default function MaskedText({
           lineClassName ?? ""
         }`.trim();
 
-        if (shouldReduceMotion) {
-          return (
-            <span key={index} className={maskClassName}>
-              <motion.span
-                className={innerClassName}
-                initial={{ y: "0%" }}
-                animate={{ y: "0%" }}
-                transition={{ duration: 0 }}
-              >
-                {line}
-              </motion.span>
-            </span>
-          );
-        }
-
-        const motionProps = immediate
+        const motionProps = reduceMotion || immediate
           ? { animate: { y: "0%" } }
           : { whileInView: { y: "0%" }, viewport: VIEWPORT };
 
@@ -68,11 +61,15 @@ export default function MaskedText({
               className={innerClassName}
               initial={{ y: "110%" }}
               {...motionProps}
-              transition={{
-                duration,
-                delay: delay + index * stagger,
-                ease: EASE_EDITORIAL,
-              }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : {
+                      duration,
+                      delay: delay + index * stagger,
+                      ease: EASE_EDITORIAL,
+                    }
+              }
             >
               {line}
             </motion.span>
