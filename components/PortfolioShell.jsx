@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import Header from "@/components/Header";
+import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
 import Services from "@/components/Services";
 import Work from "@/components/Work";
@@ -120,10 +120,7 @@ export default function PortfolioShell({
           onOpenCommandPalette={() => handleSetPaletteOpen(true)}
         />
         <main id="main-content">
-          <Header
-            projectCount={workData.length}
-            onSelectStackTag={handleFilterByStack}
-          />
+          <Hero />
           <Work
             workData={workData}
             activeStackTag={activeStackTag}
