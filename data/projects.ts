@@ -65,6 +65,13 @@ export const filterCategories: readonly FilterCategory[] = [
   'Consumer & Utilities',
 ] as const;
 
+export function formatProjectStack(techStack: readonly string[]): string {
+  return techStack
+    .map((item) => item.trim().toUpperCase())
+    .filter(Boolean)
+    .join(' / ');
+}
+
 export const projects: Project[] = [
   {
     "id": "scholarpass",

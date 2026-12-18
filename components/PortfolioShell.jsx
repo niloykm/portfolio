@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
 import Services from "@/components/Services";
-import Work from "@/components/Work";
+import ProjectIndex from "@/components/work/ProjectIndex";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import { ToastProvider } from "@/components/ui/Toast";
 import { smoothScrollTo } from "@/lib/motion";
@@ -83,14 +83,14 @@ export default function PortfolioShell({
 
   const handleFilterByStack = (tag) => {
     setActiveStackTag(tag);
-    smoothScrollTo("projects", shouldReduceMotion);
+    smoothScrollTo("work", shouldReduceMotion);
   };
 
   const handleSelectProjectFromPalette = useCallback(
     (project) => {
       if (!project) return;
       setSelectedProjectFromPalette(project);
-      smoothScrollTo("projects", shouldReduceMotion);
+      smoothScrollTo("work", shouldReduceMotion);
     },
     [shouldReduceMotion]
   );
@@ -121,11 +121,10 @@ export default function PortfolioShell({
         />
         <main id="main-content">
           <Hero />
-          <Work
+          <ProjectIndex
             workData={workData}
             activeStackTag={activeStackTag}
             onClearStackTag={() => setActiveStackTag("")}
-            onSelectStackTag={(tag) => setActiveStackTag(tag)}
             externalSelectedProject={selectedProjectFromPalette}
             onExternalProjectHandled={handleExternalProjectHandled}
           />

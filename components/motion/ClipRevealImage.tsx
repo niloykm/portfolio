@@ -1,7 +1,8 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { DURATION, EASE_EDITORIAL, VIEWPORT } from "@/lib/motion";
 
 export interface ClipRevealImageProps {
@@ -34,6 +35,12 @@ export default function ClipRevealImage({
   duration = DURATION.slow,
 }: ClipRevealImageProps) {
   const shouldReduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const isInView = useInView(containerRef, {
+    once: VIEWPORT.once,
+    amount: VIEWPORT.amount,
+  });
+  const isRevealed = immediate || isInView;
 
   const frameClassName =
     `relative w-full overflow-hidden bg-[var(--bg-subtle)] ${aspectClassName} ${
@@ -42,7 +49,7 @@ export default function ClipRevealImage({
 
   if (shouldReduceMotion) {
     return (
-      <div className={frameClassName}>
+      <div ref={containerRef} className={frameClassName}>
         <motion.div
           className="relative h-full w-full will-change-[clip-path]"
           initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
@@ -69,14 +76,6 @@ export default function ClipRevealImage({
     );
   }
 
-  const clipTarget = immediate
-    ? { animate: { clipPath: "inset(0% 0% 0% 0%)" } }
-    : { whileInView: { clipPath: "inset(0% 0% 0% 0%)" }, viewport: VIEWPORT };
-
-  const scaleTarget = immediate
-    ? { animate: { scale: 1 } }
-    : { whileInView: { scale: 1 }, viewport: VIEWPORT };
-
   const transition = {
     duration,
     delay,
@@ -84,17 +83,21 @@ export default function ClipRevealImage({
   };
 
   return (
-    <div className={frameClassName}>
+    <div ref={containerRef} className={frameClassName}>
       <motion.div
         className="relative h-full w-full will-change-[clip-path]"
         initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
-        {...clipTarget}
+        animate={{
+          clipPath: isRevealed
+            ? "inset(0% 0% 0% 0%)"
+            : "inset(100% 0% 0% 0%)",
+        }}
         transition={transition}
       >
         <motion.div
           className="relative h-full w-full will-change-transform"
           initial={{ scale: 1.12 }}
-          {...scaleTarget}
+          animate={{ scale: isRevealed ? 1 : 1.12 }}
           transition={transition}
         >
           <Image
