@@ -1,9 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEvent,
+  type PointerEvent,
+} from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ArrowUpRight, Minus, Plus, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from "motion/react";
 import {
   ClipRevealImage,
   HairlineRule,
@@ -61,12 +78,16 @@ function formatIndex(num: number): string {
   return String(num).padStart(2, "0");
 }
 
-function getDisplayHost(liveUrl: string): string {
-  try {
-    return new URL(liveUrl).hostname.replace(/^www\./, "");
-  } catch {
-    return liveUrl.replace(/^https?:\/\//, "").split("/")[0] || liveUrl;
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function getFloatingPreviewDimensions(): { width: number; height: number } {
+  if (typeof window === "undefined") {
+    return { width: 420, height: 263 };
   }
+  const width = window.innerWidth >= 1280 ? 440 : 380;
+  return { width, height: Math.round((width * 10) / 16) };
 }
 
 export interface ProjectIndexProps {
@@ -109,6 +130,14 @@ export default function ProjectIndex({
     return publicProjects.filter((project) => !featuredIds.has(project.id));
   }, [publicProjects, featuredProjects]);
 
+  const [mounted, setMounted] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [activeFeaturedId, setActiveFeaturedId] = useState<string | null>(null);
+  const [previewMode, setPreviewMode] = useState<"pointer" | "keyboard">(
+    "pointer"
+  );
+  const [mobileSlideIndex, setMobileSlideIndex] = useState(0);
+
   const [archiveExpanded, setArchiveExpanded] = useState(false);
   const [archiveOverflowVisible, setArchiveOverflowVisible] = useState(false);
   const [activeFilter, setActiveFilter] = useState<WorkFilterKey>("ALL");
@@ -118,6 +147,198 @@ export default function ProjectIndex({
   const [drawerProject, setDrawerProject] = useState<Project | null>(null);
   const [returnFocusTarget, setReturnFocusTarget] =
     useState<HTMLElement | null>(null);
+
+  const filmstripRef = useRef<HTMLDivElement | null>(null);
+  const lastInputModalityRef = useRef<"pointer" | "keyboard">("pointer");
+  const activeFeaturedIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    activeFeaturedIdRef.current = activeFeaturedId;
+  }, [activeFeaturedId]);
+
+  useEffect(() => {
+    setMounted(true);
+    if (typeof window === "undefined" || !window.matchMedia) return;
+
+    const mq = window.matchMedia("(min-width: 1024px)");
+    setIsDesktop(mq.matches);
+
+    const handleMedia = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+      if (!event.matches) {
+        setActiveFeaturedId(null);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key === "Tab" ||
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown" ||
+        event.key === "Enter" ||
+        event.key === " "
+      ) {
+        lastInputModalityRef.current = "keyboard";
+      }
+    };
+
+    const handlePointerDown = () => {
+      lastInputModalityRef.current = "pointer";
+    };
+
+    mq.addEventListener("change", handleMedia);
+    window.addEventListener("keydown", handleKeyDown, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, {
+      passive: true,
+    });
+
+    return () => {
+      mq.removeEventListener("change", handleMedia);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, []);
+
+  // Cursor-tracking floating preview spring physics
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const springConfig = { stiffness: 260, damping: 28, mass: 0.6 };
+  const springX = useSpring(rawX, springConfig);
+  const springY = useSpring(rawY, springConfig);
+  const xVelocity = useVelocity(springX);
+  const rawRotate = useTransform(xVelocity, [-1200, 0, 1200], [-2.5, 0, 2.5]);
+  const rotate = useSpring(rawRotate, { stiffness: 260, damping: 28 });
+
+  const updatePointerPreviewPosition = useCallback(
+    (clientX: number, clientY: number, jumpImmediately: boolean) => {
+      if (typeof window === "undefined") return;
+      const { width: previewW, height: previewH } =
+        getFloatingPreviewDimensions();
+
+      const targetX =
+        clientX + 28 + previewW <= window.innerWidth - 24
+          ? clientX + 28
+          : Math.max(24, clientX - previewW - 28);
+      const targetY = clamp(
+        clientY - previewH * 0.45,
+        72,
+        Math.max(72, window.innerHeight - previewH - 24)
+      );
+
+      if (jumpImmediately || shouldReduceMotion) {
+        rawX.jump(targetX);
+        rawY.jump(targetY);
+        springX.jump(targetX);
+        springY.jump(targetY);
+      } else {
+        rawX.set(targetX);
+        rawY.set(targetY);
+      }
+    },
+    [rawX, rawY, springX, springY, shouldReduceMotion]
+  );
+
+  const updateKeyboardPreviewPosition = useCallback(
+    (rowEl: HTMLElement, jumpImmediately: boolean) => {
+      if (typeof window === "undefined") return;
+      const { width: previewW, height: previewH } =
+        getFloatingPreviewDimensions();
+      const rowRect = rowEl.getBoundingClientRect();
+
+      const targetX = Math.max(24, window.innerWidth - previewW - 48);
+      const targetY = clamp(
+        rowRect.top + rowRect.height / 2 - previewH / 2,
+        72,
+        Math.max(72, window.innerHeight - previewH - 24)
+      );
+
+      if (jumpImmediately || shouldReduceMotion) {
+        rawX.jump(targetX);
+        rawY.jump(targetY);
+        springX.jump(targetX);
+        springY.jump(targetY);
+      } else {
+        rawX.set(targetX);
+        rawY.set(targetY);
+      }
+    },
+    [rawX, rawY, springX, springY, shouldReduceMotion]
+  );
+
+  const handleRowPointerEnter = useCallback(
+    (projectId: string, event: PointerEvent<HTMLLIElement>) => {
+      if (event.pointerType === "touch") return;
+      const wasEmpty = activeFeaturedIdRef.current === null;
+      setPreviewMode("pointer");
+      setActiveFeaturedId(projectId);
+      updatePointerPreviewPosition(event.clientX, event.clientY, wasEmpty);
+    },
+    [updatePointerPreviewPosition]
+  );
+
+  const handleRowPointerMove = useCallback(
+    (projectId: string, event: PointerEvent<HTMLLIElement>) => {
+      if (event.pointerType === "touch") return;
+      if (activeFeaturedIdRef.current !== projectId) {
+        setActiveFeaturedId(projectId);
+      }
+      setPreviewMode("pointer");
+      updatePointerPreviewPosition(event.clientX, event.clientY, false);
+    },
+    [updatePointerPreviewPosition]
+  );
+
+  const handleRowFocus = useCallback(
+    (projectId: string, event: FocusEvent<HTMLLIElement>) => {
+      const target = event.target;
+      const isKeyboardFocus =
+        lastInputModalityRef.current === "keyboard" ||
+        (target instanceof HTMLElement && target.matches(":focus-visible"));
+
+      if (!isKeyboardFocus) return;
+
+      const wasEmpty = activeFeaturedIdRef.current === null;
+      setPreviewMode("keyboard");
+      setActiveFeaturedId(projectId);
+      updateKeyboardPreviewPosition(event.currentTarget, wasEmpty);
+    },
+    [updateKeyboardPreviewPosition]
+  );
+
+  const handleFeaturedListPointerLeave = useCallback(() => {
+    setActiveFeaturedId(null);
+  }, []);
+
+  const handleFeaturedListBlur = useCallback(
+    (event: FocusEvent<HTMLOListElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+        setActiveFeaturedId(null);
+      }
+    },
+    []
+  );
+
+  const handleFilmstripScroll = useCallback(() => {
+    const container = filmstripRef.current;
+    if (!container || featuredProjects.length === 0) return;
+
+    const firstChild = container.firstElementChild as HTMLElement | null;
+    const gap = 16;
+    const slideStep = firstChild ? firstChild.offsetWidth + gap : container.clientWidth;
+    if (slideStep <= 0) return;
+
+    const nextIdx = clamp(
+      Math.round(container.scrollLeft / slideStep),
+      0,
+      featuredProjects.length - 1
+    );
+    setMobileSlideIndex(nextIdx);
+  }, [featuredProjects.length]);
+
+  const activeFeaturedProject = useMemo(() => {
+    if (!activeFeaturedId) return null;
+    return featuredProjects.find((p) => p.id === activeFeaturedId) || null;
+  }, [featuredProjects, activeFeaturedId]);
 
   const filteredArchiveProjects = useMemo(() => {
     const normalizedTag = activeStackTag.trim().toLowerCase();
@@ -184,6 +405,7 @@ export default function ProjectIndex({
 
   const handleOpenTeardown = useCallback(
     (project: Project, triggerElement: HTMLElement | null) => {
+      setActiveFeaturedId(null);
       setReturnFocusTarget(triggerElement);
       if (archiveProjects.some((p) => p.id === project.id)) {
         setActiveArchiveProjectId(project.id);
@@ -202,6 +424,11 @@ export default function ProjectIndex({
   const archiveTotalFormatted = formatIndex(archiveProjects.length);
   const archiveFilteredFormatted = formatIndex(filteredArchiveProjects.length);
   const archiveStartFormatted = formatIndex(featuredProjects.length + 1);
+  const mobileActiveFormatted = formatIndex(mobileSlideIndex + 1);
+  const mobileProgressScale =
+    featuredProjects.length > 0
+      ? (mobileSlideIndex + 1) / featuredProjects.length
+      : 1;
 
   return (
     <section
@@ -218,7 +445,8 @@ export default function ProjectIndex({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10 pb-10 md:pb-12">
           <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
             <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
-              <span className="text-[var(--accent)] font-medium">01</span> / SELECTED SYSTEMS
+              <span className="text-[var(--accent)] font-medium">01</span> /
+              SELECTED SYSTEMS
             </p>
           </div>
 
@@ -243,84 +471,162 @@ export default function ProjectIndex({
           </div>
         </div>
 
-        {/* Tier A — Featured 6 Case Studies (2-Column Architectural Grid) */}
-        <div
+        {/* Tier A — Desktop (>= 1024px): Kinetic Oversized Typographic Rows */}
+        <ol
           data-tier="featured"
-          className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-[var(--border-hairline)] border border-[var(--border-hairline)]"
+          onPointerLeave={handleFeaturedListPointerLeave}
+          onBlur={handleFeaturedListBlur}
+          className="hidden lg:block border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]"
         >
           {featuredProjects.map((project, idx) => {
-            const cardIndex =
+            const rowIndex =
               canonicalIndexById.get(project.id) || formatIndex(idx + 1);
+            const isActive = activeFeaturedId === project.id;
+            const isDimmed =
+              activeFeaturedId !== null && activeFeaturedId !== project.id;
 
             return (
-              <article
+              <motion.li
                 key={project.id}
-                data-featured-card={project.id}
-                className="group bg-[var(--bg-surface)] p-6 md:p-8 flex flex-col justify-between transition-colors duration-200"
+                data-featured-row={project.id}
+                data-active={isActive ? "true" : "false"}
+                onPointerEnter={(e) => handleRowPointerEnter(project.id, e)}
+                onPointerMove={(e) => handleRowPointerMove(project.id, e)}
+                onFocus={(e) => handleRowFocus(project.id, e)}
+                animate={{ opacity: isDimmed ? 0.24 : 1 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.3, ease: EASE_EDITORIAL }
+                }
+                className="group"
               >
-                <div>
-                  <div className="border border-[var(--border-hairline)] group-hover:border-[var(--border-strong)] group-focus-within:border-[var(--border-strong)] transition-colors duration-300 bg-[var(--bg-paper)]">
-                    <div
-                      aria-hidden="true"
-                      className="h-7 px-3 border-b border-[var(--border-hairline)] bg-[var(--bg-paper)] flex items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="w-1.5 h-1.5 border border-[var(--border-hairline)]" />
-                        <span className="w-1.5 h-1.5 border border-[var(--border-hairline)]" />
-                        <span className="w-1.5 h-1.5 border border-[var(--border-hairline)]" />
-                      </div>
-                      <span className="font-mono text-[11px] tracking-[0.04em] text-[var(--ink-muted)] truncate">
-                        {getDisplayHost(project.liveUrl)}
+                <div className="flex items-center justify-between gap-6">
+                  <button
+                    type="button"
+                    onClick={(e) =>
+                      handleOpenTeardown(project, e.currentTarget)
+                    }
+                    aria-label={`Open technical teardown for ${project.title}`}
+                    className="flex-1 min-w-0 py-8 text-left flex items-baseline justify-between gap-8 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
+                  >
+                    <div className="flex items-baseline gap-6 min-w-0">
+                      <span
+                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
+                          isActive
+                            ? "text-[var(--accent)]"
+                            : "text-[var(--ink-muted)]"
+                        }`}
+                      >
+                        {rowIndex}
                       </span>
+
+                      <motion.h3
+                        animate={{
+                          x: isActive && !shouldReduceMotion ? 16 : 0,
+                        }}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: 0.3, ease: EASE_EDITORIAL }
+                        }
+                        className="font-display font-semibold text-[clamp(2rem,4.2vw,4rem)] leading-[1.02] tracking-[-0.035em] text-[var(--ink-primary)] truncate will-change-transform"
+                      >
+                        {project.title}
+                      </motion.h3>
                     </div>
 
-                    <ClipRevealImage
-                      src={project.image}
-                      alt={
-                        project.imageAlt ||
-                        `${project.title} live deployment preview`
-                      }
-                      aspectClassName="aspect-[16/10]"
-                      immediate
-                      priority={idx < 2}
-                      loading={idx < 2 ? undefined : "eager"}
-                      sizes="(min-width: 1024px) 46vw, 92vw"
-                      className="rounded-none"
-                      imageClassName="object-cover object-top transition-transform duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.035] motion-safe:group-focus-within:scale-[1.035]"
+                    <div className="max-w-[38ch] xl:max-w-[46ch] text-right shrink-0">
+                      <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                        {project.category}
+                      </p>
+                      <p className="mt-1.5 text-[0.9375rem] leading-[1.4] text-[var(--ink-secondary)] line-clamp-1">
+                        {project.tagline}
+                      </p>
+                    </div>
+                  </button>
+
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open live deployment for ${project.title}`}
+                    className="min-h-[44px] px-3 py-2 inline-flex items-center gap-1.5 shrink-0 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)] hover:text-[var(--accent)] border border-transparent hover:border-[var(--border-hairline)] active:scale-[0.98] transition-[color,border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+                  >
+                    <span>LIVE</span>
+                    <ArrowUpRight
+                      className="w-3.5 h-3.5 shrink-0"
+                      strokeWidth={1.25}
+                      aria-hidden="true"
                     />
-                  </div>
-
-                  <div className="mt-5 flex items-baseline justify-between gap-4">
-                    <span className="font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums text-[var(--ink-muted)] group-hover:text-[var(--accent)] group-focus-within:text-[var(--accent)] transition-colors duration-200">
-                      {cardIndex}
-                    </span>
-                    <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] text-right">
-                      {project.category}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-2 editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
-                    {project.title}
-                  </h3>
-
-                  <p className="mt-2.5 text-[0.9375rem] md:text-[1rem] leading-[1.55] text-[var(--ink-secondary)] max-w-[60ch] line-clamp-2">
-                    {project.tagline}
-                  </p>
+                  </a>
                 </div>
+              </motion.li>
+            );
+          })}
+        </ol>
 
-                <div className="mt-5">
-                  <p className="pt-4 border-t border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.06em] leading-[1.6] text-[var(--ink-muted)] tabular-nums">
-                    {formatProjectStack(project.techStack)}
-                  </p>
+        {/* Tier A — Mobile & Tablet (< 1024px): Horizontal Snap-Scroll Filmstrip */}
+        <div className="lg:hidden" data-tier="featured-mobile">
+          <div
+            ref={filmstripRef}
+            onScroll={handleFilmstripScroll}
+            role="region"
+            aria-label="Featured deployments filmstrip"
+            className="flex overflow-x-auto snap-x snap-mandatory gap-4 no-scrollbar pb-1"
+          >
+            {featuredProjects.map((project, idx) => {
+              const slideIndex =
+                canonicalIndexById.get(project.id) || formatIndex(idx + 1);
 
-                  <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
+              return (
+                <article
+                  key={project.id}
+                  data-featured-slide={project.id}
+                  className="w-[88vw] max-w-[520px] shrink-0 snap-center border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative w-full aspect-[16/10] overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                      <Image
+                        src={project.image}
+                        alt={
+                          project.imageAlt ||
+                          `${project.title} live deployment preview`
+                        }
+                        fill
+                        priority={idx === 0}
+                        loading={idx < 2 ? "eager" : "lazy"}
+                        sizes="88vw"
+                        className="object-cover object-top"
+                      />
+                    </div>
+
+                    <div className="p-4 sm:p-5">
+                      <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
+                        <span className="text-[var(--accent)]">
+                          {slideIndex}
+                        </span>{" "}
+                        · {project.category}
+                      </p>
+
+                      <h3 className="mt-1.5 font-display font-semibold text-2xl leading-[1.15] tracking-[-0.025em] text-[var(--ink-primary)]">
+                        {project.title}
+                      </h3>
+
+                      <p className="mt-2 text-[0.9375rem] leading-[1.5] text-[var(--ink-secondary)] line-clamp-2">
+                        {project.tagline}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 divide-x divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] px-4 inline-flex items-center justify-center gap-1.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+                      className="min-h-[44px] px-4 py-2.5 inline-flex items-center justify-center gap-1.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] whitespace-nowrap"
                     >
-                      <span>LIVE DEMO</span>
+                      <span>LIVE</span>
                       <ArrowUpRight
                         className="w-3.5 h-3.5 shrink-0"
                         strokeWidth={1.25}
@@ -334,7 +640,7 @@ export default function ProjectIndex({
                         handleOpenTeardown(project, e.currentTarget)
                       }
                       aria-label={`Open technical teardown for ${project.title}`}
-                      className="min-h-[44px] px-4 inline-flex items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+                      className="min-h-[44px] px-4 py-2.5 inline-flex items-center justify-center gap-1.5 bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] whitespace-nowrap"
                     >
                       <span>TEARDOWN</span>
                       <Plus
@@ -344,10 +650,35 @@ export default function ProjectIndex({
                       />
                     </button>
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Crisp Swipe Progress Indicator */}
+          <div
+            aria-label={`Viewing project ${mobileActiveFormatted} of ${featuredFormatted}`}
+            className="mt-4 flex items-center gap-4 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
+          >
+            <span className="text-[var(--ink-muted)] shrink-0">
+              <span className="text-[var(--accent)]">
+                {mobileActiveFormatted}
+              </span>{" "}
+              / {featuredFormatted}
+            </span>
+
+            <div
+              aria-hidden="true"
+              className="flex-1 h-[2px] bg-[var(--border-hairline)] overflow-hidden"
+            >
+              <div
+                className="h-full w-full bg-[var(--accent)] origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ transform: `scaleX(${mobileProgressScale})` }}
+              />
+            </div>
+
+            <span className="text-[var(--ink-muted)] shrink-0">SWIPE</span>
+          </div>
         </div>
 
         {/* Tier B — Complete Archive Index (Remaining 13 Verified Deployments) */}
@@ -364,7 +695,7 @@ export default function ProjectIndex({
                 <span>
                   {archiveExpanded
                     ? "COLLAPSE ARCHIVE"
-                    : `VIEW FULL ARCHIVE — ${archiveProjects.length} MORE DEPLOYMENTS`}
+                    : `ARCHIVE — ${archiveProjects.length} MORE DEPLOYMENTS`}
                 </span>
                 {archiveExpanded ? (
                   <Minus
@@ -792,6 +1123,69 @@ export default function ProjectIndex({
           </div>
         )}
       </div>
+
+      {/* Cursor-Tracking / Keyboard-Anchored Floating 16:10 Preview (Desktop lg+ Portal) */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {isDesktop && activeFeaturedProject && !drawerProject && (
+              <motion.div
+                aria-hidden="true"
+                data-floating-preview={activeFeaturedProject.id}
+                initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.24, ease: EASE_EDITORIAL }
+                }
+                style={{
+                  x: springX,
+                  y: springY,
+                  rotate:
+                    shouldReduceMotion || previewMode === "keyboard"
+                      ? 0
+                      : rotate,
+                }}
+                className="fixed top-0 left-0 z-40 pointer-events-none w-[380px] xl:w-[440px] aspect-[16/10] border border-[var(--border-strong)] bg-[var(--bg-surface)] overflow-hidden rounded-none will-change-transform"
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.div
+                    key={activeFeaturedProject.id}
+                    className="absolute inset-0 will-change-[clip-path]"
+                    initial={
+                      shouldReduceMotion
+                        ? { clipPath: "inset(0% 0% 0% 0%)", zIndex: 2 }
+                        : { clipPath: "inset(100% 0% 0% 0%)", zIndex: 2 }
+                    }
+                    animate={{ clipPath: "inset(0% 0% 0% 0%)", zIndex: 2 }}
+                    exit={
+                      shouldReduceMotion
+                        ? { opacity: 1, zIndex: 1 }
+                        : { opacity: 0.99, zIndex: 1 }
+                    }
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { duration: 0.42, ease: EASE_EDITORIAL }
+                    }
+                  >
+                    <Image
+                      src={activeFeaturedProject.image}
+                      alt=""
+                      fill
+                      loading="eager"
+                      sizes="440px"
+                      className="object-cover object-top"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
 
       {/* Right-Anchored Technical Teardown Drawer */}
       <TeardownDrawer

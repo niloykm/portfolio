@@ -13,11 +13,7 @@ import {
   Send,
 } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import {
-  ClipRevealImage,
-  HairlineRule,
-  MaskedText,
-} from "@/components/motion";
+import { HairlineRule, MaskedText } from "@/components/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 
 const CONTACT_EMAIL = "niloykumarmohonta@gmail.com";
@@ -236,22 +232,26 @@ export default function DirectContact() {
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-14 md:py-20 lg:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12 xl:gap-x-16 items-start">
-          {/* Cols 1–5: Direct Channels, Copy Email & 16:10 Editorial Plate */}
+      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
+        {/* Monumental Edge-to-Edge Typographic Finale Header */}
+        <div>
+          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
+            <span className="text-[var(--accent)] font-medium">04</span> / DIRECT CONTACT
+          </p>
+
+          <MaskedText
+            as="h2"
+            id="contact-heading"
+            className="mt-5 font-display font-bold uppercase text-[clamp(2.5rem,6.5vw,6rem)] leading-[0.94] tracking-[-0.04em] text-[var(--ink-primary)]"
+            lines={["LET'S BUILD", "SOMETHING REAL"]}
+          />
+        </div>
+
+        {/* 5/7 Asymmetric Split Below Headline */}
+        <div className="mt-12 md:mt-16 pt-10 md:pt-12 border-t border-[var(--border-hairline)] grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12 xl:gap-x-16 items-start">
+          {/* Left 5 Cols: Availability, 1-Click Copy Email & Ruled External Links */}
           <div className="lg:col-span-5">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
-              <span className="text-[var(--accent)] font-medium">04</span> / DIRECT CONTACT
-            </p>
-
-            <MaskedText
-              as="h2"
-              id="contact-heading"
-              className="editorial-h2 font-display font-bold text-[var(--ink-primary)] mt-4"
-              lines={["Get in Touch"]}
-            />
-
-            <p className="mt-3 font-serif italic text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.4] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[44ch]">
+            <p className="font-serif italic text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.4] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[44ch]">
               Open to full-stack engineering roles, product builds, and remote
               technical partnerships.
             </p>
@@ -260,11 +260,11 @@ export default function DirectContact() {
               Dhaka, Bangladesh · GMT+6 · Replies within 24h
             </p>
 
-            {/* Direct Copy Email Bar */}
-            <div className="mt-8 border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between">
+            {/* 1-Click Copy Email Bar */}
+            <div className="mt-8 border-t border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-1">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="min-h-[44px] flex items-center px-4 py-3 font-mono text-[12px] tracking-[0.04em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="min-h-[44px] flex items-center py-2 font-mono text-[12px] tracking-[0.04em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 {CONTACT_EMAIL}
               </a>
@@ -277,7 +277,7 @@ export default function DirectContact() {
                     ? `Email copied: ${CONTACT_EMAIL}`
                     : `Copy email address ${CONTACT_EMAIL}`
                 }
-                className="min-h-[44px] px-4 py-2.5 border-t sm:border-t-0 sm:border-l border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 {copied ? (
                   <>
@@ -307,8 +307,8 @@ export default function DirectContact() {
                 : ""}
             </span>
 
-            {/* Ruled Hairline External Links */}
-            <nav aria-label="Direct profile and resume links" className="mt-6">
+            {/* Crisp Hairline Links */}
+            <nav aria-label="Direct profile and resume links" className="mt-8">
               <ul className="border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
                 <li>
                   <a
@@ -358,220 +358,208 @@ export default function DirectContact() {
                 </li>
               </ul>
             </nav>
-
-            {/* 16:10 Architectural Colophon Plate */}
-            <ClipRevealImage
-              src="/assets/editorial/colophon-study.webp"
-              alt="Architectural stationery and warm archival desk study"
-              aspectClassName="aspect-[16/10]"
-              sizes="(min-width: 1024px) 38vw, 92vw"
-              className="mt-8 border border-[var(--border-hairline)]"
-              imageClassName="object-cover object-center dark:brightness-90 dark:contrast-105"
-            />
           </div>
 
-          {/* Cols 6–12: Architectural Bottom-Border-Only Contact Form */}
-          <div className="lg:col-span-7 lg:pl-4">
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] border-t-2 border-t-[var(--border-strong)] p-6 md:p-8 lg:p-10">
-              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                PROJECT OR ROLE INQUIRY
-              </p>
-              <p className="mt-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
-                Available for full-time software engineering roles, full-stack
-                product builds, and remote technical contracts.
-              </p>
+          {/* Right 7 Cols: Borderless Bottom-Rule Contact Form */}
+          <div className="lg:col-span-7">
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              PROJECT OR ROLE INQUIRY
+            </p>
+            <p className="mt-2.5 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
+              Available for full-time software engineering roles, full-stack
+              product builds, and remote technical contracts.
+            </p>
 
-              <form onSubmit={onSubmit} noValidate className="mt-10 space-y-8">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="block font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] mb-2"
-                    >
-                      Name <span className="text-[var(--accent)]">*</span>
-                    </label>
-                    <input
-                      id="contact-name"
-                      name="name"
-                      type="text"
-                      autoComplete="name"
-                      value={values.name}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      aria-invalid={Boolean(errors.name)}
-                      aria-describedby={
-                        errors.name ? "contact-name-error" : undefined
-                      }
-                      placeholder="Your full name"
-                      required
-                      className={`w-full min-h-[44px] py-2.5 bg-transparent rounded-none border-0 border-b text-[clamp(0.9375rem,1vw,1rem)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
-                        errors.name
-                          ? "border-[var(--accent)]"
-                          : "border-[var(--border-hairline)] focus:border-[var(--accent)]"
-                      }`}
-                    />
-                    {errors.name && (
-                      <p
-                        id="contact-name-error"
-                        role="alert"
-                        className="mt-2 font-mono text-[12px] text-[var(--accent)]"
-                      >
-                        {errors.name}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="block font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] mb-2"
-                    >
-                      Email <span className="text-[var(--accent)]">*</span>
-                    </label>
-                    <input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      value={values.email}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      aria-invalid={Boolean(errors.email)}
-                      aria-describedby={
-                        errors.email ? "contact-email-error" : undefined
-                      }
-                      placeholder="name@company.com"
-                      required
-                      className={`w-full min-h-[44px] py-2.5 bg-transparent rounded-none border-0 border-b text-[clamp(0.9375rem,1vw,1rem)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
-                        errors.email
-                          ? "border-[var(--accent)]"
-                          : "border-[var(--border-hairline)] focus:border-[var(--accent)]"
-                      }`}
-                    />
-                    {errors.email && (
-                      <p
-                        id="contact-email-error"
-                        role="alert"
-                        className="mt-2 font-mono text-[12px] text-[var(--accent)]"
-                      >
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
+            <form onSubmit={onSubmit} noValidate className="mt-8 space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div>
                   <label
-                    htmlFor="contact-message"
+                    htmlFor="contact-name"
                     className="block font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] mb-2"
                   >
-                    Role or Project Details{" "}
-                    <span className="text-[var(--accent)]">*</span>
+                    Name <span className="text-[var(--accent)]">*</span>
                   </label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows={5}
-                    value={values.message}
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    value={values.name}
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    aria-invalid={Boolean(errors.message)}
+                    aria-invalid={Boolean(errors.name)}
                     aria-describedby={
-                      errors.message ? "contact-message-error" : undefined
+                      errors.name ? "contact-name-error" : undefined
                     }
-                    placeholder="Share role details, team stack, project scope, or timeline..."
+                    placeholder="Your full name"
                     required
-                    className={`w-full py-2.5 bg-transparent rounded-none border-0 border-b resize-none text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
-                      errors.message
+                    className={`w-full min-h-[44px] py-2.5 bg-transparent rounded-none border-0 border-b text-[clamp(0.9375rem,1vw,1rem)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      errors.name
                         ? "border-[var(--accent)]"
                         : "border-[var(--border-hairline)] focus:border-[var(--accent)]"
                     }`}
                   />
-                  {errors.message && (
+                  {errors.name && (
                     <p
-                      id="contact-message-error"
+                      id="contact-name-error"
                       role="alert"
                       className="mt-2 font-mono text-[12px] text-[var(--accent)]"
                     >
-                      {errors.message}
+                      {errors.name}
                     </p>
                   )}
                 </div>
 
-                <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                    Direct dispatch to inbox
-                  </span>
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    aria-label={isSubmitting ? "Sending message" : "Send message"}
-                    className="min-h-[48px] px-7 py-3 rounded-none inline-flex items-center justify-center gap-2.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="block font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] mb-2"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2
-                          className="w-3.5 h-3.5 animate-spin shrink-0"
-                          strokeWidth={1.25}
-                          aria-hidden="true"
-                        />
-                        <span>Sending...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Send Message</span>
-                        <Send
-                          className="w-3.5 h-3.5 shrink-0"
-                          strokeWidth={1.25}
-                          aria-hidden="true"
-                        />
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div aria-live="polite" aria-atomic="true">
-                  {result && (
-                    <div
-                      role={
-                        result === "error" || result === "validation"
-                          ? "alert"
-                          : "status"
-                      }
-                      className={`p-4 border flex items-center gap-3 font-mono text-[12px] leading-[1.6] ${
-                        result === "error" || result === "validation"
-                          ? "border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--accent)]"
-                          : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
-                      }`}
+                    Email <span className="text-[var(--accent)]">*</span>
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={values.email}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={
+                      errors.email ? "contact-email-error" : undefined
+                    }
+                    placeholder="name@company.com"
+                    required
+                    className={`w-full min-h-[44px] py-2.5 bg-transparent rounded-none border-0 border-b text-[clamp(0.9375rem,1vw,1rem)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      errors.email
+                        ? "border-[var(--accent)]"
+                        : "border-[var(--border-hairline)] focus:border-[var(--accent)]"
+                    }`}
+                  />
+                  {errors.email && (
+                    <p
+                      id="contact-email-error"
+                      role="alert"
+                      className="mt-2 font-mono text-[12px] text-[var(--accent)]"
                     >
-                      {result === "error" || result === "validation" ? (
-                        <AlertCircle
-                          className="w-4 h-4 shrink-0 text-[var(--accent)]"
-                          strokeWidth={1.25}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <CheckCircle2
-                          className="w-4 h-4 shrink-0 text-[var(--ink-primary)]"
-                          strokeWidth={1.25}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <p>
-                        {result === "success"
-                          ? "Message sent. Niloy will respond within 24 hours."
-                          : result === "mailto"
-                          ? `Draft opened in your email client for ${CONTACT_EMAIL}.`
-                          : result === "validation"
-                          ? "Please resolve the highlighted fields before submitting."
-                          : `Submission failed. Please email ${CONTACT_EMAIL} directly.`}
-                      </p>
-                    </div>
+                      {errors.email}
+                    </p>
                   )}
                 </div>
-              </form>
-            </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="block font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] mb-2"
+                >
+                  Role or Project Details{" "}
+                  <span className="text-[var(--accent)]">*</span>
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={4}
+                  value={values.message}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={
+                    errors.message ? "contact-message-error" : undefined
+                  }
+                  placeholder="Share role details, team stack, project scope, or timeline..."
+                  required
+                  className={`w-full py-2.5 bg-transparent rounded-none border-0 border-b resize-none text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                    errors.message
+                      ? "border-[var(--accent)]"
+                      : "border-[var(--border-hairline)] focus:border-[var(--accent)]"
+                  }`}
+                />
+                {errors.message && (
+                  <p
+                    id="contact-message-error"
+                    role="alert"
+                    className="mt-2 font-mono text-[12px] text-[var(--accent)]"
+                  >
+                    {errors.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="pt-4 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                  Direct dispatch to inbox
+                </span>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  aria-label={isSubmitting ? "Sending message" : "Send message"}
+                  className="min-h-[48px] px-7 py-3 rounded-none inline-flex items-center justify-center gap-2.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2
+                        className="w-3.5 h-3.5 animate-spin shrink-0"
+                        strokeWidth={1.25}
+                        aria-hidden="true"
+                      />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Send Message</span>
+                      <Send
+                        className="w-3.5 h-3.5 shrink-0"
+                        strokeWidth={1.25}
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div aria-live="polite" aria-atomic="true">
+                {result && (
+                  <div
+                    role={
+                      result === "error" || result === "validation"
+                        ? "alert"
+                        : "status"
+                    }
+                    className={`p-4 border flex items-center gap-3 font-mono text-[12px] leading-[1.6] ${
+                      result === "error" || result === "validation"
+                        ? "border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--accent)]"
+                        : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    {result === "error" || result === "validation" ? (
+                      <AlertCircle
+                        className="w-4 h-4 shrink-0 text-[var(--accent)]"
+                        strokeWidth={1.25}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <CheckCircle2
+                        className="w-4 h-4 shrink-0 text-[var(--ink-primary)]"
+                        strokeWidth={1.25}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <p>
+                      {result === "success"
+                        ? "Message sent. Niloy will respond within 24 hours."
+                        : result === "mailto"
+                        ? `Draft opened in your email client for ${CONTACT_EMAIL}.`
+                        : result === "validation"
+                        ? "Please resolve the highlighted fields before submitting."
+                        : `Submission failed. Please email ${CONTACT_EMAIL} directly.`}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </form>
           </div>
         </div>
       </div>
@@ -602,7 +590,7 @@ export function ColophonFooter() {
           onClick={() =>
             scrollTo(0, { immediate: Boolean(shouldReduceMotion) })
           }
-          className="self-start md:self-auto min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+          className="self-start md:self-auto min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
         >
           <span>Back to Top</span>
           <ArrowUp

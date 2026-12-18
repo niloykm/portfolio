@@ -1,6 +1,13 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
 
 interface LedgerEntry {
@@ -59,6 +66,27 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
 ];
 
 export default function CareerLedger() {
+  const timelineRef = useRef<HTMLDivElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
+
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 65%"],
+  });
+
+  const spineScaleY = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
   return (
     <section
       id="about"
@@ -69,7 +97,7 @@ export default function CareerLedger() {
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-14 md:py-20 lg:py-24">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-10">
           {/* Cols 1–3: Sticky Section Index & Download CV Action */}
           <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
@@ -91,7 +119,7 @@ export default function CareerLedger() {
             </a>
           </div>
 
-          {/* Cols 4–12: Display Heading & 1px-Ruled Career Ledger */}
+          {/* Cols 4–12: Display Heading & Scroll-Drawn Vertical Career Spine */}
           <div className="lg:col-span-9">
             <MaskedText
               as="h2"
@@ -105,66 +133,92 @@ export default function CareerLedger() {
               timelines and measurable architectural impact.
             </p>
 
-            <ol className="mt-8 md:mt-10 bg-[var(--bg-surface)] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
-              {LEDGER_ENTRIES.map((entry) => (
-                <li
-                  key={entry.index}
-                  className="group px-5 md:px-7 py-6 md:py-8 transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
-                >
-                  <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
-                    <div className="flex items-baseline gap-4 min-w-0">
-                      <span
-                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
-                          entry.isCurrent
-                            ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)]"
-                            : "text-[var(--ink-muted)]"
-                        }`}
-                      >
-                        {entry.index}
-                      </span>
-                      <h3 className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
-                        {entry.role}{" "}
-                        <span className="text-[var(--ink-secondary)] font-medium">
-                          @ {entry.organization}
-                        </span>
-                      </h3>
-                    </div>
+            <div ref={timelineRef} data-career-timeline="true" className="relative mt-10 md:mt-12">
+              {/* Full-height 1px hairline track */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[2.5px] top-2 bottom-2 w-px bg-[var(--border-hairline)]"
+              />
 
-                    <div className="inline-flex items-center gap-2 shrink-0 pl-8 md:pl-0">
-                      {entry.isCurrent && (
+              {/* Scroll-linked 1px accent progress spine */}
+              <motion.div
+                aria-hidden="true"
+                data-career-spine="true"
+                className="pointer-events-none absolute left-[2.5px] top-2 bottom-2 w-px origin-top bg-[var(--accent)] will-change-transform"
+                style={{ scaleY: reduceMotion ? 1 : spineScaleY }}
+              />
+
+              <ol className="divide-y divide-[var(--border-hairline)]">
+                {LEDGER_ENTRIES.map((entry) => (
+                  <li
+                    key={entry.index}
+                    className="group relative pl-7 md:pl-10 py-7 md:py-9 first:pt-0 last:pb-0"
+                  >
+                    <div className="relative flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
+                      {/* Crisp 6px square milestone node anchored on spine */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -left-7 md:-left-10 top-[0.55rem] w-[6px] h-[6px] border transition-colors duration-200 ${
+                          entry.isCurrent
+                            ? "bg-[var(--accent)] border-[var(--accent)]"
+                            : "bg-[var(--bg-paper)] border-[var(--border-strong)] group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]"
+                        }`}
+                      />
+
+                      <div className="flex items-baseline gap-4 min-w-0">
                         <span
-                          className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)] group-hover:bg-[var(--accent-hover)] shrink-0 transition-colors duration-200"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span
-                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums transition-colors duration-200 ${
-                          entry.isCurrent
-                            ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
-                            : "text-[var(--ink-muted)]"
-                        }`}
-                      >
-                        {entry.period}
-                      </span>
+                          className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
+                            entry.isCurrent
+                              ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
+                              : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
+                          }`}
+                        >
+                          {entry.index}
+                        </span>
+                        <h3 className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
+                          {entry.role}{" "}
+                          <span className="text-[var(--ink-secondary)] font-medium">
+                            @ {entry.organization}
+                          </span>
+                        </h3>
+                      </div>
+
+                      <div className="inline-flex items-center gap-2 shrink-0 pl-8 md:pl-0">
+                        {entry.isCurrent && (
+                          <span
+                            className="inline-block h-1.5 w-1.5 bg-[var(--accent)] group-hover:bg-[var(--accent-hover)] shrink-0 transition-colors duration-200"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span
+                          className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums transition-colors duration-200 ${
+                            entry.isCurrent
+                              ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
+                              : "text-[var(--ink-muted)]"
+                          }`}
+                        >
+                          {entry.period}
+                        </span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="mt-3 pl-8 space-y-4">
-                    <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                      {entry.meta}
-                    </p>
+                    <div className="mt-3 pl-8 space-y-4">
+                      <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                        {entry.meta}
+                      </p>
 
-                    <p className="text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
-                      {entry.summary}
-                    </p>
+                      <p className="text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
+                        {entry.summary}
+                      </p>
 
-                    <p className="font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.7] text-[var(--ink-primary)] tabular-nums">
-                      {entry.stack}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+                      <p className="font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.7] text-[var(--ink-primary)] tabular-nums">
+                        {entry.stack}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </div>
       </div>

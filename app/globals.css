@@ -149,3 +149,12 @@ html[data-theme-transition="true"] *::after {
     scroll-behavior: auto !important;
   }
 }
+
+/* Filmstrip horizontal scroll without visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

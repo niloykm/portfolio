@@ -1,15 +1,19 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
+import { EASE_EDITORIAL } from "@/lib/motion";
 
-interface CapabilityColumn {
+interface CapabilityItem {
   index: string;
   title: string;
   stack: string;
   bullets: readonly string[];
 }
 
-const CAPABILITY_COLUMNS: readonly CapabilityColumn[] = [
+const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
   {
     index: "01",
     title: "Frontend Systems & UI Engineering",
@@ -53,6 +57,20 @@ const CAPABILITY_COLUMNS: readonly CapabilityColumn[] = [
 ];
 
 export default function CapabilitiesMatrix() {
+  const [openIndex, setOpenIndex] = useState<string | null>("01");
+  const shouldReduceMotion = useReducedMotion();
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
+
+  const handleToggle = (index: string) => {
+    setOpenIndex((prev) => (prev === index ? null : index));
+  };
+
   return (
     <section
       id="services"
@@ -63,7 +81,7 @@ export default function CapabilitiesMatrix() {
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-14 md:py-20 lg:py-24">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
         {/* 3 / 9 Asymmetric Header */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10 pb-10 md:pb-12">
           <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
@@ -86,48 +104,121 @@ export default function CapabilitiesMatrix() {
           </div>
         </div>
 
-        {/* Spacious 2x2 Architectural Grid */}
-        <div className="border border-[var(--border-hairline)] bg-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-2 gap-px">
-          {CAPABILITY_COLUMNS.map((col) => (
-            <article
-              key={col.index}
-              className="group bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] transition-colors duration-200 p-7 md:p-9 flex flex-col justify-between gap-8"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
-                  <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] group-hover:text-[var(--accent-hover)] transition-colors duration-200 tabular-nums">
-                    {col.index}
-                  </p>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                    SPECIFICATION
-                  </span>
-                </div>
+        {/* Full-Width 1px-Ruled Interactive Typographic Accordion */}
+        <div className="border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+          {CAPABILITY_ITEMS.map((item) => {
+            const isOpen = openIndex === item.index;
+            const triggerId = `capability-trigger-${item.index}`;
+            const panelId = `capability-panel-${item.index}`;
 
-                <h3 className="mt-5 editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
-                  {col.title}
+            return (
+              <div
+                key={item.index}
+                data-capability-row={item.index}
+                data-expanded={isOpen ? "true" : "false"}
+                className="group"
+              >
+                <h3>
+                  <button
+                    type="button"
+                    id={triggerId}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => handleToggle(item.index)}
+                    className="w-full min-h-[72px] py-5 md:py-6 text-left flex items-center justify-between gap-4 md:gap-8 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
+                  >
+                    <span className="flex items-baseline gap-4 md:gap-8 min-w-0">
+                      <span
+                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
+                          isOpen
+                            ? "text-[var(--accent)] font-medium"
+                            : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
+                        }`}
+                      >
+                        {item.index}
+                      </span>
+
+                      <span className="font-display font-bold text-[clamp(1.375rem,2.6vw,2.25rem)] leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)] [@media(hover:hover)]:group-hover:text-[var(--accent)] transition-colors duration-200">
+                        {item.title}
+                      </span>
+                    </span>
+
+                    <span className="flex items-center gap-6 shrink-0">
+                      <span className="hidden lg:inline-block font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums text-right">
+                        {item.stack}
+                      </span>
+
+                      <motion.span
+                        aria-hidden="true"
+                        animate={{ rotate: isOpen ? 45 : 0 }}
+                        transition={
+                          reduceMotion
+                            ? { duration: 0 }
+                            : { duration: 0.28, ease: EASE_EDITORIAL }
+                        }
+                        className={`inline-flex items-center justify-center w-8 h-8 shrink-0 will-change-transform transition-colors duration-200 ${
+                          isOpen
+                            ? "text-[var(--accent)]"
+                            : "text-[var(--ink-secondary)] group-hover:text-[var(--accent)]"
+                        }`}
+                      >
+                        <Plus className="w-5 h-5" strokeWidth={1.25} />
+                      </motion.span>
+                    </span>
+                  </button>
                 </h3>
 
-                <ul className="mt-5 space-y-3.5 max-w-[56ch]">
-                  {col.bullets.map((bullet, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)]"
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      key={panelId}
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      className="overflow-hidden"
+                      initial={
+                        reduceMotion
+                          ? { opacity: 1 }
+                          : { height: 0, opacity: 0 }
+                      }
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={
+                        reduceMotion
+                          ? { opacity: 0 }
+                          : { height: 0, opacity: 0 }
+                      }
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { duration: 0.36, ease: EASE_EDITORIAL }
+                      }
                     >
-                      <span
-                        aria-hidden="true"
-                        className="mt-[0.62em] h-px w-2.5 bg-[var(--border-strong)] shrink-0"
-                      />
-                      <span>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                      <div className="pb-7 md:pb-9 pl-0 sm:pl-10 md:pl-14">
+                        <ul className="space-y-3.5 max-w-[65ch]">
+                          {item.bullets.map((bullet, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)]"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="mt-[0.68em] h-px w-3 bg-[var(--accent)] shrink-0"
+                              />
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
 
-              <p className="pt-5 border-t border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.65] text-[var(--ink-secondary)] tabular-nums">
-                {col.stack}
-              </p>
-            </article>
-          ))}
+                        <p className="mt-6 pt-4 border-t border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.65] text-[var(--ink-primary)] tabular-nums">
+                          {item.stack}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
