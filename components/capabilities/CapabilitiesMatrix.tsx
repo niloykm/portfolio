@@ -67,8 +67,8 @@ export default function CapabilitiesMatrix() {
         {/* 3 / 9 Asymmetric Header */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10 pb-10 md:pb-12">
           <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
-              03 / CAPABILITIES
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
+              <span className="text-[var(--accent)] font-medium">03</span> / CAPABILITIES
             </p>
           </div>
 
@@ -86,23 +86,28 @@ export default function CapabilitiesMatrix() {
           </div>
         </div>
 
-        {/* 4-Column 1px Internal Hairline Grid */}
-        <div className="border border-[var(--border-hairline)] bg-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-px">
+        {/* Spacious 2x2 Architectural Grid */}
+        <div className="border border-[var(--border-hairline)] bg-[var(--border-hairline)] grid grid-cols-1 md:grid-cols-2 gap-px">
           {CAPABILITY_COLUMNS.map((col) => (
             <article
               key={col.index}
-              className="group bg-[var(--bg-paper)] hover:bg-[var(--bg-subtle)] transition-colors duration-200 p-6 md:p-7 flex flex-col justify-between gap-7"
+              className="group bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] transition-colors duration-200 p-7 md:p-9 flex flex-col justify-between gap-8"
             >
               <div>
-                <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] group-hover:text-[var(--accent-hover)] transition-colors duration-200 tabular-nums">
-                  {col.index}
-                </p>
+                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border-hairline)]">
+                  <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] group-hover:text-[var(--accent-hover)] transition-colors duration-200 tabular-nums">
+                    {col.index}
+                  </p>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                    SPECIFICATION
+                  </span>
+                </div>
 
-                <h3 className="mt-4 editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
+                <h3 className="mt-5 editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
                   {col.title}
                 </h3>
 
-                <ul className="mt-6 space-y-3.5">
+                <ul className="mt-5 space-y-3.5 max-w-[56ch]">
                   {col.bullets.map((bullet, idx) => (
                     <li
                       key={idx}
@@ -118,7 +123,7 @@ export default function CapabilitiesMatrix() {
                 </ul>
               </div>
 
-              <p className="pt-5 border-t border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.65] text-[var(--ink-muted)] tabular-nums">
+              <p className="pt-5 border-t border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.65] text-[var(--ink-secondary)] tabular-nums">
                 {col.stack}
               </p>
             </article>

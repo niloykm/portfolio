@@ -240,8 +240,8 @@ export default function DirectContact() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-12 xl:gap-x-16 items-start">
           {/* Cols 1–5: Direct Channels, Copy Email & 16:10 Editorial Plate */}
           <div className="lg:col-span-5">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
-              04 / DIRECT CONTACT
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
+              <span className="text-[var(--accent)] font-medium">04</span> / DIRECT CONTACT
             </p>
 
             <MaskedText
@@ -264,7 +264,7 @@ export default function DirectContact() {
             <div className="mt-8 border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="px-4 py-3.5 font-mono text-[12px] tracking-[0.04em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="min-h-[44px] flex items-center px-4 py-3 font-mono text-[12px] tracking-[0.04em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 {CONTACT_EMAIL}
               </a>
@@ -366,12 +366,13 @@ export default function DirectContact() {
               aspectClassName="aspect-[16/10]"
               sizes="(min-width: 1024px) 38vw, 92vw"
               className="mt-8 border border-[var(--border-hairline)]"
+              imageClassName="object-cover object-center dark:brightness-90 dark:contrast-105"
             />
           </div>
 
           {/* Cols 6–12: Architectural Bottom-Border-Only Contact Form */}
           <div className="lg:col-span-7 lg:pl-4">
-            <div className="border-t border-[var(--border-strong)] pt-8">
+            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] border-t-2 border-t-[var(--border-strong)] p-6 md:p-8 lg:p-10">
               <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 PROJECT OR ROLE INQUIRY
               </p>

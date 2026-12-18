@@ -9,7 +9,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { DURATION, EASE_EDITORIAL, VIEWPORT } from "@/lib/motion";
+import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
 
 export interface ClipRevealImageProps {
   src: string;
@@ -49,6 +49,7 @@ export default function ClipRevealImage({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hasMounted, setHasMounted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [revealed, setRevealed] = useState(immediate);
 
   useEffect(() => {
     setHasMounted(true);
@@ -63,10 +64,44 @@ export default function ClipRevealImage({
   const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   const isInView = useInView(containerRef, {
-    once: VIEWPORT.once,
-    amount: VIEWPORT.amount,
+    once: true,
+    amount: "some",
   });
-  const isRevealed = immediate || isInView || reduceMotion;
+
+  useEffect(() => {
+    if (immediate || reduceMotion || isInView) {
+      setRevealed(true);
+    }
+  }, [immediate, reduceMotion, isInView]);
+
+  useEffect(() => {
+    if (revealed || typeof window === "undefined") return;
+
+    const checkViewportPosition = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (
+        rect.top <= window.innerHeight + 60 &&
+        (rect.height > 0 || rect.bottom <= window.innerHeight + 60)
+      ) {
+        setRevealed(true);
+      }
+    };
+
+    checkViewportPosition();
+    const rafId = window.requestAnimationFrame(checkViewportPosition);
+    window.addEventListener("scroll", checkViewportPosition, { passive: true });
+    window.addEventListener("resize", checkViewportPosition, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", checkViewportPosition);
+      window.removeEventListener("resize", checkViewportPosition);
+    };
+  }, [revealed]);
+
+  const isRevealed = revealed || immediate || isInView || reduceMotion;
 
   const { scrollYProgress } = useScroll({
     target: containerRef,

@@ -10,7 +10,7 @@
     --bg-subtle: #EAE8E1;
     --ink-primary: #111111;
     --ink-secondary: #454440;
-    --ink-muted: #66645E;
+    --ink-muted: #5C5A54;
     --border-hairline: #D4D1C8;
     --border-strong: #111111;
     --accent: #C83E2B;
@@ -22,11 +22,11 @@
     color-scheme: dark;
     --bg-paper: #0C0C0C;
     --bg-surface: #141414;
-    --bg-subtle: #1B1B1B;
+    --bg-subtle: #1C1C1C;
     --ink-primary: #F4F3EF;
-    --ink-secondary: #B8B5AD;
-    --ink-muted: #8A8780;
-    --border-hairline: #262626;
+    --ink-secondary: #C4C1B9;
+    --ink-muted: #94918A;
+    --border-hairline: #2A2A2A;
     --border-strong: #F4F3EF;
     --accent: #FF3B00;
     --accent-hover: #FF5722;
@@ -80,17 +80,25 @@ html[data-theme-transition="true"] *::after {
   .editorial-h1 {
     font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
     font-weight: 700;
-    font-size: clamp(3.25rem, 7.2vw, 6.75rem);
-    line-height: 0.94;
-    letter-spacing: -0.04em;
+    font-size: clamp(2rem, 7.6vw, 3.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  @media (min-width: 1024px) {
+    .editorial-h1 {
+      font-size: clamp(3.5rem, 6.4vw, 6.5rem);
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+    }
   }
 
   .editorial-h2 {
     font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
-    font-weight: 600;
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-weight: 700;
+    font-size: clamp(2.125rem, 4.2vw, 3.625rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
   }
 
   .editorial-h3 {

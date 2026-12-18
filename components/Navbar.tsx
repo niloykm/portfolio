@@ -33,13 +33,9 @@ const NAV_ITEMS: NavItem[] = [
   { index: "04", label: "CONTACT", href: "#contact", sectionId: "contact" },
 ];
 
-export interface NavbarProps {
-  isDarkMode?: boolean;
-  setIsDarkMode?: (value: boolean) => void;
-  onOpenCommandPalette?: () => void;
-}
+const TRACKED_SECTION_IDS = ["work", "about", "services", "contact"] as const;
 
-export default function Navbar(_props: NavbarProps) {
+export default function Navbar() {
   const [activeSection, setActiveSection] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { mounted, timeString } = useDhakaTime();
@@ -53,50 +49,83 @@ export default function Navbar(_props: NavbarProps) {
   });
 
   useEffect(() => {
-    let ticking = false;
+    const visibleEntries = new Map<string, IntersectionObserverEntry>();
 
-    const handleScroll = () => {
+    const updateActiveFromState = () => {
+      const y = window.scrollY;
+      if (y < 140) {
+        setActiveSection("");
+        return;
+      }
+
+      if (
+        window.innerHeight + y >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        setActiveSection("contact");
+        return;
+      }
+
+      const intersecting = Array.from(visibleEntries.values()).filter(
+        (entry) => entry.isIntersecting
+      );
+
+      if (intersecting.length > 0) {
+        intersecting.sort(
+          (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
+        );
+        setActiveSection(intersecting[0].target.id);
+        return;
+      }
+
+      const probe = y + 180;
+      let fallback = "";
+      for (const id of TRACKED_SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= probe) {
+          fallback = id;
+        }
+      }
+      setActiveSection(fallback);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          visibleEntries.set(entry.target.id, entry);
+        }
+        updateActiveFromState();
+      },
+      {
+        rootMargin: "-20% 0px -55% 0px",
+        threshold: [0, 0.1, 0.25, 0.5],
+      }
+    );
+
+    for (const id of TRACKED_SECTION_IDS) {
+      const el = document.getElementById(id);
+      if (el) {
+        observer.observe(el);
+      }
+    }
+
+    let ticking = false;
+    const handleScrollEdge = () => {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (y < 180) {
-          setActiveSection("");
-          ticking = false;
-          return;
-        }
-
-        if (
-          window.innerHeight + y >=
-          document.documentElement.scrollHeight - 40
-        ) {
-          setActiveSection("contact");
-          ticking = false;
-          return;
-        }
-
-        const sections: Array<{ id: string; el: HTMLElement | null }> = [
-          { id: "work", el: document.getElementById("projects") || document.getElementById("work") },
-          { id: "about", el: document.getElementById("about") },
-          { id: "services", el: document.getElementById("services") },
-          { id: "contact", el: document.getElementById("contact") },
-        ];
-
-        const probe = y + 160;
-        let current = "";
-        for (const section of sections) {
-          if (section.el && section.el.offsetTop <= probe) {
-            current = section.id;
-          }
-        }
-        setActiveSection(current);
+        updateActiveFromState();
         ticking = false;
       });
     };
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    updateActiveFromState();
+    window.addEventListener("scroll", handleScrollEdge, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", handleScrollEdge);
+    };
   }, []);
 
   useEffect(() => {
@@ -128,14 +157,7 @@ export default function Navbar(_props: NavbarProps) {
       setActiveSection(sectionId);
     }
 
-    const targetSelector =
-      href === "#work"
-        ? document.getElementById("projects")
-          ? "#projects"
-          : "#work"
-        : href;
-
-    scrollTo(targetSelector, {
+    scrollTo(href, {
       immediate: Boolean(shouldReduceMotion),
       offset: -56,
     });
@@ -143,12 +165,19 @@ export default function Navbar(_props: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-50 h-14 bg-[var(--bg-paper)] border-b border-[var(--border-hairline)]">
+      {/* 2px Accent Scroll-Progress Hairline at top edge */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] origin-left bg-[var(--accent)] will-change-transform motion-reduce:hidden"
+      />
+
       <div className="max-w-[1440px] mx-auto h-full px-5 md:px-10 lg:px-14 flex items-center justify-between gap-4">
         {/* Wordmark */}
         <a
           href="#top"
           onClick={(e) => handleAnchorClick(e, "#top")}
-          className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 inline-flex items-center gap-2 shrink-0"
+          className="min-h-[44px] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 inline-flex items-center gap-2 shrink-0"
         >
           <span
             className="inline-block h-1.5 w-1.5 bg-[var(--accent)]"
@@ -172,9 +201,11 @@ export default function Navbar(_props: NavbarProps) {
                 >
                   <a
                     href={item.href}
-                    onClick={(e) => handleAnchorClick(e, item.href, item.sectionId)}
+                    onClick={(e) =>
+                      handleAnchorClick(e, item.href, item.sectionId)
+                    }
                     aria-current={isActive ? "page" : undefined}
-                    className={`h-full px-4 inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-200 ${
+                    className={`relative h-full px-4 inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-200 ${
                       isActive
                         ? "bg-[var(--bg-subtle)] text-[var(--ink-primary)]"
                         : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -190,6 +221,19 @@ export default function Navbar(_props: NavbarProps) {
                       {item.index}
                     </span>
                     <span>{item.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-indicator"
+                        data-nav-indicator="true"
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--accent)]"
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: 0.35, ease: EASE_EDITORIAL }
+                        }
+                      />
+                    )}
                   </a>
                 </li>
               );
@@ -198,7 +242,7 @@ export default function Navbar(_props: NavbarProps) {
         </nav>
 
         {/* Right Telemetry, Theme Toggle & Resume Action */}
-        <div className="flex items-center h-full gap-3 md:gap-6 shrink-0">
+        <div className="flex items-center h-full gap-2.5 md:gap-6 shrink-0">
           <div
             className="hidden sm:flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums"
             aria-label="Dhaka local time"
@@ -218,7 +262,11 @@ export default function Navbar(_props: NavbarProps) {
               className="hidden md:inline-flex items-center gap-1.5 h-full px-4 border-l border-r border-[var(--border-hairline)] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)] transition-colors duration-200"
             >
               <span>RESUME PDF</span>
-              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.25} aria-hidden="true" />
+              <ArrowUpRight
+                className="w-3.5 h-3.5"
+                strokeWidth={1.25}
+                aria-hidden="true"
+              />
             </a>
           </div>
 
@@ -228,8 +276,12 @@ export default function Navbar(_props: NavbarProps) {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-panel"
-            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors duration-200"
+            aria-label={
+              mobileMenuOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+            }
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] transition-colors duration-200"
           >
             {mobileMenuOpen ? (
               <X className="w-4 h-4" strokeWidth={1.25} aria-hidden="true" />
@@ -240,22 +292,19 @@ export default function Navbar(_props: NavbarProps) {
         </div>
       </div>
 
-      {/* 2px Accent Scroll-Progress Hairline */}
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX }}
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[var(--accent)] will-change-transform motion-reduce:hidden"
-      />
-
       {/* Mobile Architectural Navigation Panel */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.nav
             id="mobile-nav-panel"
             aria-label="Mobile navigation"
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
+            initial={
+              shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }
+            }
             animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            exit={
+              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
+            }
             transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
             className="lg:hidden bg-[var(--bg-paper)] border-b border-[var(--border-hairline)]"
           >
@@ -270,7 +319,8 @@ export default function Navbar(_props: NavbarProps) {
                         onClick={(e) =>
                           handleAnchorClick(e, item.href, item.sectionId)
                         }
-                        className={`py-3.5 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] ${
+                        aria-current={isActive ? "page" : undefined}
+                        className={`min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] ${
                           isActive
                             ? "text-[var(--ink-primary)]"
                             : "text-[var(--ink-secondary)]"
@@ -291,11 +341,13 @@ export default function Navbar(_props: NavbarProps) {
                     </li>
                   );
                 })}
-                <li className="py-3.5 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
+                <li className="min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
                   <span>DHAKA · GMT+6</span>
-                  <span>{mounted && timeString ? timeString : "--:--:-- --"}</span>
+                  <span>
+                    {mounted && timeString ? timeString : "--:--:-- --"}
+                  </span>
                 </li>
-                <li className="py-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                <li className="min-h-[48px] py-2 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                   <span>THEME</span>
                   <ThemeToggle variant="mobile" />
                 </li>
@@ -305,7 +357,7 @@ export default function Navbar(_props: NavbarProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-3.5 flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)]"
+                    className="min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)]"
                   >
                     <span>RESUME PDF</span>
                     <ArrowUpRight

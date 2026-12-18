@@ -73,8 +73,8 @@ export default function CareerLedger() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-10">
           {/* Cols 1–3: Sticky Section Index & Download CV Action */}
           <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
-              02 / CAREER LEDGER
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
+              <span className="text-[var(--accent)] font-medium">02</span> / CAREER LEDGER
             </p>
 
             <a
@@ -105,11 +105,11 @@ export default function CareerLedger() {
               timelines and measurable architectural impact.
             </p>
 
-            <ol className="mt-8 md:mt-10 border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+            <ol className="mt-8 md:mt-10 bg-[var(--bg-surface)] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
               {LEDGER_ENTRIES.map((entry) => (
                 <li
                   key={entry.index}
-                  className="group py-6 md:py-8 transition-colors duration-200 hover:bg-[var(--bg-subtle)] lg:px-5"
+                  className="group px-5 md:px-7 py-6 md:py-8 transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
                 >
                   <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
                     <div className="flex items-baseline gap-4 min-w-0">

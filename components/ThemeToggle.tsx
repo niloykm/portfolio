@@ -65,7 +65,7 @@ export default function ThemeToggle({
         aria-pressed={mounted ? isDark : false}
         aria-label={label}
         title={label}
-        className={`inline-flex items-center gap-2.5 px-3 py-1.5 border border-[var(--border-hairline)] bg-[var(--bg-paper)] font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,border-color,transform] duration-200 ${
+        className={`min-h-[44px] inline-flex items-center gap-2.5 px-3.5 py-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,border-color,transform] duration-200 ${
           className ?? ""
         }`.trim()}
       >
@@ -82,7 +82,7 @@ export default function ThemeToggle({
       aria-pressed={mounted ? isDark : false}
       aria-label={label}
       title={label}
-      className={`inline-flex items-center justify-center w-10 h-10 md:h-full md:w-12 border border-[var(--border-hairline)] md:border-y-0 md:border-r-0 md:border-l bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 ${
+      className={`inline-flex items-center justify-center w-11 h-11 md:h-full md:w-12 border border-[var(--border-hairline)] md:border-y-0 md:border-r-0 md:border-l bg-[var(--bg-surface)] md:bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 ${
         className ?? ""
       }`.trim()}
     >

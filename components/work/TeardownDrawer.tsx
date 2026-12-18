@@ -172,16 +172,20 @@ export default function TeardownDrawer({
                 ? { duration: 0 }
                 : { duration: 0.52, ease: EASE_EDITORIAL }
             }
-            className="relative z-10 max-w-[560px] w-full h-[100dvh] bg-[var(--bg-surface)] text-[var(--ink-primary)] border-l border-[var(--border-hairline)] flex flex-col overflow-hidden"
+            className="relative z-10 w-full sm:max-w-[560px] h-[100dvh] bg-[var(--bg-surface)] text-[var(--ink-primary)] border-l-0 sm:border-l border-[var(--border-hairline)] flex flex-col overflow-hidden"
           >
-            {/* Top Header Bar */}
-            <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-4 shrink-0 bg-[var(--bg-surface)]">
-              <div className="flex items-center gap-3 min-w-0 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
-                <span className="text-[var(--accent)]">
-                  TEARDOWN / {projectNumber}
+            {/* Top Sticky Header Bar */}
+            <div className="px-4 sm:px-6 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3 shrink-0 bg-[var(--bg-surface)]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="font-mono text-[12px] text-[var(--accent)] tabular-nums shrink-0">
+                  {projectNumber}
                 </span>
-                <span aria-hidden="true">/</span>
-                <span className="truncate">{project.category}</span>
+                <span className="font-display font-semibold text-[0.9375rem] sm:text-base text-[var(--ink-primary)] truncate">
+                  {project.title}
+                </span>
+                <span className="hidden sm:inline font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] truncate">
+                  / {project.category}
+                </span>
               </div>
 
               <button
@@ -189,10 +193,11 @@ export default function TeardownDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close technical teardown"
-                className="inline-flex items-center gap-2 px-3 py-1.5 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] shrink-0"
+                className="min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] shrink-0"
               >
-                <span>ESC</span>
-                <X className="w-3.5 h-3.5" strokeWidth={1.25} aria-hidden="true" />
+                <span className="sm:hidden">CLOSE</span>
+                <span className="hidden sm:inline">ESC</span>
+                <X className="w-4 h-4 shrink-0" strokeWidth={1.25} aria-hidden="true" />
               </button>
             </div>
 

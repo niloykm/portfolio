@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { DURATION, EASE_EDITORIAL, STAGGER, VIEWPORT } from "@/lib/motion";
+import { useCallback, useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
+import { DURATION, EASE_EDITORIAL, STAGGER } from "@/lib/motion";
 
 export interface MaskedTextProps {
   lines: ReactNode[];
@@ -18,8 +18,8 @@ export interface MaskedTextProps {
 
 /**
  * Line-by-line overflow-masked reveal rising from y: 110% to 0%.
- * Renders immediately at rest after mount when reduced motion is active,
- * while keeping SSR and first client render DOM/initial styles identical.
+ * Observes the unclipped outer container and includes a viewport-top failsafe
+ * so headings already in or above the viewport reveal cleanly and never stall.
  */
 export default function MaskedText({
   lines,
@@ -33,17 +33,61 @@ export default function MaskedText({
   immediate = false,
 }: MaskedTextProps) {
   const shouldReduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLElement | null>(null);
   const [hasMounted, setHasMounted] = useState(false);
+  const [revealed, setRevealed] = useState(immediate);
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
 
   const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
-  const Tag = as;
+  const isInView = useInView(containerRef, {
+    once: true,
+    amount: "some",
+  });
+
+  useEffect(() => {
+    if (immediate || reduceMotion || isInView) {
+      setRevealed(true);
+    }
+  }, [immediate, reduceMotion, isInView]);
+
+  useEffect(() => {
+    if (revealed || typeof window === "undefined") return;
+
+    const checkViewportPosition = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (
+        rect.top <= window.innerHeight + 60 &&
+        (rect.height > 0 || rect.bottom <= window.innerHeight + 60)
+      ) {
+        setRevealed(true);
+      }
+    };
+
+    checkViewportPosition();
+    const rafId = window.requestAnimationFrame(checkViewportPosition);
+    window.addEventListener("scroll", checkViewportPosition, { passive: true });
+    window.addEventListener("resize", checkViewportPosition, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", checkViewportPosition);
+      window.removeEventListener("resize", checkViewportPosition);
+    };
+  }, [revealed]);
+
+  const shouldShow = revealed || immediate || reduceMotion || isInView;
+  const setContainerRef = useCallback((node: HTMLElement | null) => {
+    containerRef.current = node;
+  }, []);
+  const Tag: ElementType = as;
 
   return (
-    <Tag id={id} className={className}>
+    <Tag ref={setContainerRef} id={id} className={className}>
       {lines.map((line, index) => {
         const maskClassName =
           "block overflow-hidden pb-[0.08em] -mb-[0.08em] pt-[0.04em] -mt-[0.04em] pr-[0.06em]";
@@ -51,16 +95,12 @@ export default function MaskedText({
           lineClassName ?? ""
         }`.trim();
 
-        const motionProps = reduceMotion || immediate
-          ? { animate: { y: "0%" } }
-          : { whileInView: { y: "0%" }, viewport: VIEWPORT };
-
         return (
           <span key={index} className={maskClassName}>
             <motion.span
               className={innerClassName}
               initial={{ y: "110%" }}
-              {...motionProps}
+              animate={{ y: shouldShow ? "0%" : "110%" }}
               transition={
                 reduceMotion
                   ? { duration: 0 }

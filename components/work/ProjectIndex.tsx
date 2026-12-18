@@ -61,6 +61,14 @@ function formatIndex(num: number): string {
   return String(num).padStart(2, "0");
 }
 
+function getDisplayHost(liveUrl: string): string {
+  try {
+    return new URL(liveUrl).hostname.replace(/^www\./, "");
+  } catch {
+    return liveUrl.replace(/^https?:\/\//, "").split("/")[0] || liveUrl;
+  }
+}
+
 export interface ProjectIndexProps {
   workData?: Project[];
   activeStackTag?: string;
@@ -209,8 +217,8 @@ export default function ProjectIndex({
         {/* Header: 3/9 Asymmetric Split on lg */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10 pb-10 md:pb-12">
           <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
-              01 / SELECTED SYSTEMS
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
+              <span className="text-[var(--accent)] font-medium">01</span> / SELECTED SYSTEMS
             </p>
           </div>
 
@@ -248,23 +256,39 @@ export default function ProjectIndex({
               <article
                 key={project.id}
                 data-featured-card={project.id}
-                className="group bg-[var(--bg-paper)] p-6 md:p-8 flex flex-col justify-between transition-colors duration-200"
+                className="group bg-[var(--bg-surface)] p-6 md:p-8 flex flex-col justify-between transition-colors duration-200"
               >
                 <div>
-                  <ClipRevealImage
-                    src={project.image}
-                    alt={
-                      project.imageAlt ||
-                      `${project.title} live deployment preview`
-                    }
-                    aspectClassName="aspect-[16/10]"
-                    immediate
-                    priority={idx < 2}
-                    loading={idx < 2 ? undefined : "eager"}
-                    sizes="(min-width: 1024px) 46vw, 92vw"
-                    className="rounded-none border border-[var(--border-hairline)] group-hover:border-[var(--border-strong)] group-focus-within:border-[var(--border-strong)] transition-colors duration-300"
-                    imageClassName="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.03] motion-safe:group-focus-within:scale-[1.03]"
-                  />
+                  <div className="border border-[var(--border-hairline)] group-hover:border-[var(--border-strong)] group-focus-within:border-[var(--border-strong)] transition-colors duration-300 bg-[var(--bg-paper)]">
+                    <div
+                      aria-hidden="true"
+                      className="h-7 px-3 border-b border-[var(--border-hairline)] bg-[var(--bg-paper)] flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="w-1.5 h-1.5 border border-[var(--border-hairline)]" />
+                        <span className="w-1.5 h-1.5 border border-[var(--border-hairline)]" />
+                        <span className="w-1.5 h-1.5 border border-[var(--border-hairline)]" />
+                      </div>
+                      <span className="font-mono text-[11px] tracking-[0.04em] text-[var(--ink-muted)] truncate">
+                        {getDisplayHost(project.liveUrl)}
+                      </span>
+                    </div>
+
+                    <ClipRevealImage
+                      src={project.image}
+                      alt={
+                        project.imageAlt ||
+                        `${project.title} live deployment preview`
+                      }
+                      aspectClassName="aspect-[16/10]"
+                      immediate
+                      priority={idx < 2}
+                      loading={idx < 2 ? undefined : "eager"}
+                      sizes="(min-width: 1024px) 46vw, 92vw"
+                      className="rounded-none"
+                      imageClassName="object-cover object-top transition-transform duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.035] motion-safe:group-focus-within:scale-[1.035]"
+                    />
+                  </div>
 
                   <div className="mt-5 flex items-baseline justify-between gap-4">
                     <span className="font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums text-[var(--ink-muted)] group-hover:text-[var(--accent)] group-focus-within:text-[var(--accent)] transition-colors duration-200">
@@ -289,12 +313,12 @@ export default function ProjectIndex({
                     {formatProjectStack(project.techStack)}
                   </p>
 
-                  <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-4">
+                  <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] active:scale-[0.98] transition-[color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      className="min-h-[44px] px-4 inline-flex items-center justify-center gap-1.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
                     >
                       <span>LIVE DEMO</span>
                       <ArrowUpRight
@@ -310,7 +334,7 @@ export default function ProjectIndex({
                         handleOpenTeardown(project, e.currentTarget)
                       }
                       aria-label={`Open technical teardown for ${project.title}`}
-                      className="min-h-[44px] inline-flex items-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)] hover:text-[var(--accent)] active:scale-[0.98] transition-[color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      className="min-h-[44px] px-4 inline-flex items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
                     >
                       <span>TEARDOWN</span>
                       <Plus
@@ -419,7 +443,7 @@ export default function ProjectIndex({
                                 role="tab"
                                 aria-selected={isSelected}
                                 onClick={() => setActiveFilter(filter.key)}
-                                className={`pb-1 border-b-2 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                                className={`min-h-[44px] px-2 inline-flex items-center border-b-2 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                                   isSelected
                                     ? "text-[var(--accent)] border-[var(--accent)] font-medium"
                                     : "text-[var(--ink-secondary)] border-transparent hover:text-[var(--ink-primary)]"
@@ -441,7 +465,7 @@ export default function ProjectIndex({
                                 type="button"
                                 onClick={onClearStackTag}
                                 aria-label={`Clear ${activeStackTag} stack filter`}
-                                className="inline-flex items-center gap-1 text-[var(--accent)] hover:text-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                                className="min-h-[44px] px-2 inline-flex items-center gap-1 text-[var(--accent)] hover:text-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                               >
                                 <span>CLEAR</span>
                                 <X
@@ -486,7 +510,7 @@ export default function ProjectIndex({
                         <div className="lg:col-span-7">
                           <ol
                             data-tier="archive"
-                            className="border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]"
+                            className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]"
                           >
                             {filteredArchiveProjects.map((project, idx) => {
                               const rowIndex =
@@ -506,7 +530,7 @@ export default function ProjectIndex({
                                   onFocus={() =>
                                     setActiveArchiveProjectId(project.id)
                                   }
-                                  className={`py-5 md:py-6 lg:px-4 overflow-x-clip transition-colors duration-200 ${
+                                  className={`px-4 py-5 md:py-6 lg:px-5 overflow-x-clip transition-colors duration-200 ${
                                     isActive
                                       ? "lg:bg-[var(--bg-subtle)]"
                                       : "bg-transparent"
