@@ -25,7 +25,7 @@ export default function PortfolioShell({
     <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)] relative overflow-x-clip">
       <Navbar />
       <main id="main-content">
-        <Hero />
+        <Hero liveAppCount={workData.length} />
         <ProjectIndex workData={workData} />
         <CareerLedger />
         <CapabilitiesMatrix />

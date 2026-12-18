@@ -1,4 +1,4 @@
-// Editorial Light choreography tokens (MOTION_SPEC.md)
+// V2 Dual-Theme Editorial Choreography tokens (MOTION_SPEC.md)
 // Animate GPU-composited properties only (transform, clip-path, opacity).
 
 export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
@@ -17,4 +17,8 @@ export const STAGGER = {
 export const VIEWPORT = {
   once: true,
   amount: 0.15,
+} as const;
+
+export const THEME = {
+  crossfade: 0.42,
 } as const;

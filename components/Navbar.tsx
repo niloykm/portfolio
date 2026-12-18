@@ -2,10 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import { useDhakaTime } from "@/lib/useDhakaTime";
 import { EASE_EDITORIAL } from "@/lib/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import ThemeToggle from "@/components/ThemeToggle";
 
 interface NavItem {
   index: string;
@@ -38,6 +45,12 @@ export default function Navbar(_props: NavbarProps) {
   const { mounted, timeString } = useDhakaTime();
   const { scrollTo } = useSmoothScroll();
   const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     let ticking = false;
@@ -184,8 +197,8 @@ export default function Navbar(_props: NavbarProps) {
           </ul>
         </nav>
 
-        {/* Right Telemetry & Resume Action */}
-        <div className="flex items-center h-full gap-4 md:gap-6 shrink-0">
+        {/* Right Telemetry, Theme Toggle & Resume Action */}
+        <div className="flex items-center h-full gap-3 md:gap-6 shrink-0">
           <div
             className="hidden sm:flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums"
             aria-label="Dhaka local time"
@@ -196,15 +209,18 @@ export default function Navbar(_props: NavbarProps) {
             <span className="hidden xl:inline">GMT+6</span>
           </div>
 
-          <a
-            href="/niloy.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-1.5 h-full px-4 border-l border-r border-[var(--border-hairline)] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)] transition-colors duration-200"
-          >
-            <span>RESUME PDF</span>
-            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.25} aria-hidden="true" />
-          </a>
+          <div className="flex items-center h-full">
+            <ThemeToggle variant="navbar" />
+            <a
+              href="/niloy.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 h-full px-4 border-l border-r border-[var(--border-hairline)] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)] transition-colors duration-200"
+            >
+              <span>RESUME PDF</span>
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.25} aria-hidden="true" />
+            </a>
+          </div>
 
           {/* Mobile Drawer Trigger */}
           <button
@@ -223,6 +239,15 @@ export default function Navbar(_props: NavbarProps) {
           </button>
         </div>
       </div>
+
+      {/* 2px Accent Scroll-Progress Hairline */}
+      {!shouldReduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX }}
+          className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[var(--accent)] will-change-transform"
+        />
+      )}
 
       {/* Mobile Architectural Navigation Panel */}
       <AnimatePresence>
@@ -271,6 +296,10 @@ export default function Navbar(_props: NavbarProps) {
                 <li className="py-3.5 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
                   <span>DHAKA · GMT+6</span>
                   <span>{mounted && timeString ? timeString : "--:--:-- --"}</span>
+                </li>
+                <li className="py-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                  <span>THEME</span>
+                  <ThemeToggle variant="mobile" />
                 </li>
                 <li>
                   <a

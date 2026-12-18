@@ -26,7 +26,8 @@ const tailwindConfig = {
         scrim: "var(--scrim)",
       },
       fontFamily: {
-        serif: ["var(--font-serif)", "Instrument Serif", "Georgia", "serif"],
+        display: ["var(--font-display)", "Space Grotesk", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Newsreader", "Georgia", "serif"],
         sans: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },

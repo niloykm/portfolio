@@ -5,14 +5,16 @@ import { ArrowDownRight, Check, Copy, Download } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { ClipRevealImage, HairlineRule, MaskedText } from "@/components/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
-import { useDhakaTime } from "@/lib/useDhakaTime";
 
 const CONTACT_EMAIL = "niloykumarmohonta@gmail.com";
 
-export default function Hero() {
+export interface HeroProps {
+  liveAppCount?: number;
+}
+
+export default function Hero({ liveAppCount = 19 }: HeroProps) {
   const shouldReduceMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
-  const { mounted, timeString } = useDhakaTime();
   const [copied, setCopied] = useState(false);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -80,20 +82,20 @@ export default function Hero() {
       aria-labelledby="hero-heading"
       className="bg-[var(--bg-paper)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)]"
     >
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 pt-10 pb-14 md:pt-14 md:pb-20 lg:pt-14 lg:pb-20">
+      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 pt-8 pb-10 md:pt-10 md:pb-12 lg:pt-10 lg:pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left 8 Columns: Availability, Editorial Headline, Thesis, Action Bar */}
-          <div className="lg:col-span-8 lg:pr-10 xl:pr-14 pb-12 lg:pb-0 flex flex-col justify-between">
+          {/* Left 8 Columns: Status, Monumental Name-First H1, Editorial Statement, Thesis & Action Bar */}
+          <div className="lg:col-span-8 lg:pr-10 xl:pr-14 pb-10 lg:pb-0 flex flex-col justify-between">
             <div>
-              {/* Availability Bar */}
-              <div className="flex items-center justify-between gap-4 mb-7 md:mb-9">
+              {/* Status Bar */}
+              <div className="flex items-center justify-between gap-4 mb-5 md:mb-6">
                 <div className="inline-flex items-center gap-2.5">
                   <span
                     className="inline-block h-2 w-2 rounded-full bg-[var(--accent)] shrink-0"
                     aria-hidden="true"
                   />
                   <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
-                    OPEN TO FULL-STACK &amp; FRONTEND ROLES
+                    FULL-STACK SOFTWARE ENGINEER · DHAKA, BD (GMT+6)
                   </span>
                 </div>
                 <span className="hidden sm:inline font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
@@ -101,40 +103,40 @@ export default function Hero() {
                 </span>
               </div>
 
-              {/* Display Title */}
+              {/* Monumental Name-First Display Title */}
               <MaskedText
                 as="h1"
                 id="hero-heading"
                 immediate
-                className="editorial-h1 font-normal text-[var(--ink-primary)]"
-                lines={[
-                  "Full-Stack",
-                  "Web Systems,",
-                  <span key="line-3">
-                    Built <em className="italic">to Last.</em>
-                  </span>,
-                ]}
+                className="editorial-h1 font-display font-bold text-[var(--ink-primary)]"
+                lines={["Niloy Kumar", "Mohonta"]}
               />
 
-              {/* Architectural Hairline Divider */}
-              <HairlineRule immediate delay={0.2} className="my-7 md:my-9" />
+              {/* Newsreader Italic Editorial Statement */}
+              <p className="mt-4 md:mt-5 font-serif italic text-[clamp(1.25rem,1.85vw,1.625rem)] leading-[1.3] tracking-[-0.01em] text-[var(--ink-primary)] max-w-[44ch]">
+                Full-Stack Software Engineer — shipping production SaaS, RBAC
+                auth engines &amp; high-throughput web systems.
+              </p>
 
-              {/* Concise 2-Sentence Engineering Thesis */}
-              <p className="text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.55] max-w-[60ch] text-[var(--ink-secondary)] font-normal">
-                I’m Niloy Kumar Mohonta, a Full-Stack Software Engineer at
-                ScholarPASS building production web applications with Next.js,
-                TypeScript, Node.js/NestJS, PostgreSQL, and MongoDB. Focused on
-                predictable architecture and measurable frontend speed —
-                including reducing TripBooking.ai LCP from{" "}
-                <span className="font-mono text-[0.9em] text-[var(--ink-primary)] tabular-nums">
+              {/* Architectural Hairline Divider */}
+              <HairlineRule immediate delay={0.2} className="my-5 md:my-6" />
+
+              {/* Crisp 2-Sentence Engineering Thesis */}
+              <p className="text-[1rem] leading-[1.6] max-w-[60ch] text-[var(--ink-secondary)] font-normal">
+                Engineering full-stack production web applications with Next.js,
+                TypeScript, Node.js/NestJS, PostgreSQL, and MongoDB across
+                edtech, travel, and enterprise domains. Currently building
+                scalable systems at ScholarPASS — previously improving
+                TripBooking.ai LCP from{" "}
+                <span className="font-mono text-[0.92em] text-[var(--ink-primary)] tabular-nums">
                   3.2s → 1.5s
-                </span>
-                .
+                </span>{" "}
+                through disciplined architecture and frontend optimization.
               </p>
             </div>
 
             {/* Hairline-Bordered Action Bar */}
-            <div className="mt-8 md:mt-10">
+            <div className="mt-6 md:mt-7">
               <div className="flex flex-col sm:flex-row sm:inline-flex items-stretch border border-[var(--border-hairline)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] bg-[var(--bg-paper)]">
                 <button
                   type="button"
@@ -198,16 +200,17 @@ export default function Hero() {
           </div>
 
           {/* Right 4 Columns: 4:5 Studio Dossier Frame & Ruled Metadata Ledger */}
-          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[var(--border-hairline)] pt-10 lg:pt-0 lg:pl-10 xl:pl-12">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-5 items-start h-full">
+          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[var(--border-hairline)] pt-8 lg:pt-0 lg:pl-10 xl:pl-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 lg:gap-4 items-start h-full">
               <ClipRevealImage
                 src="/assets/editorial/dossier-relief.webp"
                 alt="Architectural paper relief with matte black scale ruler and vermilion reference line"
                 aspectClassName="aspect-[4/5]"
                 immediate
                 priority
+                parallax
                 delay={0.12}
-                sizes="(min-width: 1024px) 32vw, (min-width: 768px) 44vw, 92vw"
+                sizes="(min-width: 1024px) 30vw, (min-width: 768px) 44vw, 92vw"
                 className="border border-[var(--border-hairline)]"
               />
 
@@ -215,23 +218,14 @@ export default function Hero() {
                 aria-label="Engineer metadata dossier"
                 className="border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]"
               >
-                <div className="py-3 flex items-baseline justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em]">
-                  <dt className="text-[var(--ink-muted)] shrink-0">
-                    DHAKA, BD · GMT+6
-                  </dt>
-                  <dd className="text-[var(--ink-primary)] tabular-nums text-right">
-                    {mounted && timeString ? timeString : "--:--:-- --"}
-                  </dd>
-                </div>
-
-                <div className="py-3 flex items-baseline justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em]">
+                <div className="py-2.5 flex items-baseline justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em]">
                   <dt className="text-[var(--ink-muted)] shrink-0">ROLE</dt>
                   <dd className="text-[var(--ink-primary)] text-right">
                     SCHOLARPASS
                   </dd>
                 </div>
 
-                <div className="py-3 flex items-baseline justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em]">
+                <div className="py-2.5 flex items-baseline justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em]">
                   <dt className="text-[var(--ink-muted)] shrink-0">
                     EDUCATION
                   </dt>
@@ -240,12 +234,21 @@ export default function Hero() {
                   </dd>
                 </div>
 
-                <div className="py-3 flex items-baseline justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em]">
+                <div className="py-2.5 flex items-baseline justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em]">
                   <dt className="text-[var(--ink-muted)] shrink-0">
                     EXPERIENCE
                   </dt>
                   <dd className="text-[var(--ink-primary)] tabular-nums text-right">
                     3+ YRS
+                  </dd>
+                </div>
+
+                <div className="py-2.5 flex items-baseline justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em]">
+                  <dt className="text-[var(--ink-muted)] shrink-0">
+                    LIVE APPS
+                  </dt>
+                  <dd className="text-[var(--ink-primary)] tabular-nums text-right">
+                    {liveAppCount}
                   </dd>
                 </div>
               </dl>
