@@ -8,6 +8,7 @@ import {
   useState,
   type FocusEvent,
   type PointerEvent,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
@@ -17,15 +18,12 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
   useVelocity,
 } from "motion/react";
-import {
-  ClipRevealImage,
-  HairlineRule,
-  MaskedText,
-} from "@/components/motion";
+import { ClipRevealImage, MaskedText } from "@/components/motion";
 import {
   formatProjectStack,
   projects as defaultProjects,
@@ -90,6 +88,141 @@ function getFloatingPreviewDimensions(): { width: number; height: number } {
   return { width, height: Math.round((width * 10) / 16) };
 }
 
+const TACTILE_BUTTON_SPRING = {
+  type: "spring" as const,
+  stiffness: 500,
+  damping: 30,
+};
+
+interface KineticFilmstripSlideProps {
+  project: Project;
+  idx: number;
+  slideIndex: string;
+  isActiveSlide: boolean;
+  containerRef: RefObject<HTMLDivElement | null>;
+  reduceMotion: boolean;
+  mounted: boolean;
+  onOpenTeardown: (project: Project, trigger: HTMLElement | null) => void;
+}
+
+function KineticFilmstripSlide({
+  project,
+  idx,
+  slideIndex,
+  isActiveSlide,
+  containerRef,
+  reduceMotion,
+  mounted,
+  onOpenTeardown,
+}: KineticFilmstripSlideProps) {
+  const slideRef = useRef<HTMLElement | null>(null);
+  const { scrollXProgress } = useScroll({
+    target: slideRef,
+    container: containerRef,
+    axis: "x",
+    offset: ["start end", "end start"],
+  });
+
+  const scale = useTransform(scrollXProgress, [0.05, 0.5, 0.95], [0.93, 1, 0.93]);
+  const opacity = useTransform(scrollXProgress, [0.05, 0.5, 0.95], [0.55, 1, 0.55]);
+  const imageX = useTransform(scrollXProgress, [0, 1], ["-5%", "5%"]);
+  const accentScaleX = useTransform(scrollXProgress, [0.2, 0.5, 0.8], [0, 1, 0]);
+
+  const useKinetic = mounted && !reduceMotion;
+
+  return (
+    <motion.article
+      ref={slideRef}
+      data-featured-slide={project.id}
+      data-slide-index={idx}
+      style={useKinetic ? { scale, opacity } : undefined}
+      className="w-[84vw] max-w-[480px] shrink-0 snap-center border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col justify-between will-change-transform relative"
+    >
+      <div>
+        <motion.div
+          aria-hidden="true"
+          data-slide-accent="true"
+          style={
+            useKinetic
+              ? { scaleX: accentScaleX }
+              : { scaleX: isActiveSlide ? 1 : 0 }
+          }
+          className="h-[2px] w-full origin-center bg-[var(--accent)] will-change-transform"
+        />
+
+        <div className="relative w-full aspect-[16/10] overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+          <motion.div
+            style={useKinetic ? { x: imageX } : undefined}
+            className="absolute inset-y-0 -left-[6%] -right-[6%] will-change-transform"
+          >
+            <Image
+              src={project.image}
+              alt={
+                project.imageAlt ||
+                `${project.title} live deployment preview`
+              }
+              fill
+              priority={idx === 0}
+              loading={idx < 2 ? "eager" : "lazy"}
+              sizes="88vw"
+              className="object-cover object-top"
+            />
+          </motion.div>
+        </div>
+
+        <div className="p-4 sm:p-5">
+          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
+            <span className="text-[var(--accent)]">{slideIndex}</span> ·{" "}
+            {project.category}
+          </p>
+
+          <h3 className="mt-1.5 font-display font-semibold text-2xl leading-[1.15] tracking-[-0.025em] text-[var(--ink-primary)]">
+            {project.title}
+          </h3>
+
+          <p className="mt-2 text-[0.9375rem] leading-[1.5] text-[var(--ink-secondary)] line-clamp-2">
+            {project.tagline}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 divide-x divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
+        <motion.a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+          transition={TACTILE_BUTTON_SPRING}
+          className="min-h-[44px] px-4 py-2.5 inline-flex items-center justify-center gap-1.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] transition-colors duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] whitespace-nowrap"
+        >
+          <span>LIVE</span>
+          <ArrowUpRight
+            className="w-3.5 h-3.5 shrink-0"
+            strokeWidth={1.25}
+            aria-hidden="true"
+          />
+        </motion.a>
+
+        <motion.button
+          type="button"
+          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+          transition={TACTILE_BUTTON_SPRING}
+          onClick={(e) => onOpenTeardown(project, e.currentTarget)}
+          aria-label={`Open technical teardown for ${project.title}`}
+          className="min-h-[44px] px-4 py-2.5 inline-flex items-center justify-center gap-1.5 bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] transition-colors duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] whitespace-nowrap"
+        >
+          <span>TEARDOWN</span>
+          <Plus
+            className="w-3.5 h-3.5 shrink-0"
+            strokeWidth={1.25}
+            aria-hidden="true"
+          />
+        </motion.button>
+      </div>
+    </motion.article>
+  );
+}
+
 export interface ProjectIndexProps {
   workData?: Project[];
   activeStackTag?: string;
@@ -151,6 +284,23 @@ export default function ProjectIndex({
   const filmstripRef = useRef<HTMLDivElement | null>(null);
   const lastInputModalityRef = useRef<"pointer" | "keyboard">("pointer");
   const activeFeaturedIdRef = useRef<string | null>(null);
+  const reduceMotion = mounted && Boolean(shouldReduceMotion);
+
+  const { scrollXProgress: filmstripScrollXProgress } = useScroll({
+    container: filmstripRef,
+  });
+  const smoothFilmstripProgress = useSpring(filmstripScrollXProgress, {
+    stiffness: 260,
+    damping: 32,
+    restDelta: 0.001,
+  });
+  const minProgress =
+    featuredProjects.length > 0 ? 1 / featuredProjects.length : 1;
+  const filmstripProgressScaleX = useTransform(
+    smoothFilmstripProgress,
+    [0, 1],
+    [minProgress, 1]
+  );
 
   useEffect(() => {
     activeFeaturedIdRef.current = activeFeaturedId;
@@ -322,17 +472,22 @@ export default function ProjectIndex({
     const container = filmstripRef.current;
     if (!container || featuredProjects.length === 0) return;
 
-    const firstChild = container.firstElementChild as HTMLElement | null;
-    const gap = 16;
-    const slideStep = firstChild ? firstChild.offsetWidth + gap : container.clientWidth;
-    if (slideStep <= 0) return;
+    const viewportCenter = container.scrollLeft + container.clientWidth / 2;
+    let closestIdx = 0;
+    let closestDist = Infinity;
 
-    const nextIdx = clamp(
-      Math.round(container.scrollLeft / slideStep),
-      0,
-      featuredProjects.length - 1
-    );
-    setMobileSlideIndex(nextIdx);
+    const children = container.children;
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i] as HTMLElement;
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(childCenter - viewportCenter);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    }
+
+    setMobileSlideIndex(clamp(closestIdx, 0, featuredProjects.length - 1));
   }, [featuredProjects.length]);
 
   const activeFeaturedProject = useMemo(() => {
@@ -436,10 +591,6 @@ export default function ProjectIndex({
       aria-labelledby="work-heading"
       className="bg-[var(--bg-paper)] text-[var(--ink-primary)] scroll-mt-14"
     >
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14">
-        <HairlineRule />
-      </div>
-
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-14 md:py-20 lg:py-24">
         {/* Header: 3/9 Asymmetric Split on lg */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10 pb-10 md:pb-12">
@@ -502,8 +653,10 @@ export default function ProjectIndex({
                 className="group"
               >
                 <div className="flex items-center justify-between gap-6">
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                    transition={TACTILE_BUTTON_SPRING}
                     onClick={(e) =>
                       handleOpenTeardown(project, e.currentTarget)
                     }
@@ -544,14 +697,16 @@ export default function ProjectIndex({
                         {project.tagline}
                       </p>
                     </div>
-                  </button>
+                  </motion.button>
 
-                  <a
+                  <motion.a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                    transition={TACTILE_BUTTON_SPRING}
                     aria-label={`Open live deployment for ${project.title}`}
-                    className="min-h-[44px] px-3 py-2 inline-flex items-center gap-1.5 shrink-0 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)] hover:text-[var(--accent)] border border-transparent hover:border-[var(--border-hairline)] active:scale-[0.98] transition-[color,border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+                    className="min-h-[44px] px-3 py-2 inline-flex items-center gap-1.5 shrink-0 font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)] hover:text-[var(--accent)] border border-transparent hover:border-[var(--border-hairline)] transition-[color,border-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
                   >
                     <span>LIVE</span>
                     <ArrowUpRight
@@ -559,103 +714,43 @@ export default function ProjectIndex({
                       strokeWidth={1.25}
                       aria-hidden="true"
                     />
-                  </a>
+                  </motion.a>
                 </div>
               </motion.li>
             );
           })}
         </ol>
 
-        {/* Tier A — Mobile & Tablet (< 1024px): Horizontal Snap-Scroll Filmstrip */}
+        {/* Tier A — Mobile & Tablet (< 1024px): Scroll-Linked Kinetic Filmstrip */}
         <div className="lg:hidden" data-tier="featured-mobile">
           <div
             ref={filmstripRef}
             onScroll={handleFilmstripScroll}
             role="region"
             aria-label="Featured deployments filmstrip"
-            className="flex overflow-x-auto snap-x snap-mandatory gap-4 no-scrollbar pb-1"
+            className="relative -mx-5 md:-mx-10 px-[8vw] sm:px-[10vw] flex overflow-x-auto snap-x snap-mandatory gap-3 sm:gap-4 no-scrollbar pb-1"
           >
             {featuredProjects.map((project, idx) => {
               const slideIndex =
                 canonicalIndexById.get(project.id) || formatIndex(idx + 1);
 
               return (
-                <article
+                <KineticFilmstripSlide
                   key={project.id}
-                  data-featured-slide={project.id}
-                  className="w-[88vw] max-w-[520px] shrink-0 snap-center border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="relative w-full aspect-[16/10] overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                      <Image
-                        src={project.image}
-                        alt={
-                          project.imageAlt ||
-                          `${project.title} live deployment preview`
-                        }
-                        fill
-                        priority={idx === 0}
-                        loading={idx < 2 ? "eager" : "lazy"}
-                        sizes="88vw"
-                        className="object-cover object-top"
-                      />
-                    </div>
-
-                    <div className="p-4 sm:p-5">
-                      <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
-                        <span className="text-[var(--accent)]">
-                          {slideIndex}
-                        </span>{" "}
-                        · {project.category}
-                      </p>
-
-                      <h3 className="mt-1.5 font-display font-semibold text-2xl leading-[1.15] tracking-[-0.025em] text-[var(--ink-primary)]">
-                        {project.title}
-                      </h3>
-
-                      <p className="mt-2 text-[0.9375rem] leading-[1.5] text-[var(--ink-secondary)] line-clamp-2">
-                        {project.tagline}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 divide-x divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]">
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] px-4 py-2.5 inline-flex items-center justify-center gap-1.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] whitespace-nowrap"
-                    >
-                      <span>LIVE</span>
-                      <ArrowUpRight
-                        className="w-3.5 h-3.5 shrink-0"
-                        strokeWidth={1.25}
-                        aria-hidden="true"
-                      />
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={(e) =>
-                        handleOpenTeardown(project, e.currentTarget)
-                      }
-                      aria-label={`Open technical teardown for ${project.title}`}
-                      className="min-h-[44px] px-4 py-2.5 inline-flex items-center justify-center gap-1.5 bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] whitespace-nowrap"
-                    >
-                      <span>TEARDOWN</span>
-                      <Plus
-                        className="w-3.5 h-3.5 shrink-0"
-                        strokeWidth={1.25}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-                </article>
+                  project={project}
+                  idx={idx}
+                  slideIndex={slideIndex}
+                  isActiveSlide={mobileSlideIndex === idx}
+                  containerRef={filmstripRef}
+                  reduceMotion={reduceMotion}
+                  mounted={mounted}
+                  onOpenTeardown={handleOpenTeardown}
+                />
               );
             })}
           </div>
 
-          {/* Crisp Swipe Progress Indicator */}
+          {/* Crisp Scroll-Linked Swipe Progress Indicator */}
           <div
             aria-label={`Viewing project ${mobileActiveFormatted} of ${featuredFormatted}`}
             className="mt-4 flex items-center gap-4 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
@@ -671,9 +766,15 @@ export default function ProjectIndex({
               aria-hidden="true"
               className="flex-1 h-[2px] bg-[var(--border-hairline)] overflow-hidden"
             >
-              <div
-                className="h-full w-full bg-[var(--accent)] origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{ transform: `scaleX(${mobileProgressScale})` }}
+              <motion.div
+                data-filmstrip-progress="true"
+                className="h-full w-full bg-[var(--accent)] origin-left will-change-transform"
+                style={{
+                  scaleX:
+                    mounted && !reduceMotion
+                      ? filmstripProgressScaleX
+                      : mobileProgressScale,
+                }}
               />
             </div>
 
@@ -684,12 +785,14 @@ export default function ProjectIndex({
         {/* Tier B — Complete Archive Index (Remaining 13 Verified Deployments) */}
         {archiveProjects.length > 0 && (
           <div className="mt-8 md:mt-10">
-            <button
+            <motion.button
               type="button"
               aria-expanded={archiveExpanded}
               aria-controls="archive-deployments-panel"
+              whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+              transition={TACTILE_BUTTON_SPRING}
               onClick={handleToggleArchive}
-              className="w-full min-h-[56px] px-5 md:px-6 py-4 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.99] transition-[background-color,border-color,color,transform] duration-200 flex items-center justify-between gap-4 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="w-full min-h-[56px] px-5 md:px-6 py-4 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] transition-[background-color,border-color,color] duration-200 flex items-center justify-between gap-4 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <span className="inline-flex items-center gap-2.5 text-left">
                 <span>
@@ -715,7 +818,7 @@ export default function ProjectIndex({
               <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums shrink-0">
                 {archiveStartFormatted} — {totalFormatted}
               </span>
-            </button>
+            </motion.button>
 
             <AnimatePresence initial={false}>
               {archiveExpanded && (

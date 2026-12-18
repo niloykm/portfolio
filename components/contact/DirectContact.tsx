@@ -12,7 +12,7 @@ import {
   Loader2,
   Send,
 } from "lucide-react";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 
@@ -20,6 +20,12 @@ const CONTACT_EMAIL = "niloykumarmohonta@gmail.com";
 const GITHUB_URL = "https://github.com/niloykm";
 const LINKEDIN_URL = "https://linkedin.com/in/niloykumarmohonta000";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const TACTILE_SPRING = {
+  type: "spring" as const,
+  stiffness: 500,
+  damping: 28,
+};
 
 interface FormValues {
   name: string;
@@ -85,11 +91,23 @@ export default function DirectContact() {
   const [result, setResult] = useState<"" | "success" | "mailto" | "error" | "validation">("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
 
+  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
+
+  const finaleRef = useRef<HTMLDivElement | null>(null);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const statusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const { scrollYProgress: finaleProgress } = useScroll({
+    target: finaleRef,
+    offset: ["start 92%", "start 42%"],
+  });
+  const finaleScale = useTransform(finaleProgress, [0, 1], [0.94, 1]);
+
   useEffect(() => {
+    setHasMounted(true);
     return () => {
       if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
       if (statusTimeoutRef.current) clearTimeout(statusTimeoutRef.current);
@@ -234,17 +252,23 @@ export default function DirectContact() {
 
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
         {/* Monumental Edge-to-Edge Typographic Finale Header */}
-        <div>
+        <div ref={finaleRef}>
           <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
             <span className="text-[var(--accent)] font-medium">04</span> / DIRECT CONTACT
           </p>
 
-          <MaskedText
-            as="h2"
-            id="contact-heading"
-            className="mt-5 font-display font-bold uppercase text-[clamp(2.5rem,6.5vw,6rem)] leading-[0.94] tracking-[-0.04em] text-[var(--ink-primary)]"
-            lines={["LET'S BUILD", "SOMETHING REAL"]}
-          />
+          <motion.div
+            data-contact-finale="true"
+            style={reduceMotion ? undefined : { scale: finaleScale }}
+            className="origin-left will-change-transform"
+          >
+            <MaskedText
+              as="h2"
+              id="contact-heading"
+              className="mt-5 font-display font-bold uppercase text-[clamp(2.5rem,6.5vw,6rem)] leading-[0.94] tracking-[-0.04em] text-[var(--ink-primary)]"
+              lines={["LET'S BUILD", "SOMETHING REAL"]}
+            />
+          </motion.div>
         </div>
 
         {/* 5/7 Asymmetric Split Below Headline */}
@@ -269,15 +293,17 @@ export default function DirectContact() {
                 {CONTACT_EMAIL}
               </a>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={handleCopyEmail}
+                whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                transition={TACTILE_SPRING}
                 aria-label={
                   copied
                     ? `Email copied: ${CONTACT_EMAIL}`
                     : `Copy email address ${CONTACT_EMAIL}`
                 }
-                className="min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] transition-[background-color,border-color,color] duration-200 inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 {copied ? (
                   <>
@@ -298,7 +324,7 @@ export default function DirectContact() {
                     <span>Copy Email</span>
                   </>
                 )}
-              </button>
+              </motion.button>
             </div>
 
             <span className="sr-only" role="status" aria-live="polite">
@@ -311,11 +337,13 @@ export default function DirectContact() {
             <nav aria-label="Direct profile and resume links" className="mt-8">
               <ul className="border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
                 <li>
-                  <a
+                  <motion.a
                     href={GITHUB_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                    transition={TACTILE_SPRING}
+                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] origin-left"
                   >
                     <span>GitHub · github.com/niloykm</span>
                     <ArrowUpRight
@@ -323,14 +351,16 @@ export default function DirectContact() {
                       strokeWidth={1.25}
                       aria-hidden="true"
                     />
-                  </a>
+                  </motion.a>
                 </li>
                 <li>
-                  <a
+                  <motion.a
                     href={LINKEDIN_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                    transition={TACTILE_SPRING}
+                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] origin-left"
                   >
                     <span>LinkedIn · /in/niloykumarmohonta000</span>
                     <ArrowUpRight
@@ -338,15 +368,17 @@ export default function DirectContact() {
                       strokeWidth={1.25}
                       aria-hidden="true"
                     />
-                  </a>
+                  </motion.a>
                 </li>
                 <li>
-                  <a
+                  <motion.a
                     href="/niloy.pdf"
                     download="Niloy_Kumar_Mohonta_Resume.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                    transition={TACTILE_SPRING}
+                    className="group min-h-[48px] py-3 flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] origin-left"
                   >
                     <span>Resume PDF</span>
                     <Download
@@ -354,7 +386,7 @@ export default function DirectContact() {
                       strokeWidth={1.25}
                       aria-hidden="true"
                     />
-                  </a>
+                  </motion.a>
                 </li>
               </ul>
             </nav>
@@ -492,11 +524,15 @@ export default function DirectContact() {
                   Direct dispatch to inbox
                 </span>
 
-                <button
+                <motion.button
                   type="submit"
                   disabled={isSubmitting}
+                  whileTap={
+                    reduceMotion || isSubmitting ? undefined : { scale: 0.96 }
+                  }
+                  transition={TACTILE_SPRING}
                   aria-label={isSubmitting ? "Sending message" : "Send message"}
-                  className="min-h-[48px] px-7 py-3 rounded-none inline-flex items-center justify-center gap-2.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+                  className="min-h-[48px] px-7 py-3 rounded-none inline-flex items-center justify-center gap-2.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
                 >
                   {isSubmitting ? (
                     <>
@@ -517,7 +553,7 @@ export default function DirectContact() {
                       />
                     </>
                   )}
-                </button>
+                </motion.button>
               </div>
 
               <div aria-live="polite" aria-atomic="true">
@@ -569,7 +605,14 @@ export default function DirectContact() {
 
 export function ColophonFooter() {
   const shouldReduceMotion = useReducedMotion();
+  const [hasMounted, setHasMounted] = useState(false);
   const { scrollTo } = useSmoothScroll();
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   return (
     <footer
@@ -585,12 +628,12 @@ export function ColophonFooter() {
           Built with Next.js, TypeScript &amp; Tailwind CSS
         </p>
 
-        <button
+        <motion.button
           type="button"
-          onClick={() =>
-            scrollTo(0, { immediate: Boolean(shouldReduceMotion) })
-          }
-          className="self-start md:self-auto min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+          whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+          transition={TACTILE_SPRING}
+          onClick={() => scrollTo(0, { immediate: reduceMotion })}
+          className="self-start md:self-auto min-h-[44px] px-4 py-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] transition-[background-color,border-color,color] duration-200 inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
         >
           <span>Back to Top</span>
           <ArrowUp
@@ -598,7 +641,7 @@ export function ColophonFooter() {
             strokeWidth={1.25}
             aria-hidden="true"
           />
-        </button>
+        </motion.button>
       </div>
     </footer>
   );

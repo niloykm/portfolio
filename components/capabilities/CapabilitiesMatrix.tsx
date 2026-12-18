@@ -119,13 +119,17 @@ export default function CapabilitiesMatrix() {
                 className="group"
               >
                 <h3>
-                  <button
+                  <motion.button
                     type="button"
                     id={triggerId}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
+                    whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+                    transition={
+                      reduceMotion ? { duration: 0 } : { duration: 0.12 }
+                    }
                     onClick={() => handleToggle(item.index)}
-                    className="w-full min-h-[72px] py-5 md:py-6 text-left flex items-center justify-between gap-4 md:gap-8 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
+                    className="w-full min-h-[72px] py-5 md:py-6 text-left flex items-center justify-between gap-4 md:gap-8 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] origin-center"
                   >
                     <span className="flex items-baseline gap-4 md:gap-8 min-w-0">
                       <span
@@ -165,7 +169,7 @@ export default function CapabilitiesMatrix() {
                         <Plus className="w-5 h-5" strokeWidth={1.25} />
                       </motion.span>
                     </span>
-                  </button>
+                  </motion.button>
                 </h3>
 
                 <AnimatePresence initial={false}>
@@ -196,16 +200,36 @@ export default function CapabilitiesMatrix() {
                       <div className="pb-7 md:pb-9 pl-0 sm:pl-10 md:pl-14">
                         <ul className="space-y-3.5 max-w-[65ch]">
                           {item.bullets.map((bullet, idx) => (
-                            <li
+                            <motion.li
                               key={idx}
-                              className="flex items-start gap-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)]"
+                              initial={
+                                reduceMotion
+                                  ? { opacity: 1, y: 0 }
+                                  : { opacity: 0, y: 8 }
+                              }
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={
+                                reduceMotion
+                                  ? { opacity: 0 }
+                                  : { opacity: 0, y: -4 }
+                              }
+                              transition={
+                                reduceMotion
+                                  ? { duration: 0 }
+                                  : {
+                                      duration: 0.3,
+                                      delay: 0.05 + idx * 0.04,
+                                      ease: EASE_EDITORIAL,
+                                    }
+                              }
+                              className="flex items-start gap-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] will-change-transform"
                             >
                               <span
                                 aria-hidden="true"
                                 className="mt-[0.68em] h-px w-3 bg-[var(--accent)] shrink-0"
                               />
                               <span>{bullet}</span>
-                            </li>
+                            </motion.li>
                           ))}
                         </ul>
 

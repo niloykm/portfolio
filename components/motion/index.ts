@@ -6,3 +6,6 @@ export type { ClipRevealImageProps } from "./ClipRevealImage";
 
 export { default as HairlineRule } from "./HairlineRule";
 export type { HairlineRuleProps } from "./HairlineRule";
+
+export { default as VelocityMarquee } from "./VelocityMarquee";
+export type { VelocityMarqueeProps } from "./VelocityMarquee";

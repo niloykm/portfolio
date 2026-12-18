@@ -29,25 +29,20 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [copied, setCopied] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
   });
 
-  const line1X = useTransform(scrollYProgress, [0, 1], [0, -32]);
-  const line2X = useTransform(scrollYProgress, [0, 1], [0, 32]);
+  const line1X = useTransform(scrollYProgress, [0, 1], ["0%", "-6%"]);
+  const line2X = useTransform(scrollYProgress, [0, 1], ["0%", "6%"]);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.45]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(min-width: 1024px)");
-    setIsDesktop(mq.matches);
-    const handleChange = (event: MediaQueryListEvent) => {
-      setIsDesktop(event.matches);
-    };
-    mq.addEventListener("change", handleChange);
-    return () => mq.removeEventListener("change", handleChange);
+    setHasMounted(true);
   }, []);
 
   useEffect(() => {
@@ -135,19 +130,28 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
     }
   };
 
-  const enableScrollKinetic = isDesktop && !shouldReduceMotion;
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
+  const enableScrollKinetic = !reduceMotion;
 
   return (
     <section
       id="top"
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative overflow-x-clip overflow-y-hidden bg-[var(--bg-paper)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)] min-h-[calc(100svh-56px)] flex flex-col"
+      className="relative overflow-x-hidden overflow-y-hidden bg-[var(--bg-paper)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)] min-h-[calc(100svh-56px)] flex flex-col"
     >
       {/* 60fps Architectural Coordinate Matrix Background */}
       <InteractiveGridCanvas containerRef={sectionRef} className="z-0" />
 
-      <div className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-5 md:py-7 lg:py-9 flex flex-col justify-between gap-6 lg:gap-8">
+      <motion.div
+        data-hero-content="true"
+        style={
+          enableScrollKinetic
+            ? { scale: heroScale, opacity: heroOpacity }
+            : undefined
+        }
+        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-5 md:py-7 lg:py-9 flex flex-col justify-between gap-6 lg:gap-8 origin-top will-change-transform"
+      >
         {/* Top Telemetry Strip */}
         <div className="border-b border-[var(--border-hairline)] pb-3.5 md:pb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums">
           <div className="inline-flex items-center gap-2.5 min-w-0">
@@ -185,6 +189,7 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
             className="font-display font-bold uppercase text-[clamp(3.25rem,9.5vw,9rem)] leading-[0.88] tracking-[-0.045em] text-[var(--ink-primary)]"
           >
             <motion.span
+              data-hero-line="1"
               className="block will-change-transform"
               style={enableScrollKinetic ? { x: line1X } : undefined}
             >
@@ -192,6 +197,7 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
             </motion.span>
             <span className="sr-only"> </span>
             <motion.span
+              data-hero-line="2"
               className="block will-change-transform mt-1 md:mt-2"
               style={enableScrollKinetic ? { x: line2X } : undefined}
             >
@@ -291,7 +297,7 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
             </span>
           </p>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

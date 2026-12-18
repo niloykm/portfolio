@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import {
   motion,
+  useInView,
   useReducedMotion,
   useScroll,
   useSpring,
 } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
+import { EASE_EDITORIAL } from "@/lib/motion";
 
 interface LedgerEntry {
   index: string;
@@ -65,6 +67,188 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   },
 ];
 
+interface LedgerMilestoneItemProps {
+  entry: LedgerEntry;
+  reduceMotion: boolean;
+}
+
+function LedgerMilestoneItem({
+  entry,
+  reduceMotion,
+}: LedgerMilestoneItemProps) {
+  const itemRef = useRef<HTMLLIElement | null>(null);
+  const nodeRef = useRef<HTMLSpanElement | null>(null);
+
+  const [revealed, setRevealed] = useState(false);
+  const [ignited, setIgnited] = useState(Boolean(entry.isCurrent));
+
+  const isInView = useInView(itemRef, { once: true, amount: 0.15 });
+  const isNodeInView = useInView(nodeRef, {
+    once: true,
+    margin: "0px 0px -22% 0px",
+  });
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setRevealed(true);
+      setIgnited(true);
+      return;
+    }
+    if (isInView) {
+      setRevealed(true);
+    }
+    if (isNodeInView) {
+      setIgnited(true);
+    }
+  }, [reduceMotion, isInView, isNodeInView]);
+
+  useEffect(() => {
+    if ((revealed && ignited) || typeof window === "undefined") return;
+
+    const checkPosition = () => {
+      const itemEl = itemRef.current;
+      if (itemEl && !revealed) {
+        const rect = itemEl.getBoundingClientRect();
+        if (
+          rect.top <= window.innerHeight + 60 &&
+          (rect.height > 0 || rect.bottom <= window.innerHeight + 60)
+        ) {
+          setRevealed(true);
+        }
+      }
+
+      const nodeEl = nodeRef.current;
+      if (nodeEl && !ignited) {
+        const rect = nodeEl.getBoundingClientRect();
+        const atBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 40;
+        if (rect.top <= window.innerHeight * 0.78 || atBottom) {
+          setIgnited(true);
+        }
+      }
+    };
+
+    checkPosition();
+    const rafId = window.requestAnimationFrame(checkPosition);
+    window.addEventListener("scroll", checkPosition, { passive: true });
+    window.addEventListener("resize", checkPosition, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", checkPosition);
+      window.removeEventListener("resize", checkPosition);
+    };
+  }, [revealed, ignited]);
+
+  const shouldReveal = revealed || reduceMotion || isInView;
+  const shouldIgnite = ignited || reduceMotion || isNodeInView;
+
+  return (
+    <li
+      ref={itemRef}
+      data-milestone={entry.index}
+      className="group relative pl-7 md:pl-10 py-7 md:py-9 first:pt-0 last:pb-0"
+    >
+      <div className="relative flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
+        {/* Crisp 6px square milestone node anchored on spine */}
+        <motion.span
+          ref={nodeRef}
+          aria-hidden="true"
+          data-milestone-node={entry.index}
+          data-node-ignited={shouldIgnite ? "true" : "false"}
+          initial={reduceMotion ? { scale: 1 } : { scale: 0.5 }}
+          animate={
+            reduceMotion
+              ? { scale: 1 }
+              : shouldIgnite
+              ? { scale: [0.5, 1.2, 1.0] }
+              : { scale: 0.5 }
+          }
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { duration: 0.45, times: [0, 0.55, 1], ease: EASE_EDITORIAL }
+          }
+          className={`absolute -left-7 md:-left-10 top-[0.55rem] w-[6px] h-[6px] border transition-colors duration-200 will-change-transform ${
+            shouldIgnite
+              ? "bg-[var(--accent)] border-[var(--accent)]"
+              : "bg-[var(--bg-paper)] border-[var(--border-strong)] group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]"
+          }`}
+        />
+
+        <motion.div
+          data-milestone-content={entry.index}
+          initial={
+            reduceMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }
+          }
+          animate={
+            shouldReveal ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }
+          }
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { duration: 0.55, ease: EASE_EDITORIAL }
+          }
+          className="flex-1 min-w-0 will-change-transform"
+        >
+          <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
+            <div className="flex items-baseline gap-4 min-w-0">
+              <span
+                className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
+                  entry.isCurrent
+                    ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
+                    : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
+                }`}
+              >
+                {entry.index}
+              </span>
+              <h3 className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
+                {entry.role}{" "}
+                <span className="text-[var(--ink-secondary)] font-medium">
+                  @ {entry.organization}
+                </span>
+              </h3>
+            </div>
+
+            <div className="inline-flex items-center gap-2 shrink-0 pl-8 md:pl-0">
+              {entry.isCurrent && (
+                <span
+                  className="inline-block h-1.5 w-1.5 bg-[var(--accent)] group-hover:bg-[var(--accent-hover)] shrink-0 transition-colors duration-200"
+                  aria-hidden="true"
+                />
+              )}
+              <span
+                className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums transition-colors duration-200 ${
+                  entry.isCurrent
+                    ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
+                    : "text-[var(--ink-muted)]"
+                }`}
+              >
+                {entry.period}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-3 pl-8 space-y-4">
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              {entry.meta}
+            </p>
+
+            <p className="text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
+              {entry.summary}
+            </p>
+
+            <p className="font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.7] text-[var(--ink-primary)] tabular-nums">
+              {entry.stack}
+            </p>
+          </div>
+        </motion.div>
+      </div>
+    </li>
+  );
+}
+
 export default function CareerLedger() {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -120,7 +304,7 @@ export default function CareerLedger() {
           </div>
 
           {/* Cols 4–12: Display Heading & Scroll-Drawn Vertical Career Spine */}
-          <div className="lg:col-span-9">
+          <div className="lg:col-span-9 overflow-x-clip">
             <MaskedText
               as="h2"
               id="about-heading"
@@ -150,72 +334,11 @@ export default function CareerLedger() {
 
               <ol className="divide-y divide-[var(--border-hairline)]">
                 {LEDGER_ENTRIES.map((entry) => (
-                  <li
+                  <LedgerMilestoneItem
                     key={entry.index}
-                    className="group relative pl-7 md:pl-10 py-7 md:py-9 first:pt-0 last:pb-0"
-                  >
-                    <div className="relative flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
-                      {/* Crisp 6px square milestone node anchored on spine */}
-                      <span
-                        aria-hidden="true"
-                        className={`absolute -left-7 md:-left-10 top-[0.55rem] w-[6px] h-[6px] border transition-colors duration-200 ${
-                          entry.isCurrent
-                            ? "bg-[var(--accent)] border-[var(--accent)]"
-                            : "bg-[var(--bg-paper)] border-[var(--border-strong)] group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]"
-                        }`}
-                      />
-
-                      <div className="flex items-baseline gap-4 min-w-0">
-                        <span
-                          className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
-                            entry.isCurrent
-                              ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
-                              : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
-                          }`}
-                        >
-                          {entry.index}
-                        </span>
-                        <h3 className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
-                          {entry.role}{" "}
-                          <span className="text-[var(--ink-secondary)] font-medium">
-                            @ {entry.organization}
-                          </span>
-                        </h3>
-                      </div>
-
-                      <div className="inline-flex items-center gap-2 shrink-0 pl-8 md:pl-0">
-                        {entry.isCurrent && (
-                          <span
-                            className="inline-block h-1.5 w-1.5 bg-[var(--accent)] group-hover:bg-[var(--accent-hover)] shrink-0 transition-colors duration-200"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span
-                          className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums transition-colors duration-200 ${
-                            entry.isCurrent
-                              ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
-                              : "text-[var(--ink-muted)]"
-                          }`}
-                        >
-                          {entry.period}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 pl-8 space-y-4">
-                      <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                        {entry.meta}
-                      </p>
-
-                      <p className="text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
-                        {entry.summary}
-                      </p>
-
-                      <p className="font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.7] text-[var(--ink-primary)] tabular-nums">
-                        {entry.stack}
-                      </p>
-                    </div>
-                  </li>
+                    entry={entry}
+                    reduceMotion={reduceMotion}
+                  />
                 ))}
               </ol>
             </div>

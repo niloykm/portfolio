@@ -14,6 +14,9 @@ const DOT_RADIUS = 1.25;
 const INFLUENCE_RADIUS = 148;
 const INFLUENCE_RADIUS_SQ = INFLUENCE_RADIUS * INFLUENCE_RADIUS;
 const MAX_PUSH = 18;
+const AMBIENT_RADIUS = 165;
+const AMBIENT_RADIUS_SQ = AMBIENT_RADIUS * AMBIENT_RADIUS;
+const AMBIENT_PUSH = 10;
 const SPRING_STIFFNESS = 0.14;
 const SPRING_DAMPING = 0.78;
 const CROSSHAIR_ARM_LENGTH = 120;
@@ -112,11 +115,11 @@ export default function InteractiveGridCanvas({
     let isDocumentVisible =
       typeof document !== "undefined" ? !document.hidden : true;
 
-    const touchOnlyQuery =
+    const touchQuery =
       typeof window !== "undefined" && window.matchMedia
-        ? window.matchMedia("(hover: none) and (pointer: coarse)")
+        ? window.matchMedia("(hover: none), (pointer: coarse)")
         : null;
-    let isTouchOnly = Boolean(touchOnlyQuery?.matches);
+    let isTouchDevice = Boolean(touchQuery?.matches);
 
     const pointer = {
       active: false,
@@ -128,8 +131,20 @@ export default function InteractiveGridCanvas({
       initialized: false,
     };
 
-    const isStaticMode = () =>
-      reducedMotionRef.current || isTouchOnly;
+    const touchRipple = {
+      active: false,
+      px: 0,
+      py: 0,
+      strength: 0,
+    };
+
+    let ambientTime = 0;
+    let lastTimestamp: number | null = null;
+    let frameCount = 0;
+
+    const isStaticMode = () => reducedMotionRef.current;
+    const isAmbientMode = () =>
+      !isStaticMode() && (isTouchDevice || width < 1024);
 
     const getPalette = () => {
       const isDark = themeRef.current === "dark";
@@ -146,11 +161,14 @@ export default function InteractiveGridCanvas({
       ctx.fillStyle = `rgba(${dotRgb}, 0.12)`;
 
       const { count, baseX, baseY } = buffers;
+      ctx.beginPath();
       for (let i = 0; i < count; i++) {
-        ctx.beginPath();
-        ctx.arc(baseX[i], baseY[i], DOT_RADIUS, 0, Math.PI * 2);
-        ctx.fill();
+        const px = baseX[i];
+        const py = baseY[i];
+        ctx.moveTo(px + DOT_RADIUS, py);
+        ctx.arc(px, py, DOT_RADIUS, 0, Math.PI * 2);
       }
+      ctx.fill();
     };
 
     const drawCrosshair = (accentRgb: string, alpha: number) => {
@@ -235,37 +253,91 @@ export default function InteractiveGridCanvas({
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
+      lastTimestamp = null;
     };
 
-    const stepFrame = () => {
+    const needsActiveLoop = () =>
+      isAmbientMode() ||
+      pointer.active ||
+      touchRipple.strength > 0.01 ||
+      pointer.crosshairAlpha >= 0.005;
+
+    const stepFrame = (timestamp: number) => {
       rafId = null;
 
       if (!isVisible || !isDocumentVisible || width <= 0 || height <= 0) {
+        lastTimestamp = null;
         return;
       }
 
       if (isStaticMode()) {
+        lastTimestamp = null;
         drawStaticFrame();
         return;
       }
+
+      const dt =
+        lastTimestamp === null
+          ? 16
+          : Math.min(Math.max(timestamp - lastTimestamp, 0), 50);
+      lastTimestamp = timestamp;
+      ambientTime += dt * 0.001;
+
+      frameCount++;
+      (canvas as HTMLCanvasElement & { __frameCount?: number }).__frameCount =
+        frameCount;
 
       ctx.clearRect(0, 0, width, height);
 
       const { dotRgb, accentRgb } = getPalette();
       const { count, baseX, baseY, x, y, vx, vy } = buffers;
       const pointerActive = pointer.active;
+      const ambientActive = isAmbientMode();
 
-      if (pointerActive) {
+      if (touchRipple.active) {
+        touchRipple.strength += (1 - touchRipple.strength) * 0.35;
+      } else {
+        touchRipple.strength *= 0.9;
+        if (touchRipple.strength < 0.01) {
+          touchRipple.strength = 0;
+        }
+      }
+
+      if (pointerActive || touchRipple.active) {
         pointer.cx += (pointer.px - pointer.cx) * 0.28;
         pointer.cy += (pointer.py - pointer.cy) * 0.28;
-        pointer.crosshairAlpha += (1 - pointer.crosshairAlpha) * 0.2;
+        pointer.crosshairAlpha += (1 - pointer.crosshairAlpha) * 0.22;
       } else {
-        pointer.crosshairAlpha += (0 - pointer.crosshairAlpha) * 0.14;
+        pointer.crosshairAlpha += (0 - pointer.crosshairAlpha) * 0.1;
       }
+
+      const waveX = ambientActive
+        ? width *
+          (0.5 +
+            0.36 * Math.sin(ambientTime * 0.55) +
+            0.1 * Math.cos(ambientTime * 0.27))
+        : 0;
+      const waveY = ambientActive
+        ? height *
+          (0.5 +
+            0.32 * Math.cos(ambientTime * 0.43) +
+            0.1 * Math.sin(ambientTime * 0.61))
+        : 0;
+
+      const interactActive = pointerActive || touchRipple.strength > 0.01;
+      const interactX = pointerActive ? pointer.px : touchRipple.px;
+      const interactY = pointerActive ? pointer.py : touchRipple.py;
+      const interactStrength = pointerActive ? 1 : touchRipple.strength;
 
       let maxMotion = 0;
       const baseStyle = `rgba(${dotRgb}, 0.12)`;
-      ctx.fillStyle = baseStyle;
+
+      // Batch base-opacity dots into one path for 60fps mobile canvas rendering
+      ctx.beginPath();
+
+      const highlightedX: number[] = [];
+      const highlightedY: number[] = [];
+      const highlightedProx: number[] = [];
 
       for (let i = 0; i < count; i++) {
         const bx = baseX[i];
@@ -274,18 +346,41 @@ export default function InteractiveGridCanvas({
         let targetY = by;
         let proximity = 0;
 
-        if (pointerActive) {
-          const dx = bx - pointer.px;
-          const dy = by - pointer.py;
+        if (ambientActive) {
+          const phase = bx * 0.018 + by * 0.014 - ambientTime * 1.45;
+          targetX += Math.cos(phase) * 1.6;
+          targetY += Math.sin(phase) * 1.6;
+
+          const adx = bx - waveX;
+          const ady = by - waveY;
+          const aDistSq = adx * adx + ady * ady;
+          if (aDistSq < AMBIENT_RADIUS_SQ && aDistSq > 0.0001) {
+            const aDist = Math.sqrt(aDistSq);
+            const at = 1 - aDist / AMBIENT_RADIUS;
+            const aPush = at * at * AMBIENT_PUSH;
+            targetX += (adx / aDist) * aPush;
+            targetY += (ady / aDist) * aPush;
+            if (at * 0.65 > proximity) {
+              proximity = at * 0.65;
+            }
+          }
+        }
+
+        if (interactActive) {
+          const dx = bx - interactX;
+          const dy = by - interactY;
           const distSq = dx * dx + dy * dy;
 
           if (distSq < INFLUENCE_RADIUS_SQ && distSq > 0.0001) {
             const dist = Math.sqrt(distSq);
             const t = 1 - dist / INFLUENCE_RADIUS;
-            const push = t * t * MAX_PUSH;
-            targetX = bx + (dx / dist) * push;
-            targetY = by + (dy / dist) * push;
-            proximity = t;
+            const push = t * t * MAX_PUSH * interactStrength;
+            targetX += (dx / dist) * push;
+            targetY += (dy / dist) * push;
+            const p = t * interactStrength;
+            if (p > proximity) {
+              proximity = p;
+            }
           }
         }
 
@@ -309,17 +404,24 @@ export default function InteractiveGridCanvas({
         }
 
         if (proximity > 0.02) {
-          const alpha = (0.12 + proximity * 0.2).toFixed(3);
-          ctx.fillStyle = `rgba(${dotRgb}, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(nextX, nextY, DOT_RADIUS, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = baseStyle;
+          highlightedX.push(nextX);
+          highlightedY.push(nextY);
+          highlightedProx.push(proximity);
         } else {
-          ctx.beginPath();
+          ctx.moveTo(nextX + DOT_RADIUS, nextY);
           ctx.arc(nextX, nextY, DOT_RADIUS, 0, Math.PI * 2);
-          ctx.fill();
         }
+      }
+
+      ctx.fillStyle = baseStyle;
+      ctx.fill();
+
+      for (let j = 0; j < highlightedX.length; j++) {
+        const alpha = (0.12 + highlightedProx[j] * 0.22).toFixed(3);
+        ctx.fillStyle = `rgba(${dotRgb}, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(highlightedX[j], highlightedY[j], DOT_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       if (pointer.crosshairAlpha > 0.005) {
@@ -327,13 +429,16 @@ export default function InteractiveGridCanvas({
       }
 
       const needsMoreFrames =
+        ambientActive ||
         pointerActive ||
+        touchRipple.strength > 0.01 ||
         pointer.crosshairAlpha >= 0.005 ||
         maxMotion >= SETTLE_EPSILON;
 
       if (needsMoreFrames) {
         rafId = window.requestAnimationFrame(stepFrame);
       } else {
+        lastTimestamp = null;
         pointer.crosshairAlpha = 0;
         for (let i = 0; i < count; i++) {
           x[i] = baseX[i];
@@ -382,7 +487,7 @@ export default function InteractiveGridCanvas({
 
       buffers = buildGridBuffers(width, height);
       drawStaticFrame();
-      if (pointer.active && !isStaticMode()) {
+      if (!isStaticMode() && needsActiveLoop()) {
         startLoop();
       }
     };
@@ -399,8 +504,10 @@ export default function InteractiveGridCanvas({
         }
         pointer.active = false;
         pointer.crosshairAlpha = 0;
+        touchRipple.active = false;
+        touchRipple.strength = 0;
         drawStaticFrame();
-      } else if (pointer.active || pointer.crosshairAlpha > 0.005) {
+      } else if (needsActiveLoop()) {
         startLoop();
       } else {
         drawStaticFrame();
@@ -427,7 +534,47 @@ export default function InteractiveGridCanvas({
     const handlePointerLeave = () => {
       pointer.active = false;
       pointer.initialized = false;
-      if (!isStaticMode() && pointer.crosshairAlpha > 0.005) {
+      if (!isStaticMode() && needsActiveLoop()) {
+        startLoop();
+      }
+    };
+
+    const applyTouchPoint = (touch: Touch, snapCrosshair: boolean) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = touch.clientX - rect.left;
+      const py = touch.clientY - rect.top;
+
+      isTouchDevice = true;
+      touchRipple.active = true;
+      touchRipple.px = px;
+      touchRipple.py = py;
+      touchRipple.strength = 1;
+
+      pointer.px = px;
+      pointer.py = py;
+      if (snapCrosshair || !pointer.initialized) {
+        pointer.cx = px;
+        pointer.cy = py;
+        pointer.initialized = true;
+        pointer.crosshairAlpha = Math.max(pointer.crosshairAlpha, 0.65);
+      }
+      startLoop();
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (isStaticMode() || event.touches.length === 0) return;
+      applyTouchPoint(event.touches[0], true);
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (isStaticMode() || event.touches.length === 0) return;
+      applyTouchPoint(event.touches[0], false);
+    };
+
+    const handleTouchEnd = () => {
+      touchRipple.active = false;
+      pointer.initialized = false;
+      if (!isStaticMode() && needsActiveLoop()) {
         startLoop();
       }
     };
@@ -436,13 +583,13 @@ export default function InteractiveGridCanvas({
       isDocumentVisible = !document.hidden;
       if (!isDocumentVisible) {
         stopLoop();
-      } else if (pointer.active || pointer.crosshairAlpha > 0.005) {
+      } else if (!isStaticMode() && needsActiveLoop()) {
         startLoop();
       }
     };
 
     const handleTouchQueryChange = (event: MediaQueryListEvent) => {
-      isTouchOnly = event.matches;
+      isTouchDevice = event.matches;
       redrawRef.current?.();
     };
 
@@ -460,7 +607,7 @@ export default function InteractiveGridCanvas({
           stopLoop();
         } else if (isStaticMode()) {
           drawStaticFrame();
-        } else if (pointer.active || pointer.crosshairAlpha > 0.005) {
+        } else if (needsActiveLoop()) {
           startLoop();
         } else {
           drawStaticFrame();
@@ -476,8 +623,20 @@ export default function InteractiveGridCanvas({
     container.addEventListener("pointerleave", handlePointerLeave, {
       passive: true,
     });
+    container.addEventListener("touchstart", handleTouchStart, {
+      passive: true,
+    });
+    container.addEventListener("touchmove", handleTouchMove, {
+      passive: true,
+    });
+    container.addEventListener("touchend", handleTouchEnd, {
+      passive: true,
+    });
+    container.addEventListener("touchcancel", handleTouchEnd, {
+      passive: true,
+    });
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    touchOnlyQuery?.addEventListener("change", handleTouchQueryChange);
+    touchQuery?.addEventListener("change", handleTouchQueryChange);
 
     updateSize();
 
@@ -488,8 +647,12 @@ export default function InteractiveGridCanvas({
       intersectionObserver.disconnect();
       container.removeEventListener("pointermove", handlePointerMove);
       container.removeEventListener("pointerleave", handlePointerLeave);
+      container.removeEventListener("touchstart", handleTouchStart);
+      container.removeEventListener("touchmove", handleTouchMove);
+      container.removeEventListener("touchend", handleTouchEnd);
+      container.removeEventListener("touchcancel", handleTouchEnd);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      touchOnlyQuery?.removeEventListener("change", handleTouchQueryChange);
+      touchQuery?.removeEventListener("change", handleTouchQueryChange);
     };
   }, [containerRef]);
 

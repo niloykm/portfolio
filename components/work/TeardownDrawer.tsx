@@ -34,6 +34,7 @@ export default function TeardownDrawer({
   const shouldReduceMotion = useReducedMotion();
   const { stop, start } = useSmoothScroll();
   const [mounted, setMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const drawerRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -47,7 +48,15 @@ export default function TeardownDrawer({
 
   useEffect(() => {
     setMounted(true);
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
+
+  const reduceMotion = mounted && Boolean(shouldReduceMotion);
 
   // Capture trigger focus, lock body/Lenis scroll, handle Escape & Tab focus trap, and restore focus on close.
   useEffect(() => {
@@ -142,7 +151,7 @@ export default function TeardownDrawer({
   return createPortal(
     <AnimatePresence>
       {project && (
-        <div className="fixed inset-0 z-[70] flex justify-end">
+        <div className="fixed inset-0 z-[70] flex items-end sm:items-stretch sm:justify-end">
           {/* Solid Matte Scrim */}
           <motion.div
             aria-hidden="true"
@@ -151,54 +160,79 @@ export default function TeardownDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={
-              shouldReduceMotion
+              reduceMotion
                 ? { duration: 0 }
                 : { duration: 0.36, ease: EASE_EDITORIAL }
             }
             className="fixed inset-0 bg-[var(--scrim)]"
           />
 
-          {/* Right-Anchored Technical Teardown Sheet */}
+          {/* Bottom-Sheet (Mobile < 640px) / Right-Anchored Sheet (Desktop >= 640px) */}
           <motion.aside
             ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="teardown-drawer-title"
-            initial={shouldReduceMotion ? { opacity: 0 } : { x: "100%" }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { x: "0%" }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { x: "100%" }}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : { duration: 0.52, ease: EASE_EDITORIAL }
+            data-drawer-mode={isMobile ? "bottom-sheet" : "side-sheet"}
+            initial={
+              reduceMotion
+                ? { opacity: 0 }
+                : isMobile
+                ? { y: "100%", x: 0 }
+                : { x: "100%", y: 0 }
             }
-            className="relative z-10 w-full sm:max-w-[560px] h-[100dvh] bg-[var(--bg-surface)] text-[var(--ink-primary)] border-l-0 sm:border-l border-[var(--border-hairline)] flex flex-col overflow-hidden"
+            animate={
+              reduceMotion
+                ? { opacity: 1 }
+                : { x: "0%", y: "0%" }
+            }
+            exit={
+              reduceMotion
+                ? { opacity: 0 }
+                : isMobile
+                ? { y: "100%", x: 0 }
+                : { x: "100%", y: 0 }
+            }
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: isMobile ? 0.48 : 0.52, ease: EASE_EDITORIAL }
+            }
+            className="relative z-10 w-full sm:max-w-[560px] h-[92dvh] max-h-[92dvh] sm:h-[100dvh] sm:max-h-none bg-[var(--bg-surface)] text-[var(--ink-primary)] border-t sm:border-t-0 sm:border-l border-[var(--border-strong)] sm:border-[var(--border-hairline)] flex flex-col overflow-hidden will-change-transform"
           >
             {/* Top Sticky Header Bar */}
-            <div className="px-4 sm:px-6 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3 shrink-0 bg-[var(--bg-surface)]">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="font-mono text-[12px] text-[var(--accent)] tabular-nums shrink-0">
-                  {projectNumber}
-                </span>
-                <span className="font-display font-semibold text-[0.9375rem] sm:text-base text-[var(--ink-primary)] truncate">
-                  {project.title}
-                </span>
-                <span className="hidden sm:inline font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] truncate">
-                  / {project.category}
-                </span>
-              </div>
+            <div className="border-b border-[var(--border-hairline)] shrink-0 bg-[var(--bg-surface)]">
+              <div
+                aria-hidden="true"
+                className="sm:hidden mx-auto mt-2.5 mb-0.5 h-[2px] w-10 bg-[var(--border-strong)] opacity-35"
+              />
+              <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="font-mono text-[12px] text-[var(--accent)] tabular-nums shrink-0">
+                    {projectNumber}
+                  </span>
+                  <span className="font-display font-semibold text-[0.9375rem] sm:text-base text-[var(--ink-primary)] truncate">
+                    {project.title}
+                  </span>
+                  <span className="hidden sm:inline font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] truncate">
+                    / {project.category}
+                  </span>
+                </div>
 
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={onClose}
-                aria-label="Close technical teardown"
-                className="min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] shrink-0"
-              >
-                <span className="sm:hidden">CLOSE</span>
-                <span className="hidden sm:inline">ESC</span>
-                <X className="w-4 h-4 shrink-0" strokeWidth={1.25} aria-hidden="true" />
-              </button>
+                <motion.button
+                  ref={closeButtonRef}
+                  type="button"
+                  whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: 0.12 }}
+                  onClick={onClose}
+                  aria-label="Close technical teardown"
+                  className="min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] transition-[background-color,border-color,color] duration-200 font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] shrink-0"
+                >
+                  <span className="sm:hidden">CLOSE</span>
+                  <span className="hidden sm:inline">ESC</span>
+                  <X className="w-4 h-4 shrink-0" strokeWidth={1.25} aria-hidden="true" />
+                </motion.button>
+              </div>
             </div>
 
             {/* Scrollable Body */}
@@ -237,7 +271,17 @@ export default function TeardownDrawer({
 
               {/* 4 Structured 1px-Ruled Sections */}
               <div className="divide-y divide-[var(--border-hairline)]">
-                <section className="px-6 py-6">
+                <motion.section
+                  data-teardown-section="01"
+                  initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.4, delay: 0.16, ease: EASE_EDITORIAL }
+                  }
+                  className="px-6 py-6 will-change-transform"
+                >
                   <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mb-3">
                     01 Architecture
                   </h3>
@@ -249,9 +293,19 @@ export default function TeardownDrawer({
                       {project.teardown.problemSolved}
                     </p>
                   )}
-                </section>
+                </motion.section>
 
-                <section className="px-6 py-6">
+                <motion.section
+                  data-teardown-section="02"
+                  initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.4, delay: 0.22, ease: EASE_EDITORIAL }
+                  }
+                  className="px-6 py-6 will-change-transform"
+                >
                   <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mb-3">
                     02 Key Engineering Decisions
                   </h3>
@@ -271,35 +325,57 @@ export default function TeardownDrawer({
                       </li>
                     ))}
                   </ul>
-                </section>
+                </motion.section>
 
-                <section className="px-6 py-6">
+                <motion.section
+                  data-teardown-section="03"
+                  initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.4, delay: 0.28, ease: EASE_EDITORIAL }
+                  }
+                  className="px-6 py-6 will-change-transform"
+                >
                   <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mb-3">
                     03 Measurable Outcome
                   </h3>
                   <p className="text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
                     {project.teardown.performanceChallenges}
                   </p>
-                </section>
+                </motion.section>
 
-                <section className="px-6 py-6">
+                <motion.section
+                  data-teardown-section="04"
+                  initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.4, delay: 0.34, ease: EASE_EDITORIAL }
+                  }
+                  className="px-6 py-6 will-change-transform"
+                >
                   <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mb-3">
                     04 Stack Specification
                   </h3>
                   <p className="font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.7] text-[var(--ink-primary)] tabular-nums">
                     {stackLine}
                   </p>
-                </section>
+                </motion.section>
               </div>
             </div>
 
             {/* Bottom CTA Bar (Visit Live Deployment only — zero GitHub/source links) */}
             <div className="px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-paper)] shrink-0">
-              <a
+              <motion.a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full min-h-[48px] px-5 py-3 inline-flex items-center justify-between bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.12 }}
+                className="w-full min-h-[48px] px-5 py-3 inline-flex items-center justify-between bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] transition-colors duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 <span>Visit Live Deployment</span>
                 <ArrowUpRight
@@ -307,7 +383,7 @@ export default function TeardownDrawer({
                   strokeWidth={1.25}
                   aria-hidden="true"
                 />
-              </a>
+              </motion.a>
             </div>
           </motion.aside>
         </div>

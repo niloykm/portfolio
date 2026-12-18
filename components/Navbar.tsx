@@ -38,15 +38,21 @@ const TRACKED_SECTION_IDS = ["work", "about", "services", "contact"] as const;
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
   const { mounted, timeString } = useDhakaTime();
   const { scrollTo } = useSmoothScroll();
   const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 220,
     damping: 32,
     restDelta: 0.001,
   });
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   useEffect(() => {
     const visibleEntries = new Map<string, IntersectionObserverEntry>();
@@ -271,8 +277,10 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Drawer Trigger */}
-          <button
+          <motion.button
             type="button"
+            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.14 }}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-panel"
@@ -288,39 +296,75 @@ export default function Navbar() {
             ) : (
               <Menu className="w-4 h-4" strokeWidth={1.25} aria-hidden="true" />
             )}
-          </button>
+          </motion.button>
         </div>
       </div>
 
-      {/* Mobile Architectural Navigation Panel */}
+      {/* Mobile Architectural Navigation Curtain */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.nav
             id="mobile-nav-panel"
+            data-nav-curtain="true"
             aria-label="Mobile navigation"
             initial={
-              shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }
+              reduceMotion
+                ? { opacity: 0 }
+                : { clipPath: "inset(0% 0% 100% 0%)" }
             }
-            animate={{ opacity: 1, y: 0 }}
+            animate={
+              reduceMotion
+                ? { opacity: 1 }
+                : { clipPath: "inset(0% 0% 0% 0%)" }
+            }
             exit={
-              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
+              reduceMotion
+                ? { opacity: 0 }
+                : { clipPath: "inset(0% 0% 100% 0%)" }
             }
-            transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
-            className="lg:hidden bg-[var(--bg-paper)] border-b border-[var(--border-hairline)]"
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: 0.45, ease: EASE_EDITORIAL }
+            }
+            className="lg:hidden bg-[var(--bg-paper)] border-b border-[var(--border-hairline)] overflow-hidden will-change-[clip-path]"
           >
             <div className="max-w-[1440px] mx-auto px-5 md:px-10">
               <ul className="divide-y divide-[var(--border-hairline)]">
-                {NAV_ITEMS.map((item) => {
+                {NAV_ITEMS.map((item, idx) => {
                   const isActive = activeSection === item.sectionId;
                   return (
-                    <li key={item.href}>
-                      <a
+                    <li key={item.href} className="overflow-hidden">
+                      <motion.a
                         href={item.href}
+                        initial={reduceMotion ? { y: "0%" } : { y: "100%" }}
+                        animate={{ y: "0%" }}
+                        exit={
+                          reduceMotion
+                            ? { y: "0%" }
+                            : {
+                                y: "100%",
+                                transition: {
+                                  duration: 0.2,
+                                  ease: EASE_EDITORIAL,
+                                },
+                              }
+                        }
+                        transition={
+                          reduceMotion
+                            ? { duration: 0 }
+                            : {
+                                duration: 0.38,
+                                delay: 0.06 + idx * 0.05,
+                                ease: EASE_EDITORIAL,
+                              }
+                        }
+                        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                         onClick={(e) =>
                           handleAnchorClick(e, item.href, item.sectionId)
                         }
                         aria-current={isActive ? "page" : undefined}
-                        className={`min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] ${
+                        className={`min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] will-change-transform origin-left ${
                           isActive
                             ? "text-[var(--ink-primary)]"
                             : "text-[var(--ink-secondary)]"
@@ -337,7 +381,7 @@ export default function Navbar() {
                           strokeWidth={1.25}
                           aria-hidden="true"
                         />
-                      </a>
+                      </motion.a>
                     </li>
                   );
                 })}
@@ -351,13 +395,36 @@ export default function Navbar() {
                   <span>THEME</span>
                   <ThemeToggle variant="mobile" />
                 </li>
-                <li>
-                  <a
+                <li className="overflow-hidden">
+                  <motion.a
                     href="/niloy.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
+                    initial={reduceMotion ? { y: "0%" } : { y: "100%" }}
+                    animate={{ y: "0%" }}
+                    exit={
+                      reduceMotion
+                        ? { y: "0%" }
+                        : {
+                            y: "100%",
+                            transition: {
+                              duration: 0.2,
+                              ease: EASE_EDITORIAL,
+                            },
+                          }
+                    }
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : {
+                            duration: 0.38,
+                            delay: 0.06 + NAV_ITEMS.length * 0.05,
+                            ease: EASE_EDITORIAL,
+                          }
+                    }
+                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)]"
+                    className="min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] will-change-transform origin-left"
                   >
                     <span>RESUME PDF</span>
                     <ArrowUpRight
@@ -365,7 +432,7 @@ export default function Navbar() {
                       strokeWidth={1.25}
                       aria-hidden="true"
                     />
-                  </a>
+                  </motion.a>
                 </li>
               </ul>
             </div>
