@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { MICRO_TRANSITION } from "@/lib/motion";
+import { motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
+import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
 
 let hasMountedOnce = false;
 
@@ -22,7 +22,11 @@ export default function Template({ children }) {
         hasMountedOnce && !shouldReduceMotion ? { opacity: 0, y: 6 } : false
       }
       animate={{ opacity: 1, y: 0 }}
-      transition={MICRO_TRANSITION}
+      transition={
+        shouldReduceMotion
+          ? { duration: 0 }
+          : { duration: DURATION.fast, ease: EASE_EDITORIAL }
+      }
     >
       {children}
     </motion.div>

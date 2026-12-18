@@ -1,71 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Home } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  HERO_TRANSITION,
-  TACTILE_HOVER,
-  TACTILE_SPRING,
-  TACTILE_TAP,
-} from "@/lib/motion";
+import { ArrowLeft } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
 
 export default function NotFound() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-6 relative overflow-hidden font-sans structural-grid">
+    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)] flex items-center justify-center px-5 py-12 font-sans">
       <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 1, y: 8 }}
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={HERO_TRANSITION}
-        className="relative z-10 max-w-lg w-full space-y-6"
+        transition={
+          shouldReduceMotion
+            ? { duration: 0 }
+            : { duration: DURATION.fast, ease: EASE_EDITORIAL }
+        }
+        className="max-w-lg w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 md:p-10"
       >
-        <div className="rounded-lg overflow-hidden bg-zinc-900/70 border border-neutral-800 p-6 text-left font-mono text-xs sm:text-sm">
-          <div className="flex items-center justify-between pb-4 mb-4 border-b border-neutral-800 text-zinc-400">
-            <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
-              <div className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
-              <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              <span className="ml-2 text-xs font-semibold text-zinc-200">
-                error.log
-              </span>
-            </div>
-            <span className="text-[11px] text-rose-400 font-bold tabular-nums">
-              STATUS: 404
-            </span>
-          </div>
-
-          <div className="space-y-2 text-zinc-300">
-            <p className="text-emerald-400">❯ ping requested_route</p>
-            <p className="text-rose-400 pl-4">
-              HTTP 404: Resource not found on server.
-            </p>
-            <p className="text-zinc-400 pl-4">
-              The route you requested does not exist or has been relocated.
-            </p>
-            <p className="text-emerald-400 pt-2">❯ resolve_navigation()</p>
-            <p className="text-zinc-200 pl-4">
-              Redirect recommendation: Return to root index.
-            </p>
-          </div>
+        <div className="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em]">
+          <span className="text-[var(--ink-muted)]">STATUS / 404</span>
+          <span className="text-[var(--accent)]">NOT FOUND</span>
         </div>
 
-        <div className="flex justify-center">
-          <motion.div
-            whileHover={shouldReduceMotion ? undefined : TACTILE_HOVER}
-            whileTap={shouldReduceMotion ? undefined : TACTILE_TAP}
-            transition={TACTILE_SPRING}
+        <h1 className="mt-6 editorial-h2 font-normal text-[var(--ink-primary)]">
+          Route Not Found
+        </h1>
+
+        <p className="mt-4 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
+          The page you requested does not exist or has been moved within the
+          portfolio index.
+        </p>
+
+        <div className="mt-8 pt-6 border-t border-[var(--border-hairline)]">
+          <Link
+            href="/"
+            className="min-h-[44px] px-5 py-2.5 inline-flex items-center gap-2.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            <Link
-              href="/"
-              className="group inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-mono font-semibold rounded-md transition-colors duration-150 ease-out text-xs sm:text-sm"
-            >
-              <Home className="w-4 h-4" />
-              <span>Return to Portfolio</span>
-              <ArrowLeft className="w-4 h-4 rotate-180 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
-            </Link>
-          </motion.div>
+            <ArrowLeft
+              className="w-3.5 h-3.5 shrink-0"
+              strokeWidth={1.25}
+              aria-hidden="true"
+            />
+            <span>Return to Portfolio</span>
+          </Link>
         </div>
       </motion.div>
     </div>

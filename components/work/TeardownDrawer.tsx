@@ -143,7 +143,7 @@ export default function TeardownDrawer({
     <AnimatePresence>
       {project && (
         <div className="fixed inset-0 z-[70] flex justify-end">
-          {/* Solid Matte Scrim (zero backdrop-blur) */}
+          {/* Solid Matte Scrim */}
           <motion.div
             aria-hidden="true"
             onClick={onClose}

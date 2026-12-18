@@ -533,7 +533,7 @@ export default function AdminPage() {
           className="fixed bottom-6 right-6 z-50 max-w-sm"
         >
           <div
-            className={`px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 border bg-white dark:bg-[#111114] ${
+            className={`px-4 py-3 flex items-center gap-3 border bg-white dark:bg-[#111114] ${
               statusMessage.type === "success"
                 ? "text-emerald-700 dark:text-emerald-400 border-emerald-500/40"
                 : statusMessage.type === "error"
