@@ -12,6 +12,7 @@ import {
 import { useDhakaTime } from "@/lib/useDhakaTime";
 import { EASE_EDITORIAL } from "@/lib/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import PortfolioLogo from "@/components/PortfolioLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 
 interface NavItem {
@@ -183,13 +184,9 @@ export default function Navbar() {
         <a
           href="#top"
           onClick={(e) => handleAnchorClick(e, "#top")}
-          className="min-h-[44px] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-200 inline-flex items-center gap-2 shrink-0"
+          className="min-h-[44px] hover:opacity-85 transition-opacity duration-200 inline-flex items-center shrink-0"
         >
-          <span
-            className="inline-block h-1.5 w-1.5 bg-[var(--accent)]"
-            aria-hidden="true"
-          />
-          <span>NILOY.KM</span>
+          <PortfolioLogo size={24} showWordmark />
         </a>
 
         {/* Primary Index Navigation (Desktop) */}

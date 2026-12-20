@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
+import PortfolioLogo from "@/components/PortfolioLogo";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 
 const CONTACT_EMAIL = "niloykumarmohonta@gmail.com";
@@ -620,9 +621,12 @@ export function ColophonFooter() {
       className="bg-[var(--bg-paper)] text-[var(--ink-primary)] border-t border-[var(--border-hairline)]"
     >
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
-          © 2026 Niloy Kumar Mohonta · Dhaka, Bangladesh
-        </p>
+        <div className="flex items-center gap-2.5">
+          <PortfolioLogo size={18} />
+          <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
+            © 2026 Niloy Kumar Mohonta · Dhaka, Bangladesh
+          </p>
+        </div>
 
         <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
           Built with Next.js, TypeScript &amp; Tailwind CSS

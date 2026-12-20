@@ -2,9 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import {
-  Lock,
   ArrowRight,
-  LayoutDashboard,
   Plus,
   Edit2,
   Trash2,
@@ -16,6 +14,7 @@ import {
   Info,
 } from "lucide-react";
 import Link from "next/link";
+import PortfolioLogo from "@/components/PortfolioLogo";
 
 const EMPTY_PROJECT_FORM = {
   title: "",
@@ -416,8 +415,8 @@ export default function AdminPage() {
 
           <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
             <div className="mb-6 pb-5 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="inline-flex p-2.5 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-emerald-700 dark:text-emerald-400 mb-4">
-                <Lock className="w-5 h-5" />
+              <div className="inline-flex mb-4">
+                <PortfolioLogo size={32} />
               </div>
               <h1 className="text-xl font-bold text-zinc-950 dark:text-zinc-50 tracking-tight">
                 Portfolio Admin Gateway
@@ -478,8 +477,8 @@ export default function AdminPage() {
       <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-[#09090b]/95 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 rounded-md bg-zinc-100 dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 text-emerald-700 dark:text-emerald-400 flex-shrink-0">
-              <LayoutDashboard className="w-4 h-4" />
+            <div className="flex-shrink-0">
+              <PortfolioLogo size={28} />
             </div>
             <div className="min-w-0">
               <h1 className="font-bold tracking-tight text-sm sm:text-base text-zinc-950 dark:text-zinc-50 truncate">

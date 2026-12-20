@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <style>
+    .bg { fill: #F4F3EF; }
+    .ink { fill: #111111; }
+    .acc { fill: #C83E2B; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0C0C0C; }
+      .ink { fill: #F4F3EF; }
+      .acc { fill: #FF3B00; }
+    }
+  </style>
+  <rect width="32" height="32" rx="6" class="bg" />
+  <g transform="translate(2.56 2.56) scale(0.84)">
+    <path d="M4 4 H10 L28 28 H20.5 L10 14 V28 H4 Z" class="ink" />
+    <path d="M22 4 H28 V22 L22 14 Z" class="acc" />
+  </g>
+</svg>
