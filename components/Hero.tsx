@@ -25,7 +25,6 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
   const { mounted, timeString } = useDhakaTime();
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const coordRef = useRef<HTMLSpanElement | null>(null);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [copied, setCopied] = useState(false);
@@ -43,37 +42,6 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
 
   useEffect(() => {
     setHasMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || !coordRef.current) return;
-      const rect = section.getBoundingClientRect();
-      const x = Math.max(0, Math.round(event.clientX - rect.left));
-      const y = Math.max(0, Math.round(event.clientY - rect.top));
-      coordRef.current.textContent = `X: ${String(x).padStart(4, "0")} / Y: ${String(y).padStart(4, "0")}`;
-    };
-
-    const handlePointerLeave = () => {
-      if (coordRef.current) {
-        coordRef.current.textContent = "X: 0000 / Y: 0000";
-      }
-    };
-
-    section.addEventListener("pointermove", handlePointerMove, {
-      passive: true,
-    });
-    section.addEventListener("pointerleave", handlePointerLeave, {
-      passive: true,
-    });
-
-    return () => {
-      section.removeEventListener("pointermove", handlePointerMove);
-      section.removeEventListener("pointerleave", handlePointerLeave);
-    };
   }, []);
 
   useEffect(() => {
@@ -138,7 +106,7 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
       id="top"
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative overflow-x-hidden overflow-y-hidden bg-[var(--bg-paper)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)] min-h-[calc(100svh-56px)] flex flex-col"
+      className="relative overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)] min-h-[calc(100svh-56px)] flex flex-col"
     >
       {/* 60fps Architectural Coordinate Matrix Background */}
       <InteractiveGridCanvas containerRef={sectionRef} className="z-0" />
@@ -171,14 +139,6 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
             >
               DHAKA · {mounted && timeString ? timeString : "--:--:-- --"} GMT+6
             </span>
-
-            <span
-              ref={coordRef}
-              aria-hidden="true"
-              className="hidden lg:inline-flex items-center text-[var(--ink-muted)] pl-5 border-l border-[var(--border-hairline)] min-w-[172px] justify-end"
-            >
-              X: 0000 / Y: 0000
-            </span>
           </div>
         </div>
 
@@ -186,7 +146,7 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
         <div className="my-auto py-4 md:py-6">
           <h1
             id="hero-heading"
-            className="font-display font-bold uppercase text-[clamp(3.25rem,9.5vw,9rem)] leading-[0.88] tracking-[-0.045em] text-[var(--ink-primary)]"
+            className="font-display font-bold uppercase text-[clamp(2.5rem,9.5vw,9rem)] leading-[0.88] tracking-[-0.045em] text-[var(--ink-primary)]"
           >
             <motion.span
               data-hero-line="1"

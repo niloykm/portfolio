@@ -37,7 +37,9 @@ export default function PortfolioLogo({
     <span className={`inline-flex items-center gap-2 shrink-0 ${className}`.trim()}>
       {mark}
       <span className="font-display text-[15px] font-bold tracking-[-0.03em] leading-none text-[var(--ink-primary)] whitespace-nowrap">
-        NILOY<span className="text-[var(--accent)]">.KM</span>
+        <span className="text-brand-nil">NIL</span>
+        <span className="text-[var(--ink-primary)]">OY</span>
+        <span className="text-[var(--accent)]">.KM</span>
       </span>
     </span>
   );

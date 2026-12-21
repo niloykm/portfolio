@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import {
   AnimatePresence,
@@ -39,7 +39,9 @@ const TRACKED_SECTION_IDS = ["work", "about", "services", "contact"] as const;
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [curtainSettled, setCurtainSettled] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
+  const curtainRef = useRef<HTMLElement | null>(null);
   const { mounted, timeString } = useDhakaTime();
   const { scrollTo } = useSmoothScroll();
   const shouldReduceMotion = useReducedMotion();
@@ -136,14 +138,68 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen) {
+      setCurtainSettled(false);
+      return;
+    }
+
+    const mq =
+      typeof window !== "undefined" && window.matchMedia
+        ? window.matchMedia("(min-width: 1024px)")
+        : null;
+
+    const closeIfDesktop = () => {
+      if (mq?.matches || window.innerWidth >= 1024) {
+        setMobileMenuOpen(false);
+        return true;
+      }
+      return false;
+    };
+
+    const checkViewportPosition = () => {
+      if (closeIfDesktop()) return;
+      const el = curtainRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (
+        rect.top <= window.innerHeight + 60 &&
+        (rect.height > 0 || rect.bottom <= window.innerHeight + 60)
+      ) {
+        setCurtainSettled(true);
+      }
+    };
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileMenuOpen(false);
       }
     };
+
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    checkViewportPosition();
+    const rafId = window.requestAnimationFrame(checkViewportPosition);
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", checkViewportPosition, { passive: true });
+    window.addEventListener("resize", checkViewportPosition, { passive: true });
+    window.addEventListener("orientationchange", checkViewportPosition, {
+      passive: true,
+    });
+    mq?.addEventListener("change", handleMediaChange);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", checkViewportPosition);
+      window.removeEventListener("resize", checkViewportPosition);
+      window.removeEventListener("orientationchange", checkViewportPosition);
+      mq?.removeEventListener("change", handleMediaChange);
+    };
   }, [mobileMenuOpen]);
 
   const handleAnchorClick = (
@@ -286,7 +342,7 @@ export default function Navbar() {
                 ? "Close navigation menu"
                 : "Open navigation menu"
             }
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] transition-colors duration-200"
+            className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] transition-colors duration-200"
           >
             {mobileMenuOpen ? (
               <X className="w-4 h-4" strokeWidth={1.25} aria-hidden="true" />
@@ -301,8 +357,10 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.nav
+            ref={curtainRef}
             id="mobile-nav-panel"
             data-nav-curtain="true"
+            data-curtain-settled={curtainSettled ? "true" : "false"}
             aria-label="Mobile navigation"
             initial={
               reduceMotion
@@ -312,6 +370,8 @@ export default function Navbar() {
             animate={
               reduceMotion
                 ? { opacity: 1 }
+                : curtainSettled
+                ? { clipPath: "inset(0% 0% 0% 0%)" }
                 : { clipPath: "inset(0% 0% 0% 0%)" }
             }
             exit={
@@ -326,7 +386,7 @@ export default function Navbar() {
             }
             className="lg:hidden bg-[var(--bg-paper)] border-b border-[var(--border-hairline)] overflow-hidden will-change-[clip-path]"
           >
-            <div className="max-w-[1440px] mx-auto px-5 md:px-10">
+            <div className="max-w-[1440px] mx-auto px-5 md:px-10 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain">
               <ul className="divide-y divide-[var(--border-hairline)]">
                 {NAV_ITEMS.map((item, idx) => {
                   const isActive = activeSection === item.sectionId;

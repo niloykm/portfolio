@@ -178,7 +178,7 @@ export const projects: Project[] = [
     "id": "newcare",
     "slug": "newcare",
     "title": "NewCare",
-    "tagline": "RN-coordinated home care and clinical scheduling portal with a Care Cost Estimator, three-tier JWT RBAC, and atomic MongoDB slot locking.",
+    "tagline": "RN home-care portal with live Care Cost Estimator, atomic MongoDB $addToSet slot locking, and three-tier JWT RBAC.",
     "category": "Healthcare Full-Stack",
     "filterCategory": "EdTech & Health",
     "liveUrl": "https://newcare.vercel.app/",
@@ -194,13 +194,13 @@ export const projects: Project[] = [
       "JWT RBAC"
     ],
     "architectureHighlights": [
-      "Interactive Care Cost Estimator calculating hourly/weekly rates across skilled nursing, shift lengths, and Tri-State service zones",
-      "Conflict-free appointment and RN intake reservations enforced via atomic MongoDB conditional $addToSet updates",
+      "Live Care Cost Estimator calculating hourly/weekly rates across skilled nursing, shift lengths, and Tri-State service zones",
+      "Conflict-free appointment and RN intake reservations enforced via atomic MongoDB conditional $addToSet slot locking",
       "Standardized three-tier JWT RBAC guards isolating Patient, Clinician/Doctor, and Admin portals across Next.js and NestJS"
     ],
     "highlights": [
-      "Interactive Care Cost Estimator calculating hourly/weekly rates across skilled nursing, shift lengths, and Tri-State service zones",
-      "Conflict-free appointment and RN intake reservations enforced via atomic MongoDB conditional $addToSet updates",
+      "Live Care Cost Estimator calculating hourly/weekly rates across skilled nursing, shift lengths, and Tri-State service zones",
+      "Conflict-free appointment and RN intake reservations enforced via atomic MongoDB conditional $addToSet slot locking",
       "Standardized three-tier JWT RBAC guards isolating Patient, Clinician/Doctor, and Admin portals across Next.js and NestJS"
     ],
     "image": "/projects/newcare.webp",
@@ -209,10 +209,10 @@ export const projects: Project[] = [
     "bgImageName": "newcare",
     "featured": true,
     "description": "RN-Coordinated Home Care & Clinical Portal",
-    "longDescription": "Role-based home nursing and clinical appointment portal featuring an interactive Care Cost Estimator, specialist directory, concurrency-safe slot booking, standardized JWT auth guards, and longitudinal care tracking.",
+    "longDescription": "Role-based home nursing and clinical appointment portal featuring a live Care Cost Estimator, specialist directory, concurrency-safe slot booking, standardized JWT auth guards, and longitudinal care tracking.",
     "teardown": {
       "problemSolved": "Clinics, home-care coordinators, and families faced opaque care pricing, double-booked consultation slots, and disconnected medical records across roles.",
-      "architecture": "Next.js, Zustand, and Radix UI frontend paired with a modular NestJS + Mongoose backend enforcing standardized three-tier JWT RBAC guards (Admin, Doctor, Patient) and atomic $addToSet slot locking.",
+      "architecture": "Next.js, Zustand, and Radix UI frontend with a live Care Cost Estimator paired with a modular NestJS + Mongoose backend enforcing standardized three-tier JWT RBAC guards (Admin, Doctor, Patient) and atomic MongoDB $addToSet slot locking.",
       "performanceChallenges": "Prevented concurrent double-bookings under simultaneous reservations and kept specialist and estimator updates under 100ms."
     },
     "visualIdentity": {
@@ -231,7 +231,7 @@ export const projects: Project[] = [
     "id": "inventory",
     "slug": "inventory",
     "title": "Niloy Inventory",
-    "tagline": "Multi-warehouse BDT inventory ledger and ERP command center with atomic decrement locks, stock transfers, and PO replenishment.",
+    "tagline": "Next.js 15 & React 19 multi-warehouse ERP with atomic decrement locks and Recharts operational telemetry.",
     "category": "Enterprise Operations",
     "filterCategory": "Enterprise & Operations",
     "liveUrl": "https://niloyinventory.vercel.app/dashboard",
@@ -260,10 +260,10 @@ export const projects: Project[] = [
     "bgImageName": "niloyinventory",
     "featured": true,
     "description": "Enterprise Inventory & Warehouse Control System",
-    "longDescription": "Enterprise ERP and multi-warehouse BDT inventory control platform built with Next.js 15, Express, and MongoDB Atlas to manage SKU catalogs, reorder urgency, inter-warehouse stock transfers, purchase orders, and immutable audit logs.",
+    "longDescription": "Enterprise ERP and multi-warehouse BDT inventory control platform built with Next.js 15, React 19, Express, MongoDB Atlas, and Recharts operational telemetry to manage SKU catalogs, reorder urgency, inter-warehouse stock transfers, purchase orders, and immutable audit logs.",
     "teardown": {
       "problemSolved": "Warehouse teams suffered from stock discrepancies, untracked inter-warehouse transfers, and concurrency errors during simultaneous order dispatches.",
-      "architecture": "Next.js 15 & React 19 command center with Radix UI and Recharts paired with an Express.js + MongoDB Atlas API using indexed SKU ledgers and transaction-guarded mutations.",
+      "architecture": "Next.js 15 & React 19 command center with Radix UI and Recharts operational telemetry paired with an Express.js + MongoDB Atlas API using indexed SKU ledgers and atomic decrement mutations.",
       "performanceChallenges": "Optimized MongoDB aggregation pipelines for real-time SKU valuation cards, low-stock alerts, and high-density movement audit logs."
     },
     "visualIdentity": {

@@ -26,7 +26,7 @@ interface LedgerEntry {
 const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   {
     index: "01",
-    period: "2025 — PRESENT",
+    period: "11/2025 - Present",
     isCurrent: true,
     role: "Full-Stack Software Engineer",
     organization: "ScholarPASS",
@@ -37,8 +37,8 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   },
   {
     index: "02",
-    period: "2025 — 2026",
-    role: "Frontend Engineer",
+    period: "01/2026 - 08/2026",
+    role: "Frontend Engineer (Contract)",
     organization: "TripBooking.ai",
     meta: "Dhaka, Bangladesh · Travel & AI SaaS",
     summary:
@@ -47,7 +47,7 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   },
   {
     index: "03",
-    period: "2025",
+    period: "04/2025 - 08/2025",
     role: "Frontend Engineer",
     organization: "TutorsPlan",
     meta: "Dhaka, Bangladesh · EdTech SaaS",
@@ -57,7 +57,7 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   },
   {
     index: "04",
-    period: "IN PROGRESS",
+    period: "In Progress",
     role: "B.Sc. in Computer Science & Engineering (CSE)",
     organization: "Daffodil International University (DIU)",
     meta: "Dhaka, Bangladesh · Academic Foundation",

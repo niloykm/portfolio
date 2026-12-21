@@ -180,8 +180,12 @@ function KineticFilmstripSlide({
             {project.title}
           </h3>
 
-          <p className="mt-2 text-[0.9375rem] leading-[1.5] text-[var(--ink-secondary)] line-clamp-2">
+          <p className="mt-2 text-[0.9375rem] leading-[1.5] text-[var(--ink-secondary)]">
             {project.tagline}
+          </p>
+
+          <p className="mt-2.5 font-mono text-[11px] uppercase tracking-[0.06em] leading-[1.55] text-[var(--ink-muted)] tabular-nums">
+            {formatProjectStack(project.techStack)}
           </p>
         </div>
       </div>
@@ -415,27 +419,32 @@ export default function ProjectIndex({
     [rawX, rawY, springX, springY, shouldReduceMotion]
   );
 
+  const supportsHover = useCallback(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  }, []);
+
   const handleRowPointerEnter = useCallback(
     (projectId: string, event: PointerEvent<HTMLLIElement>) => {
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch" || !supportsHover()) return;
       const wasEmpty = activeFeaturedIdRef.current === null;
       setPreviewMode("pointer");
       setActiveFeaturedId(projectId);
       updatePointerPreviewPosition(event.clientX, event.clientY, wasEmpty);
     },
-    [updatePointerPreviewPosition]
+    [supportsHover, updatePointerPreviewPosition]
   );
 
   const handleRowPointerMove = useCallback(
     (projectId: string, event: PointerEvent<HTMLLIElement>) => {
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch" || !supportsHover()) return;
       if (activeFeaturedIdRef.current !== projectId) {
         setActiveFeaturedId(projectId);
       }
       setPreviewMode("pointer");
       updatePointerPreviewPosition(event.clientX, event.clientY, false);
     },
-    [updatePointerPreviewPosition]
+    [supportsHover, updatePointerPreviewPosition]
   );
 
   const handleRowFocus = useCallback(
@@ -546,6 +555,26 @@ export default function ProjectIndex({
       null
     );
   }, [filteredArchiveProjects, activeArchiveProjectId, archiveProjects]);
+
+  useEffect(() => {
+    if (!archiveExpanded) {
+      setArchiveOverflowVisible(false);
+      return;
+    }
+
+    if (shouldReduceMotion) {
+      setArchiveOverflowVisible(true);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setArchiveOverflowVisible(true);
+    }, 400);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [archiveExpanded, shouldReduceMotion]);
 
   const handleToggleArchive = useCallback(() => {
     setArchiveExpanded((prev) => {
@@ -693,8 +722,11 @@ export default function ProjectIndex({
                       <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                         {project.category}
                       </p>
-                      <p className="mt-1.5 text-[0.9375rem] leading-[1.4] text-[var(--ink-secondary)] line-clamp-1">
+                      <p className="mt-1.5 text-[0.9375rem] leading-[1.4] text-[var(--ink-secondary)] line-clamp-2">
                         {project.tagline}
+                      </p>
+                      <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] tabular-nums">
+                        {formatProjectStack(project.techStack)}
                       </p>
                     </div>
                   </motion.button>
@@ -820,36 +852,24 @@ export default function ProjectIndex({
               </span>
             </motion.button>
 
-            <AnimatePresence initial={false}>
-              {archiveExpanded && (
-                <motion.div
-                  id="archive-deployments-panel"
-                  style={{
-                    overflow: archiveOverflowVisible ? "visible" : "hidden",
-                  }}
-                  initial={
-                    shouldReduceMotion
-                      ? { opacity: 1 }
-                      : { height: 0, opacity: 0 }
-                  }
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={
-                    shouldReduceMotion
-                      ? { opacity: 0 }
-                      : { height: 0, opacity: 0 }
-                  }
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0 }
-                      : { duration: 0.48, ease: EASE_EDITORIAL }
-                  }
-                  onAnimationComplete={() => {
-                    if (archiveExpanded) {
-                      setArchiveOverflowVisible(true);
-                    }
-                  }}
-                >
-                  <div className="pt-8 md:pt-10">
+            <div
+              id="archive-deployments-panel"
+              aria-hidden={!archiveExpanded}
+              data-open={archiveExpanded ? "true" : "false"}
+              data-overflow-visible={archiveOverflowVisible ? "true" : "false"}
+              onTransitionEnd={(e) => {
+                if (
+                  archiveExpanded &&
+                  e.target === e.currentTarget &&
+                  e.propertyName === "grid-template-rows"
+                ) {
+                  setArchiveOverflowVisible(true);
+                }
+              }}
+              className="disclosure-grid"
+            >
+              <div className="disclosure-grid-inner">
+                <div className="pt-8 md:pt-10">
                     {/* Slash-Separated Category Filters */}
                     <div className="pb-6 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-4">
                       <div
@@ -958,9 +978,14 @@ export default function ProjectIndex({
                                   key={project.id}
                                   data-project-id={project.id}
                                   data-active={isActive ? "true" : "false"}
-                                  onMouseEnter={() =>
-                                    setActiveArchiveProjectId(project.id)
-                                  }
+                                  onPointerEnter={(e) => {
+                                    if (
+                                      e.pointerType !== "touch" &&
+                                      supportsHover()
+                                    ) {
+                                      setActiveArchiveProjectId(project.id);
+                                    }
+                                  }}
                                   onFocus={() =>
                                     setActiveArchiveProjectId(project.id)
                                   }
@@ -1219,10 +1244,9 @@ export default function ProjectIndex({
                         )}
                       </div>
                     )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>

@@ -5,7 +5,7 @@
 - **Primary Live URL:** `https://niloykm.vercel.app/`
 - **Verified GitHub Handle:** `niloykm` (`https://github.com/niloykm`) — note: legacy `niloydiu` profile URL returns HTTP 404; always use `https://github.com/niloykm`.
 - **Verified LinkedIn:** `https://www.linkedin.com/in/niloykumarmohonta000/`
-- **Current Role:** Full-Stack Software Engineer at ScholarPASS (2025 – Present), B.Sc. in CSE at Daffodil International University (2022 – 2026).
+- **Current Role:** Full-Stack Software Engineer at ScholarPASS (11/2025 – Present), B.Sc. in CSE at Daffodil International University (In Progress).
 
 ## Engineering & Data Integrity Rules
 1. **Single Source of Truth:** Keep `data/projects.ts` and `data/portfolio-data.json` synchronized with verified live deployments and working GitHub URLs (`github.com/niloykm/*`). Never link to 404 URLs.

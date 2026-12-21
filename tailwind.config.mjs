@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 const tailwindConfig = {
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   darkMode: ["selector", '[data-theme="dark"]'],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -23,6 +26,9 @@ const tailwindConfig = {
         accent: {
           DEFAULT: "var(--accent)",
           hover: "var(--accent-hover)",
+        },
+        brand: {
+          nil: "var(--brand-nil)",
         },
         scrim: "var(--scrim)",
       },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ArrowUpRight, X } from "lucide-react";
@@ -41,10 +41,39 @@ export default function TeardownDrawer({
   const triggerElementRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
   const onCloseRef = useRef(onClose);
+  const returnFocusToRef = useRef(returnFocusTo);
+  const stopRef = useRef(stop);
+  const startRef = useRef(start);
+  const isScrollLockedRef = useRef(false);
+  const previousBodyOverflowRef = useRef<string>("");
+
+  const isOpen = Boolean(project);
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    returnFocusToRef.current = returnFocusTo;
+  }, [returnFocusTo]);
+
+  useEffect(() => {
+    stopRef.current = stop;
+    startRef.current = start;
+  }, [stop, start]);
+
+  const unlockBodyScroll = useCallback(() => {
+    if (!isScrollLockedRef.current || typeof document === "undefined") return;
+    isScrollLockedRef.current = false;
+    const previousOverflow = previousBodyOverflowRef.current;
+    previousBodyOverflowRef.current = "";
+    if (previousOverflow) {
+      document.body.style.overflow = previousOverflow;
+    } else {
+      document.body.style.removeProperty("overflow");
+    }
+    startRef.current();
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -58,7 +87,35 @@ export default function TeardownDrawer({
 
   const reduceMotion = mounted && Boolean(shouldReduceMotion);
 
-  // Capture trigger focus, lock body/Lenis scroll, handle Escape & Tab focus trap, and restore focus on close.
+  // Lock body & Lenis scroll independently of project switches; always restore on close or unmount.
+  useEffect(() => {
+    if (!isOpen) {
+      unlockBodyScroll();
+      return;
+    }
+
+    if (!isScrollLockedRef.current && typeof document !== "undefined") {
+      const currentOverflow = document.body.style.overflow;
+      previousBodyOverflowRef.current =
+        currentOverflow === "hidden" ? "" : currentOverflow;
+      document.body.style.overflow = "hidden";
+      isScrollLockedRef.current = true;
+      stopRef.current();
+    }
+
+    return () => {
+      unlockBodyScroll();
+    };
+  }, [isOpen, unlockBodyScroll]);
+
+  // Guaranteed unmount failsafe so body scroll cannot remain locked.
+  useEffect(() => {
+    return () => {
+      unlockBodyScroll();
+    };
+  }, [unlockBodyScroll]);
+
+  // Capture trigger focus, handle Escape & Tab focus trap, and restore focus on close.
   useEffect(() => {
     if (!project) {
       if (wasOpenRef.current) {
@@ -77,15 +134,11 @@ export default function TeardownDrawer({
     if (!wasOpenRef.current) {
       wasOpenRef.current = true;
       triggerElementRef.current =
-        returnFocusTo ||
+        returnFocusToRef.current ||
         (document.activeElement instanceof HTMLElement
           ? document.activeElement
           : null);
     }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    stop();
 
     const focusTimer = window.requestAnimationFrame(() => {
       closeButtonRef.current?.focus();
@@ -134,10 +187,8 @@ export default function TeardownDrawer({
     return () => {
       window.cancelAnimationFrame(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      start();
     };
-  }, [project, returnFocusTo, stop, start]);
+  }, [project]);
 
   if (!mounted) return null;
 
@@ -248,8 +299,11 @@ export default function TeardownDrawer({
                 >
                   {project.title}
                 </h2>
-                <p className="mt-2 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
+                <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                   {project.description}
+                </p>
+                <p className="mt-2.5 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
+                  {project.tagline}
                 </p>
               </div>
 

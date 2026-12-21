@@ -469,7 +469,8 @@ export default function InteractiveGridCanvas({
 
     const updateSize = () => {
       const rect = container.getBoundingClientRect();
-      const nextW = Math.max(0, Math.floor(rect.width));
+      const viewportW = document.documentElement.clientWidth || rect.width;
+      const nextW = Math.max(0, Math.floor(Math.min(rect.width, viewportW)));
       const nextH = Math.max(0, Math.floor(rect.height));
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -515,7 +516,7 @@ export default function InteractiveGridCanvas({
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || isStaticMode()) return;
+      if (event.pointerType === "touch" || isTouchDevice || isStaticMode()) return;
       const rect = canvas.getBoundingClientRect();
       const px = event.clientX - rect.left;
       const py = event.clientY - rect.top;
@@ -660,7 +661,7 @@ export default function InteractiveGridCanvas({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`absolute inset-0 w-full h-full pointer-events-none ${className}`.trim()}
+      className={`absolute inset-0 w-full max-w-full h-full pointer-events-none ${className}`.trim()}
     />
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
@@ -142,7 +142,7 @@ export default function CapabilitiesMatrix() {
                         {item.index}
                       </span>
 
-                      <span className="font-display font-bold text-[clamp(1.375rem,2.6vw,2.25rem)] leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)] [@media(hover:hover)]:group-hover:text-[var(--accent)] transition-colors duration-200">
+                      <span className="font-display font-bold text-[clamp(1.375rem,2.6vw,2.25rem)] leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors duration-200">
                         {item.title}
                       </span>
                     </span>
@@ -172,74 +172,37 @@ export default function CapabilitiesMatrix() {
                   </motion.button>
                 </h3>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      key={panelId}
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={triggerId}
-                      className="overflow-hidden"
-                      initial={
-                        reduceMotion
-                          ? { opacity: 1 }
-                          : { height: 0, opacity: 0 }
-                      }
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={
-                        reduceMotion
-                          ? { opacity: 0 }
-                          : { height: 0, opacity: 0 }
-                      }
-                      transition={
-                        reduceMotion
-                          ? { duration: 0 }
-                          : { duration: 0.36, ease: EASE_EDITORIAL }
-                      }
-                    >
-                      <div className="pb-7 md:pb-9 pl-0 sm:pl-10 md:pl-14">
-                        <ul className="space-y-3.5 max-w-[65ch]">
-                          {item.bullets.map((bullet, idx) => (
-                            <motion.li
-                              key={idx}
-                              initial={
-                                reduceMotion
-                                  ? { opacity: 1, y: 0 }
-                                  : { opacity: 0, y: 8 }
-                              }
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={
-                                reduceMotion
-                                  ? { opacity: 0 }
-                                  : { opacity: 0, y: -4 }
-                              }
-                              transition={
-                                reduceMotion
-                                  ? { duration: 0 }
-                                  : {
-                                      duration: 0.3,
-                                      delay: 0.05 + idx * 0.04,
-                                      ease: EASE_EDITORIAL,
-                                    }
-                              }
-                              className="flex items-start gap-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] will-change-transform"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="mt-[0.68em] h-px w-3 bg-[var(--accent)] shrink-0"
-                              />
-                              <span>{bullet}</span>
-                            </motion.li>
-                          ))}
-                        </ul>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  aria-hidden={!isOpen}
+                  data-open={isOpen ? "true" : "false"}
+                  className="disclosure-grid"
+                >
+                  <div className="disclosure-grid-inner">
+                    <div className="pb-7 md:pb-9 pl-0 sm:pl-10 md:pl-14">
+                      <ul className="space-y-3.5 max-w-[65ch]">
+                        {item.bullets.map((bullet, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-[0.68em] h-px w-3 bg-[var(--accent)] shrink-0"
+                            />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
 
-                        <p className="mt-6 pt-4 border-t border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.65] text-[var(--ink-primary)] tabular-nums">
-                          {item.stack}
-                        </p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      <p className="mt-6 pt-4 border-t border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.65] text-[var(--ink-primary)] tabular-nums">
+                        {item.stack}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             );
           })}
