@@ -9,7 +9,7 @@ export default function PortfolioLogo({
   size = 24,
   showWordmark = false,
   className = "",
-  wordmarkClassName = "text-[15px]",
+  wordmarkClassName = "text-[14px] sm:text-[15px]",
 }: PortfolioLogoProps) {
   const mark = (
     <svg
@@ -25,19 +25,25 @@ export default function PortfolioLogo({
       className={showWordmark ? "shrink-0" : `shrink-0 ${className}`.trim()}
     >
       <path
-        d="M3 7L8 14V30H3Z"
+        d="M2 10H8V30H2Z"
         fill="var(--nil-primary)"
         data-logo-monogram="true"
         data-monogram-part="left-pillar"
       />
       <path
-        d="M3 2H9L29 30H23Z"
+        d="M2 2H12L22 12V20.5L9.5 8H2Z"
         fill="var(--nil-primary)"
         data-logo-monogram="true"
-        data-monogram-part="diagonal"
+        data-monogram-part="upper-diagonal"
       />
       <path
-        d="M24 2H29V25L24 18Z"
+        d="M10 11.5L22.5 24H30V30H20L10 20Z"
+        fill="var(--nil-primary)"
+        data-logo-monogram="true"
+        data-monogram-part="lower-diagonal"
+      />
+      <path
+        d="M24 2H30V22H24Z"
         fill="var(--nil-primary)"
         data-logo-monogram="true"
         data-monogram-part="right-pillar"

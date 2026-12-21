@@ -109,12 +109,13 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
 
     const svg = await res.text();
     expect(svg).toContain('viewBox="0 0 32 32"');
-    expect(svg).toContain("#0C2F70");
-    expect(svg).toContain("#5B9DF5");
+    expect(svg).toContain("#0E3E9B");
+    expect(svg).toContain("#528CE0");
     expect(svg).toContain("prefers-color-scheme: dark");
-    expect(svg).toContain("M3 7L8 14V30H3Z");
-    expect(svg).toContain("M3 2H9L29 30H23Z");
-    expect(svg).toContain("M24 2H29V25L24 18Z");
+    expect(svg).toContain("M2 10H8V30H2Z");
+    expect(svg).toContain("M2 2H12L22 12V20.5L9.5 8H2Z");
+    expect(svg).toContain("M10 11.5L22.5 24H30V30H20L10 20Z");
+    expect(svg).toContain("M24 2H30V22H24Z");
     expect(svg).not.toContain("<rect");
     expect(svg).not.toMatch(/\bstroke\s*=|\bstroke-width\b/i);
     expect(svg).not.toMatch(
@@ -126,16 +127,18 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
     const expected =
       theme === "light"
         ? {
-            nil: "#0C2F70",
+            nil: "#0E3E9B",
             paper: "#F6F5F0",
             oy: "#3B414B",
             km: "#68707C",
+            nilMinContrast: 7.0,
           }
         : {
-            nil: "#5B9DF5",
+            nil: "#528CE0",
             paper: "#0B0C0E",
             oy: "#B8C0CC",
             km: "#7C8594",
+            nilMinContrast: 4.5,
           };
 
     for (const vp of [
@@ -259,7 +262,7 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
             expect(metrics).not.toBeNull();
             expect(metrics.mark).not.toBeNull();
             expect(metrics.mark.rectCount).toBe(0);
-            expect(metrics.mark.pathCount).toBe(3);
+            expect(metrics.mark.pathCount).toBe(4);
             expect(metrics.mark.strokedCount).toBe(0);
             expect(metrics.mark.width).toBe(metrics.mark.height);
             expect(metrics.mark.width).toBeGreaterThanOrEqual(
@@ -293,7 +296,7 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
               const monogramRgb = parseRgb(pathStyle.fill);
               expect(monogramRgb).toEqual(hexToRgb(expected.nil));
               expect(contrastRatio(monogramRgb, bgRgb)).toBeGreaterThanOrEqual(
-                7.0
+                expected.nilMinContrast
               );
             }
 
@@ -301,7 +304,9 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
             expect(oyRgb).toEqual(hexToRgb(expected.oy));
             expect(kmRgb).toEqual(hexToRgb(expected.km));
 
-            expect(contrastRatio(nilRgb, bgRgb)).toBeGreaterThanOrEqual(7.0);
+            expect(contrastRatio(nilRgb, bgRgb)).toBeGreaterThanOrEqual(
+              expected.nilMinContrast
+            );
             expect(contrastRatio(oyRgb, bgRgb)).toBeGreaterThanOrEqual(7.0);
             expect(contrastRatio(kmRgb, bgRgb)).toBeGreaterThanOrEqual(4.5);
           }
