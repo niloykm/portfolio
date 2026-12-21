@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceHash": "0b75034b0850474012fb05ed07bd46c221c959f55eff9578878946204532ea7f",
-  "pdfSha256": "15e9206557ce371c6abdb10927dd83bd95a7ec362dab4084db6ecf538a8101e9",
+  "pdfSha256": "71f421dc4b4e25e4fbfc1dc1f044970a4651447fcae844eb9bffc2a446555907",
   "projectSlugs": [
     "newcare",
     "inventory",
@@ -35,5 +35,5 @@
     "blog-next",
     "nflix"
   ],
-  "builtAt": "2026-12-21T13:01:15.685Z"
+  "builtAt": "2026-12-21T13:43:04.708Z"
 }

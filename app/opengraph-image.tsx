@@ -54,9 +54,9 @@ export default function OpenGraphImage() {
               gap: "12px",
               padding: "8px 16px",
               borderRadius: "6px",
-              backgroundColor: "rgba(110, 168, 255, 0.12)",
-              border: "1px solid rgba(110, 168, 255, 0.35)",
-              color: "#6EA8FF",
+              backgroundColor: "rgba(91, 157, 245, 0.12)",
+              border: "1px solid rgba(91, 157, 245, 0.35)",
+              color: "#5B9DF5",
               fontSize: "18px",
               fontWeight: 700,
               letterSpacing: "0.08em",
@@ -138,7 +138,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: "18px",
-              color: "#6EA8FF",
+              color: "#5B9DF5",
               fontWeight: 600,
             }}
           >

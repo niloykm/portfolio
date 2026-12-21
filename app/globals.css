@@ -14,10 +14,10 @@
     --ink-muted: #5C5A54;
     --border-hairline: #D4D1C8;
     --border-strong: #111111;
-    --nil-primary: #144E8C;
+    --nil-primary: #0C2F70;
     --brand-nil: var(--nil-primary);
     --accent: var(--nil-primary);
-    --accent-hover: #0E3A6A;
+    --accent-hover: #082152;
     --error: #B91C1C;
     --scrim: rgba(17, 17, 17, 0.42);
   }
@@ -70,7 +70,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--nil-primary);
     outline-offset: 2px;
   }
 }
@@ -167,12 +167,14 @@ html[data-theme-transition="true"] *::after {
 
 /* Selection styling */
 ::selection {
-  background-color: rgba(20, 78, 140, 0.16);
+  background-color: rgba(12, 47, 112, 0.16);
+  background-color: color-mix(in srgb, var(--nil-primary) 16%, transparent);
   color: var(--ink-primary);
 }
 
 [data-theme="dark"] ::selection {
   background-color: rgba(91, 157, 245, 0.24);
+  background-color: color-mix(in srgb, var(--nil-primary) 24%, transparent);
   color: var(--ink-primary);
 }
 

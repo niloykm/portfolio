@@ -24,16 +24,23 @@ export default function PortfolioLogo({
       aria-label={showWordmark ? undefined : "NILOY.KM"}
       className={showWordmark ? "shrink-0" : `shrink-0 ${className}`.trim()}
     >
-      <rect
-        width="32"
-        height="32"
+      <path
+        d="M3 7L8 14V30H3Z"
         fill="var(--nil-primary)"
-        data-logo-tile="true"
+        data-logo-monogram="true"
+        data-monogram-part="left-pillar"
       />
       <path
-        d="M6 26V6H10L22 20V6H26V26H22L10 12V26Z"
-        fill="var(--bg-paper)"
+        d="M3 2H9L29 30H23Z"
+        fill="var(--nil-primary)"
         data-logo-monogram="true"
+        data-monogram-part="diagonal"
+      />
+      <path
+        d="M24 2H29V25L24 18Z"
+        fill="var(--nil-primary)"
+        data-logo-monogram="true"
+        data-monogram-part="right-pillar"
       />
     </svg>
   );
@@ -43,7 +50,7 @@ export default function PortfolioLogo({
   }
 
   return (
-    <span className={`inline-flex items-center gap-2.5 shrink-0 ${className}`.trim()}>
+    <span className={`inline-flex items-center gap-2 sm:gap-2.5 shrink-0 ${className}`.trim()}>
       {mark}
       <span
         data-wordmark="true"

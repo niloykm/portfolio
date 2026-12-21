@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
   <style>
-    .tile { fill: #144E8C; }
-    .monogram { fill: #F6F5F0; }
+    .nil-monogram { fill: #0C2F70; }
     @media (prefers-color-scheme: dark) {
-      .tile { fill: #5B9DF5; }
-      .monogram { fill: #0B0C0E; }
+      .nil-monogram { fill: #5B9DF5; }
     }
   </style>
-  <rect width="32" height="32" class="tile" />
-  <path d="M6 26V6H10L22 20V6H26V26H22L10 12V26Z" class="monogram" />
+  <path d="M3 7L8 14V30H3Z" class="nil-monogram" />
+  <path d="M3 2H9L29 30H23Z" class="nil-monogram" />
+  <path d="M24 2H29V25L24 18Z" class="nil-monogram" />
 </svg>
