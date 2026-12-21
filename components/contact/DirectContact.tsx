@@ -621,8 +621,11 @@ export function ColophonFooter() {
       className="bg-[var(--bg-paper)] text-[var(--ink-primary)] border-t border-[var(--border-hairline)]"
     >
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <PortfolioLogo size={18} />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <PortfolioLogo size={20} showWordmark wordmarkClassName="text-[14px]" />
+          <span aria-hidden="true" className="hidden sm:inline text-[var(--ink-secondary-muted)]">
+            ·
+          </span>
           <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
             © 2026 Niloy Kumar Mohonta · Dhaka, Bangladesh
           </p>

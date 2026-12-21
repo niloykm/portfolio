@@ -1,17 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
   <style>
     .bg { fill: #F6F5F0; }
-    .ink { fill: #111111; }
-    .acc { fill: #0047AB; }
+    .frame { stroke: #68707C; }
+    .nil { stroke: #144E8C; }
+    .oy { stroke: #3B414B; }
     @media (prefers-color-scheme: dark) {
       .bg { fill: #0B0C0E; }
-      .ink { fill: #F4F3EF; }
-      .acc { fill: #6EA8FF; }
+      .frame { stroke: #7C8594; }
+      .nil { stroke: #5B9DF5; }
+      .oy { stroke: #B8C0CC; }
     }
   </style>
-  <rect width="32" height="32" rx="6" class="bg" />
-  <g transform="translate(2.56 2.56) scale(0.84)">
-    <path d="M4 4 H10 L28 28 H20.5 L10 14 V28 H4 Z" class="ink" />
-    <path d="M22 4 H28 V22 L22 14 Z" class="acc" />
-  </g>
+  <rect width="32" height="32" class="bg" />
+  <rect x="2.5" y="2.5" width="27" height="27" stroke-width="1.5" class="frame" />
+  <path d="M9.5 23V9.5L22.5 22.5" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" class="nil" />
+  <line x1="22.5" y1="9" x2="22.5" y2="17.5" stroke-width="2.25" stroke-linecap="square" class="oy" />
 </svg>

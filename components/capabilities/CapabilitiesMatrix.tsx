@@ -177,6 +177,7 @@ export default function CapabilitiesMatrix() {
                   role="region"
                   aria-labelledby={triggerId}
                   aria-hidden={!isOpen}
+                  inert={!isOpen ? true : undefined}
                   data-open={isOpen ? "true" : "false"}
                   className="disclosure-grid"
                 >

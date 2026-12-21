@@ -19,16 +19,20 @@ const tailwindConfig = {
         ink: {
           primary: "var(--ink-primary)",
           secondary: "var(--ink-secondary)",
+          "secondary-muted": "var(--ink-secondary-muted)",
           muted: "var(--ink-muted)",
         },
         hairline: "var(--border-hairline)",
         strong: "var(--border-strong)",
+        nil: {
+          primary: "var(--nil-primary)",
+        },
         accent: {
           DEFAULT: "var(--accent)",
           hover: "var(--accent-hover)",
         },
         brand: {
-          nil: "var(--brand-nil)",
+          nil: "var(--nil-primary)",
         },
         error: "var(--error)",
         scrim: "var(--scrim)",

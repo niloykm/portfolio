@@ -2,16 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Check, Copy } from "lucide-react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import InteractiveGridCanvas from "@/components/hero/InteractiveGridCanvas";
 import { MaskedText } from "@/components/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { useDhakaTime } from "@/lib/useDhakaTime";
+import { EASE_EDITORIAL } from "@/lib/motion";
 
 const CONTACT_EMAIL = "niloykumarmohonta@gmail.com";
 
@@ -30,16 +26,6 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
   const [copied, setCopied] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-
-  const line1X = useTransform(scrollYProgress, [0, 1], ["0%", "-6%"]);
-  const line2X = useTransform(scrollYProgress, [0, 1], ["0%", "6%"]);
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.45]);
-
   useEffect(() => {
     setHasMounted(true);
   }, []);
@@ -55,7 +41,6 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
   const handleExploreWork = () => {
     scrollTo("#work", {
       immediate: Boolean(shouldReduceMotion),
-      offset: -56,
     });
   };
 
@@ -99,26 +84,20 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
   };
 
   const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
-  const enableScrollKinetic = !reduceMotion;
 
   return (
     <section
       id="top"
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)] min-h-[calc(100svh-56px)] flex flex-col"
+      className="relative overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)] min-h-[calc(100svh-56px)] flex flex-col scroll-mt-14"
     >
       {/* 60fps Architectural Coordinate Matrix Background */}
       <InteractiveGridCanvas containerRef={sectionRef} className="z-0" />
 
-      <motion.div
+      <div
         data-hero-content="true"
-        style={
-          enableScrollKinetic
-            ? { scale: heroScale, opacity: heroOpacity }
-            : undefined
-        }
-        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-5 md:py-7 lg:py-9 flex flex-col justify-between gap-6 lg:gap-8 origin-top will-change-transform"
+        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-5 md:py-7 lg:py-9 flex flex-col justify-between gap-6 lg:gap-8"
       >
         {/* Top Telemetry Strip */}
         <div className="border-b border-[var(--border-hairline)] pb-3.5 md:pb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums">
@@ -148,36 +127,46 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
             id="hero-heading"
             className="font-display font-bold uppercase text-[clamp(2.5rem,9.5vw,9rem)] leading-[0.88] tracking-[-0.045em] text-[var(--ink-primary)]"
           >
-            <motion.span
-              data-hero-line="1"
-              className="block will-change-transform"
-              style={enableScrollKinetic ? { x: line1X } : undefined}
-            >
+            <span data-hero-line="1" className="block">
               <MaskedText as="span" immediate lines={["NILOY KUMAR"]} />
-            </motion.span>
+            </span>
             <span className="sr-only"> </span>
-            <motion.span
-              data-hero-line="2"
-              className="block will-change-transform mt-1 md:mt-2"
-              style={enableScrollKinetic ? { x: line2X } : undefined}
-            >
+            <span data-hero-line="2" className="block mt-1 md:mt-2">
               <MaskedText
                 as="span"
                 immediate
                 delay={0.07}
                 lines={["MOHONTA"]}
               />
-            </motion.span>
+            </span>
           </h1>
 
-          <p className="mt-5 md:mt-7 font-serif italic text-[clamp(1.125rem,1.9vw,1.75rem)] leading-[1.32] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[46ch]">
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: 0.45, delay: 0.14, ease: EASE_EDITORIAL }
+            }
+            className="mt-5 md:mt-7 font-serif italic text-[clamp(1.125rem,1.9vw,1.75rem)] leading-[1.32] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[46ch] will-change-transform"
+          >
             Full-Stack Software Engineer — architecting production SaaS,
             multi-tenant RBAC engines &amp; sub-1.5s web systems.
-          </p>
+          </motion.p>
         </div>
 
         {/* Compact Hairline Bottom Bar */}
-        <div className="border-t border-[var(--border-hairline)] pt-4 md:pt-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { duration: 0.45, delay: 0.2, ease: EASE_EDITORIAL }
+          }
+          className="border-t border-[var(--border-hairline)] pt-4 md:pt-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 will-change-transform"
+        >
           <div className="grid grid-cols-2 sm:inline-flex sm:flex-row items-stretch gap-px bg-[var(--border-hairline)] border border-[var(--border-hairline)]">
             <button
               type="button"
@@ -256,8 +245,8 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
               {liveAppCount} LIVE APPS
             </span>
           </p>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </section>
   );
 }

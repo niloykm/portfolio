@@ -21,7 +21,6 @@ import {
   useScroll,
   useSpring,
   useTransform,
-  useVelocity,
 } from "motion/react";
 import { ClipRevealImage, MaskedText } from "@/components/motion";
 import {
@@ -270,9 +269,6 @@ export default function ProjectIndex({
   const [mounted, setMounted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const [activeFeaturedId, setActiveFeaturedId] = useState<string | null>(null);
-  const [previewMode, setPreviewMode] = useState<"pointer" | "keyboard">(
-    "pointer"
-  );
   const [mobileSlideIndex, setMobileSlideIndex] = useState(0);
 
   const [archiveExpanded, setArchiveExpanded] = useState(false);
@@ -353,15 +349,12 @@ export default function ProjectIndex({
     };
   }, []);
 
-  // Cursor-tracking floating preview spring physics
+  // Cursor-tracking floating preview spring physics (GPU-only translate)
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const springConfig = { stiffness: 260, damping: 28, mass: 0.6 };
+  const springConfig = { stiffness: 280, damping: 32, mass: 0.55 };
   const springX = useSpring(rawX, springConfig);
   const springY = useSpring(rawY, springConfig);
-  const xVelocity = useVelocity(springX);
-  const rawRotate = useTransform(xVelocity, [-1200, 0, 1200], [-2.5, 0, 2.5]);
-  const rotate = useSpring(rawRotate, { stiffness: 260, damping: 28 });
 
   const updatePointerPreviewPosition = useCallback(
     (clientX: number, clientY: number, jumpImmediately: boolean) => {
@@ -428,7 +421,6 @@ export default function ProjectIndex({
     (projectId: string, event: PointerEvent<HTMLLIElement>) => {
       if (event.pointerType === "touch" || !supportsHover()) return;
       const wasEmpty = activeFeaturedIdRef.current === null;
-      setPreviewMode("pointer");
       setActiveFeaturedId(projectId);
       updatePointerPreviewPosition(event.clientX, event.clientY, wasEmpty);
     },
@@ -441,7 +433,6 @@ export default function ProjectIndex({
       if (activeFeaturedIdRef.current !== projectId) {
         setActiveFeaturedId(projectId);
       }
-      setPreviewMode("pointer");
       updatePointerPreviewPosition(event.clientX, event.clientY, false);
     },
     [supportsHover, updatePointerPreviewPosition]
@@ -457,7 +448,6 @@ export default function ProjectIndex({
       if (!isKeyboardFocus) return;
 
       const wasEmpty = activeFeaturedIdRef.current === null;
-      setPreviewMode("keyboard");
       setActiveFeaturedId(projectId);
       updateKeyboardPreviewPosition(event.currentTarget, wasEmpty);
     },
@@ -760,7 +750,7 @@ export default function ProjectIndex({
             onScroll={handleFilmstripScroll}
             role="region"
             aria-label="Featured deployments filmstrip"
-            className="relative -mx-5 md:-mx-10 px-[8vw] sm:px-[10vw] flex overflow-x-auto snap-x snap-mandatory gap-3 sm:gap-4 no-scrollbar pb-1"
+            className="relative -mx-5 md:-mx-10 px-[8vw] sm:px-[10vw] scroll-px-[8vw] sm:scroll-px-[10vw] flex overflow-x-auto snap-x snap-proximity gap-3 sm:gap-4 no-scrollbar overscroll-x-contain pb-1"
           >
             {featuredProjects.map((project, idx) => {
               const slideIndex =
@@ -855,6 +845,7 @@ export default function ProjectIndex({
             <div
               id="archive-deployments-panel"
               aria-hidden={!archiveExpanded}
+              inert={!archiveExpanded ? true : undefined}
               data-open={archiveExpanded ? "true" : "false"}
               data-overflow-visible={archiveOverflowVisible ? "true" : "false"}
               onTransitionEnd={(e) => {
@@ -960,11 +951,16 @@ export default function ProjectIndex({
                       </div>
                     ) : (
                       <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-10 xl:gap-x-12 items-start">
-                        {/* Left 7 Columns: Compact 1px-Ruled Archive Ledger */}
+                        {/* Left 7 Columns: Horizontal Optional-Snap Strip (Mobile/Tablet) / Compact 1px-Ruled Ledger (Desktop) */}
                         <div className="lg:col-span-7">
+                          <div className="lg:hidden mb-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary-muted)] tabular-nums">
+                            <span>SWIPE ARCHIVE →</span>
+                            <span>{archiveFilteredFormatted} DEPLOYMENTS</span>
+                          </div>
                           <ol
                             data-tier="archive"
-                            className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]"
+                            data-archive-strip="true"
+                            className="flex lg:block overflow-x-auto lg:overflow-visible snap-x snap-proximity lg:snap-none scroll-px-5 md:scroll-px-10 gap-3.5 lg:gap-0 -mx-5 md:-mx-10 lg:mx-0 px-5 md:px-10 lg:px-0 pb-2 lg:pb-0 no-scrollbar overscroll-x-contain lg:bg-[var(--bg-surface)] lg:border lg:border-[var(--border-hairline)] lg:divide-y lg:divide-[var(--border-hairline)]"
                           >
                             {filteredArchiveProjects.map((project, idx) => {
                               const rowIndex =
@@ -989,10 +985,10 @@ export default function ProjectIndex({
                                   onFocus={() =>
                                     setActiveArchiveProjectId(project.id)
                                   }
-                                  className={`px-4 py-5 md:py-6 lg:px-5 overflow-x-clip transition-colors duration-200 ${
+                                  className={`w-[82vw] max-w-[380px] shrink-0 snap-start lg:w-auto lg:max-w-none border lg:border-0 border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:bg-transparent px-4 py-5 md:py-6 lg:px-5 overflow-x-clip transition-colors duration-200 ${
                                     isActive
                                       ? "lg:bg-[var(--bg-subtle)]"
-                                      : "bg-transparent"
+                                      : ""
                                   }`}
                                 >
                                   {/* Mobile & Tablet (< 1024px) Inline 16:10 Frame */}
@@ -1114,53 +1110,24 @@ export default function ProjectIndex({
                                   <motion.div
                                     key={activeArchiveProject.id}
                                     data-preview-id={activeArchiveProject.id}
-                                    className="absolute inset-0 will-change-[clip-path]"
+                                    className="absolute inset-0 will-change-transform"
                                     initial={
-                                      shouldReduceMotion
-                                        ? {
-                                            clipPath: "inset(0% 0% 0% 0%)",
-                                            zIndex: 2,
-                                          }
-                                        : {
-                                            clipPath: "inset(100% 0% 0% 0%)",
-                                            zIndex: 2,
-                                          }
+                                      reduceMotion
+                                        ? { opacity: 1, scale: 1, zIndex: 2 }
+                                        : { opacity: 0, scale: 1.03, zIndex: 2 }
                                     }
-                                    animate={{
-                                      clipPath: "inset(0% 0% 0% 0%)",
-                                      zIndex: 2,
-                                    }}
-                                    exit={
-                                      shouldReduceMotion
-                                        ? { opacity: 1, zIndex: 1 }
-                                        : { opacity: 0.99, zIndex: 1 }
-                                    }
+                                    animate={{ opacity: 1, scale: 1, zIndex: 2 }}
+                                    exit={{ opacity: 0, zIndex: 1 }}
                                     transition={
-                                      shouldReduceMotion
+                                      reduceMotion
                                         ? { duration: 0 }
                                         : {
-                                            duration: 0.48,
+                                            duration: 0.36,
                                             ease: EASE_EDITORIAL,
                                           }
                                     }
                                   >
-                                    <motion.div
-                                      className="relative h-full w-full will-change-transform"
-                                      initial={
-                                        shouldReduceMotion
-                                          ? { scale: 1 }
-                                          : { scale: 1.06 }
-                                      }
-                                      animate={{ scale: 1 }}
-                                      transition={
-                                        shouldReduceMotion
-                                          ? { duration: 0 }
-                                          : {
-                                              duration: 0.48,
-                                              ease: EASE_EDITORIAL,
-                                            }
-                                      }
-                                    >
+                                    <div className="relative h-full w-full">
                                       <Image
                                         src={activeArchiveProject.image}
                                         alt={
@@ -1172,7 +1139,7 @@ export default function ProjectIndex({
                                         sizes="(min-width: 1280px) 38vw, 42vw"
                                         className="object-cover object-top"
                                       />
-                                    </motion.div>
+                                    </div>
                                   </motion.div>
                                 </AnimatePresence>
                               </div>
@@ -1270,32 +1237,24 @@ export default function ProjectIndex({
                 style={{
                   x: springX,
                   y: springY,
-                  rotate:
-                    shouldReduceMotion || previewMode === "keyboard"
-                      ? 0
-                      : rotate,
                 }}
                 className="fixed top-0 left-0 z-40 pointer-events-none w-[380px] xl:w-[440px] aspect-[16/10] border border-[var(--border-strong)] bg-[var(--bg-surface)] overflow-hidden rounded-none will-change-transform"
               >
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.div
                     key={activeFeaturedProject.id}
-                    className="absolute inset-0 will-change-[clip-path]"
+                    className="absolute inset-0 will-change-transform"
                     initial={
-                      shouldReduceMotion
-                        ? { clipPath: "inset(0% 0% 0% 0%)", zIndex: 2 }
-                        : { clipPath: "inset(100% 0% 0% 0%)", zIndex: 2 }
+                      reduceMotion
+                        ? { opacity: 1, scale: 1, zIndex: 2 }
+                        : { opacity: 0, scale: 1.03, zIndex: 2 }
                     }
-                    animate={{ clipPath: "inset(0% 0% 0% 0%)", zIndex: 2 }}
-                    exit={
-                      shouldReduceMotion
-                        ? { opacity: 1, zIndex: 1 }
-                        : { opacity: 0.99, zIndex: 1 }
-                    }
+                    animate={{ opacity: 1, scale: 1, zIndex: 2 }}
+                    exit={{ opacity: 0, zIndex: 1 }}
                     transition={
-                      shouldReduceMotion
+                      reduceMotion
                         ? { duration: 0 }
-                        : { duration: 0.42, ease: EASE_EDITORIAL }
+                        : { duration: 0.3, ease: EASE_EDITORIAL }
                     }
                   >
                     <Image

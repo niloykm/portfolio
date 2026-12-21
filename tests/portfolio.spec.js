@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -6,339 +7,512 @@ const portfolioData = JSON.parse(
   fs.readFileSync(path.join(__dirname, "..", "data", "portfolio-data.json"), "utf8")
 );
 
-test.describe("Niloy Portfolio — Hiring Conversion, Integrity & Anti-Slop Verification", () => {
-  test("should render truthful above-the-fold Hero identity, proof, and focused CTAs", async ({
-    page,
-  }) => {
-    await page.goto("/");
+function parseRgb(colorString) {
+  const match = String(colorString).match(
+    /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/
+  );
+  if (!match) {
+    throw new Error(`Could not parse RGB color: ${colorString}`);
+  }
+  return [
+    Math.round(Number(match[1])),
+    Math.round(Number(match[2])),
+    Math.round(Number(match[3])),
+  ];
+}
 
-    await expect(page).toHaveTitle(/Niloy Kumar Mohonta/);
+function hexToRgb(hex) {
+  const clean = hex.replace("#", "");
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
 
-    const hero = page.locator("#top");
-    await expect(hero).toContainText("Niloy Kumar Mohonta");
-    await expect(hero).toContainText("Full-Stack Software Engineer");
-    await expect(hero).toContainText("ScholarPASS");
-    await expect(hero).toContainText("TripBooking.ai");
-    await expect(hero).not.toContainText(/Gen\s*Stella/i);
-    await expect(hero).not.toContainText(/Co-?Founder/i);
+function relativeLuminance([r, g, b]) {
+  const [rs, gs, bs] = [r, g, b].map((channel) => {
+    const s = channel / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+}
 
-    await expect(hero.getByRole("link", { name: /Explore Shipped Projects/i })).toBeVisible();
-    await expect(hero.getByRole("link", { name: /Download Resume/i })).toBeVisible();
-    await expect(hero.getByRole("button", { name: /Copy email/i })).toBeVisible();
+function contrastRatio(rgbA, rgbB) {
+  const l1 = relativeLuminance(rgbA);
+  const l2 = relativeLuminance(rgbB);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
 
-    // Verified @niloykm GitHub links (no dead @niloydiu links)
-    const deadLinks = page.locator('a[href*="github.com/niloydiu"]');
-    await expect(deadLinks).toHaveCount(0);
-    const liveGithubLinks = page.locator('a[href*="github.com/niloykm"]');
-    expect(await liveGithubLinks.count()).toBeGreaterThan(0);
+function parseScaleX(transformValue) {
+  if (!transformValue || transformValue === "none") return 1;
+  const matrixMatch = transformValue.match(/^matrix\(([^)]+)\)$/);
+  if (matrixMatch) {
+    const parts = matrixMatch[1].split(",").map((s) => parseFloat(s.trim()));
+    return parts[0];
+  }
+  const matrix3dMatch = transformValue.match(/^matrix3d\(([^)]+)\)$/);
+  if (matrix3dMatch) {
+    const parts = matrix3dMatch[1].split(",").map((s) => parseFloat(s.trim()));
+    return parts[0];
+  }
+  return NaN;
+}
+
+async function bootWithTheme(page, theme) {
+  await page.addInitScript((targetTheme) => {
+    try {
+      window.localStorage.setItem("theme", targetTheme);
+    } catch {
+      // ignore storage errors
+    }
+  }, theme);
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.evaluate(async () => {
+    if (document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+  });
+}
+
+function attachRuntimeErrorCollectors(page) {
+  const consoleErrors = [];
+  const pageErrors = [];
+  const failedResponses = [];
+
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      consoleErrors.push(msg.text());
+    }
+  });
+  page.on("pageerror", (err) => {
+    pageErrors.push(err.message);
+  });
+  page.on("response", (res) => {
+    if (res.status() >= 400 && !res.url().includes("/api/admin/")) {
+      failedResponses.push(`${res.status()} ${res.url()}`);
+    }
   });
 
-  test("should display synced projects without GitHub source links or excluded apps and load screenshots cleanly", async ({
-    page,
-  }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+  return { consoleErrors, pageErrors, failedResponses };
+}
 
+test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
+  test("favicon /icon.svg serves clean geometric hairline emblem with exact light & dark tokens", async ({
+    request,
+  }) => {
+    const res = await request.get("/icon.svg");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/svg+xml");
+
+    const svg = await res.text();
+    expect(svg).toContain("#144E8C");
+    expect(svg).toContain("#3B414B");
+    expect(svg).toContain("#68707C");
+    expect(svg).toContain("#5B9DF5");
+    expect(svg).toContain("#B8C0CC");
+    expect(svg).toContain("#7C8594");
+    expect(svg).not.toMatch(/<filter|linearGradient|radialGradient|drop-shadow/i);
+  });
+
+  for (const theme of ["light", "dark"]) {
+    const expected =
+      theme === "light"
+        ? {
+            nil: "#144E8C",
+            oy: "#3B414B",
+            km: "#68707C",
+          }
+        : {
+            nil: "#5B9DF5",
+            oy: "#B8C0CC",
+            km: "#7C8594",
+          };
+
+    for (const vp of [
+      { width: 390, height: 844, label: "390x844" },
+      { width: 1440, height: 900, label: "1440x900" },
+    ]) {
+      test(`wordmark alignment, WCAG contrast, overflow-x: clip, sticky header & progress bar (${vp.label} / ${theme})`, async ({
+        browser,
+      }) => {
+        const isMobile = vp.width < 768;
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          isMobile,
+          hasTouch: isMobile,
+        });
+        const page = await context.newPage();
+        const { consoleErrors, pageErrors, failedResponses } =
+          attachRuntimeErrorCollectors(page);
+
+        try {
+          await bootWithTheme(page, theme);
+
+          const htmlTheme = await page.evaluate(
+            () => document.documentElement.dataset.theme
+          );
+          expect(htmlTheme).toBe(theme);
+
+          // Check overflow-x: clip and no vertical scroll-snap on html/body
+          const rootStyles = await page.evaluate(() => {
+            const htmlCs = getComputedStyle(document.documentElement);
+            const bodyCs = getComputedStyle(document.body);
+            return {
+              htmlOverflowX: htmlCs.overflowX,
+              bodyOverflowX: bodyCs.overflowX,
+              htmlSnapType: htmlCs.scrollSnapType,
+              bodySnapType: bodyCs.scrollSnapType,
+              scrollWidth: document.documentElement.scrollWidth,
+              clientWidth: document.documentElement.clientWidth,
+              hasLenisClass:
+                document.documentElement.classList.contains("lenis"),
+            };
+          });
+          expect(rootStyles.htmlOverflowX).toBe("clip");
+          expect(rootStyles.bodyOverflowX).toBe("clip");
+          expect(rootStyles.htmlSnapType).toBe("none");
+          expect(rootStyles.bodySnapType).toBe("none");
+          expect(rootStyles.scrollWidth).toBeLessThanOrEqual(
+            rootStyles.clientWidth
+          );
+
+          // Never hijack mobile touch scrolling with Lenis
+          if (isMobile) {
+            expect(rootStyles.hasLenisClass).toBe(false);
+          }
+
+          // Inspect wordmark in both header and footer
+          for (const containerSelector of ["header", "footer"]) {
+            const metrics = await page.evaluate((selector) => {
+              const container = document.querySelector(selector);
+              if (!container) return null;
+              const nil = container.querySelector('[data-wordmark-part="nil"]');
+              const oy = container.querySelector('[data-wordmark-part="oy"]');
+              const km = container.querySelector('[data-wordmark-part="km"]');
+              const mark = container.querySelector('[data-logo-mark="true"]');
+              if (!nil || !oy || !km || !mark) return null;
+
+              const containerBg = getComputedStyle(container).backgroundColor;
+              const nilCs = getComputedStyle(nil);
+              const oyCs = getComputedStyle(oy);
+              const kmCs = getComputedStyle(km);
+
+              const nilRect = nil.getBoundingClientRect();
+              const oyRect = oy.getBoundingClientRect();
+              const kmRect = km.getBoundingClientRect();
+
+              return {
+                text: `${nil.textContent}${oy.textContent}${km.textContent}`,
+                containerBg,
+                nilColor: nilCs.color,
+                oyColor: oyCs.color,
+                kmColor: kmCs.color,
+                fonts: [nilCs.fontFamily, oyCs.fontFamily, kmCs.fontFamily],
+                sizes: [nilCs.fontSize, oyCs.fontSize, kmCs.fontSize],
+                trackings: [
+                  nilCs.letterSpacing,
+                  oyCs.letterSpacing,
+                  kmCs.letterSpacing,
+                ],
+                bottoms: [nilRect.bottom, oyRect.bottom, kmRect.bottom],
+              };
+            }, containerSelector);
+
+            expect(metrics).not.toBeNull();
+            expect(metrics.text).toBe("NILOY.KM");
+            expect(metrics.fonts[0]).toBe(metrics.fonts[1]);
+            expect(metrics.fonts[1]).toBe(metrics.fonts[2]);
+            expect(metrics.sizes[0]).toBe(metrics.sizes[1]);
+            expect(metrics.sizes[1]).toBe(metrics.sizes[2]);
+            expect(metrics.trackings[0]).toBe(metrics.trackings[1]);
+            expect(metrics.trackings[1]).toBe(metrics.trackings[2]);
+            expect(
+              Math.abs(metrics.bottoms[0] - metrics.bottoms[1])
+            ).toBeLessThanOrEqual(1);
+            expect(
+              Math.abs(metrics.bottoms[1] - metrics.bottoms[2])
+            ).toBeLessThanOrEqual(1);
+
+            const nilRgb = parseRgb(metrics.nilColor);
+            const oyRgb = parseRgb(metrics.oyColor);
+            const kmRgb = parseRgb(metrics.kmColor);
+            const bgRgb = parseRgb(metrics.containerBg);
+
+            expect(nilRgb).toEqual(hexToRgb(expected.nil));
+            expect(oyRgb).toEqual(hexToRgb(expected.oy));
+            expect(kmRgb).toEqual(hexToRgb(expected.km));
+
+            expect(contrastRatio(nilRgb, bgRgb)).toBeGreaterThanOrEqual(7.0);
+            expect(contrastRatio(oyRgb, bgRgb)).toBeGreaterThanOrEqual(7.0);
+            expect(contrastRatio(kmRgb, bgRgb)).toBeGreaterThanOrEqual(4.5);
+          }
+
+          // Verify scroll-progress hairline advances and sticky header stays pinned
+          const initialScaleX = await page.evaluate(() => {
+            const bar = document.querySelector('[data-scroll-progress="true"]');
+            return bar ? getComputedStyle(bar).transform : null;
+          });
+          expect(initialScaleX).not.toBeNull();
+
+          await page.evaluate(() => {
+            const maxScroll = Math.max(
+              0,
+              document.documentElement.scrollHeight - window.innerHeight
+            );
+            window.scrollTo({
+              top: Math.round(maxScroll * 0.55),
+              behavior: "instant",
+            });
+          });
+          await page.waitForTimeout(350);
+
+          const afterScroll = await page.evaluate(() => {
+            const header = document.querySelector("header");
+            const bar = document.querySelector('[data-scroll-progress="true"]');
+            return {
+              headerTop: header ? header.getBoundingClientRect().top : null,
+              barTransform: bar ? getComputedStyle(bar).transform : null,
+            };
+          });
+          expect(afterScroll.headerTop).toBeCloseTo(0, 0);
+          expect(parseScaleX(afterScroll.barTransform)).toBeGreaterThan(0.25);
+
+          // On mobile, verify optional snap only on horizontal strips
+          if (isMobile) {
+            const featuredSnap = await page.evaluate(() => {
+              const strip = document.querySelector(
+                '[aria-label="Featured deployments filmstrip"]'
+              );
+              if (!strip) return { type: "", strictness: "" };
+              const cs = getComputedStyle(strip);
+              return {
+                type: cs.scrollSnapType,
+                strictness: cs
+                  .getPropertyValue("--tw-scroll-snap-strictness")
+                  .trim(),
+              };
+            });
+            expect(featuredSnap.type).toContain("x");
+            expect(featuredSnap.type).not.toContain("mandatory");
+            expect(featuredSnap.strictness).toBe("proximity");
+          }
+
+          // Verify CSS Grid 0fr -> 1fr archive accordion & horizontal archive strip
+          const archiveBtn = page.getByRole("button", {
+            name: /ARCHIVE —/i,
+          });
+          await archiveBtn.scrollIntoViewIfNeeded();
+          const archivePanel = page.locator("#archive-deployments-panel");
+          await expect(archivePanel).toHaveAttribute("data-open", "false");
+          const closedRows = await archivePanel.evaluate(
+            (el) => getComputedStyle(el).gridTemplateRows
+          );
+          expect(closedRows).toBe("0px");
+
+          await archiveBtn.click();
+          await expect(archivePanel).toHaveAttribute("data-open", "true");
+          await page.waitForTimeout(420);
+          const openRows = await archivePanel.evaluate(
+            (el) => parseFloat(getComputedStyle(el).gridTemplateRows)
+          );
+          expect(openRows).toBeGreaterThan(100);
+
+          if (isMobile) {
+            const archiveSnap = await page.evaluate(() => {
+              const strip = document.querySelector('[data-archive-strip="true"]');
+              if (!strip) return { type: "", strictness: "" };
+              const cs = getComputedStyle(strip);
+              return {
+                type: cs.scrollSnapType,
+                strictness: cs
+                  .getPropertyValue("--tw-scroll-snap-strictness")
+                  .trim(),
+              };
+            });
+            expect(archiveSnap.type).toContain("x");
+            expect(archiveSnap.type).not.toContain("mandatory");
+            expect(archiveSnap.strictness).toBe("proximity");
+          }
+
+          expect(consoleErrors).toEqual([]);
+          expect(pageErrors).toEqual([]);
+          expect(failedResponses).toEqual([]);
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  }
+
+  test("reduced-motion renders all sections visibly with no Lenis and active progress bar (390x844 & 1440x900)", async ({
+    browser,
+  }) => {
+    for (const vp of [
+      { width: 390, height: 844, label: "390x844" },
+      { width: 1440, height: 900, label: "1440x900" },
+    ]) {
+      const isMobile = vp.width < 768;
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        reducedMotion: "reduce",
+        isMobile,
+        hasTouch: isMobile,
+      });
+      const page = await context.newPage();
+      const { consoleErrors, pageErrors, failedResponses } =
+        attachRuntimeErrorCollectors(page);
+
+      try {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await bootWithTheme(page, "dark");
+
+        const hasLenis = await page.evaluate(() =>
+          document.documentElement.classList.contains("lenis")
+        );
+        expect(hasLenis).toBe(false);
+
+        for (const selector of [
+          "#top",
+          "#work",
+          "#about",
+          "#services",
+          "#contact",
+          "footer",
+        ]) {
+          const section = page.locator(selector);
+          await expect(section).toBeVisible();
+          await section.evaluate((el) =>
+            el.scrollIntoView({ behavior: "instant" })
+          );
+          const opacity = await section.evaluate((el) =>
+            parseFloat(getComputedStyle(el).opacity)
+          );
+          expect(opacity).toBeGreaterThan(0.95);
+        }
+
+        // Scroll-progress hairline still tracks scroll cleanly under reduced-motion
+        await page.evaluate(() => {
+          window.scrollTo({
+            top: document.documentElement.scrollHeight - window.innerHeight,
+            behavior: "instant",
+          });
+        });
+        await page.waitForTimeout(100);
+        const endScaleX = await page.evaluate(() => {
+          const bar = document.querySelector('[data-scroll-progress="true"]');
+          return bar ? getComputedStyle(bar).transform : null;
+        });
+        expect(parseScaleX(endScaleX)).toBeGreaterThan(0.9);
+
+        expect(consoleErrors).toEqual([]);
+        expect(pageErrors).toEqual([]);
+        expect(failedResponses).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    }
+  });
+
+  test("navigation anchor transitions, archive filtering, capabilities grid accordion, teardown drawer & data integrity", async ({
+    page,
+    request,
+  }) => {
+    const { consoleErrors, pageErrors, failedResponses } =
+      attachRuntimeErrorCollectors(page);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await bootWithTheme(page, "dark");
+
+    // Verify fonts loaded
+    const loadedFonts = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return Array.from(document.fonts)
+        .filter((f) => f.status === "loaded")
+        .map((f) => f.family.replace(/["']/g, "").toLowerCase());
+    });
+    expect(loadedFonts.some((f) => f.includes("space grotesk"))).toBe(true);
+    expect(loadedFonts.some((f) => f.includes("inter"))).toBe(true);
+    expect(loadedFonts.some((f) => f.includes("jetbrains mono"))).toBe(true);
+    expect(loadedFonts.some((f) => f.includes("newsreader"))).toBe(true);
+
+    // Data integrity & private exclusion checks
     const bodyText = await page.locator("body").innerText();
     expect(bodyText).not.toMatch(/gen\s*stella/i);
     expect(bodyText).not.toMatch(/co-?founder/i);
     expect(bodyText).not.toMatch(/tithyniloy/i);
+    expect(bodyText).not.toMatch(/commitment to craft/i);
+    await expect(page.locator('a[href*="github.com/niloydiu"]')).toHaveCount(0);
+    await expect(page.locator('#work a[href*="github.com"]')).toHaveCount(0);
 
-    const projectsSection = page.locator("#projects");
-    await expect(projectsSection).toBeVisible();
-    await expect(projectsSection).toContainText("Featured Engineering Projects");
-    await expect(projectsSection).not.toContainText("tithyniloy");
-    await expect(page.locator('a[href*="tithyniloy"], a[href*="/vt"]')).toHaveCount(0);
+    // Resume PDF validity check
+    const resumeRes = await request.get("/niloy.pdf");
+    expect(resumeRes.status()).toBe(200);
+    expect(resumeRes.headers()["content-type"]).toContain("application/pdf");
+    const resumeBytes = await resumeRes.body();
+    expect(resumeBytes.subarray(0, 5).toString("utf8")).toBe("%PDF-");
 
-    // Zero GitHub/source-code links or Private Repo labels inside #projects
-    await expect(projectsSection.locator('a[href*="github.com"]')).toHaveCount(0);
-    await expect(projectsSection).not.toContainText(/Private Repo/i);
+    // Smooth section-anchor transition
+    await page.getByRole("button", { name: /Explore Work/i }).click();
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const work = document.getElementById("work");
+          return work ? Math.abs(work.getBoundingClientRect().top - 56) : 9999;
+        })
+      )
+      .toBeLessThan(80);
 
-    // Verify project screenshots load with non-zero naturalWidth when scrolled into view
-    const images = projectsSection.locator("article img");
-    const imageCount = await images.count();
-    expect(imageCount).toBeGreaterThan(0);
-    for (let i = 0; i < imageCount; i++) {
-      const img = images.nth(i);
-      await img.scrollIntoViewIfNeeded();
-      await expect
-        .poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0))
-        .toBe(true);
-    }
+    // Expand archive & verify filtering
+    const archiveBtn = page.getByRole("button", { name: /ARCHIVE —/i });
+    await archiveBtn.click();
+    const archivePanel = page.locator("#archive-deployments-panel");
+    await expect(archivePanel).toHaveAttribute("data-open", "true");
+    await archivePanel.getByRole("tab", { name: "SYSTEMS" }).click();
+    const systemsRows = await archivePanel.locator("ol[data-tier='archive'] li").count();
+    expect(systemsRows).toBeGreaterThan(0);
+    expect(systemsRows).toBeLessThan(portfolioData.workData.length);
 
-    // Verify category tab count matches rendered cards dynamically from data/portfolio-data.json
-    const expectedSystemsCount = portfolioData.workData.filter(
-      (p) => p.filterCategory === "Systems & DevOps"
-    ).length;
-    const systemsTab = projectsSection.getByRole("tab", { name: /Systems & DevOps/i });
-    await systemsTab.click();
-    const renderedArticles = projectsSection.locator("article");
-    await expect(renderedArticles).toHaveCount(expectedSystemsCount);
-
-    // Open technical teardown modal and verify structured sections, mobile toggle, and zero source links
-    await projectsSection.getByRole("button", { name: /Inspect technical teardown/i }).first().click();
-    const modal = page.getByRole("dialog");
-    await expect(modal).toBeVisible();
-    await expect(modal).toContainText("01 // Problem");
-    await expect(modal).toContainText("02 // System Architecture & Stack");
-    await expect(modal).toContainText("03 // Key Engineering Trade-offs");
-    await expect(modal).toContainText("04 // Visual Identity & Domain Design System");
-    await modal.getByRole("button", { name: /^Mobile$/i }).click();
-    const modalImg = modal.locator("img").first();
-    await expect(modalImg).toBeVisible();
-    await expect.poll(async () => {
-      return modalImg.evaluate((img) => img.complete && img.naturalWidth > 0);
-    }).toBe(true);
-    await modal.getByRole("button", { name: /^Desktop$/i }).click();
-    await expect(modal.locator('a[href*="github.com"]')).toHaveCount(0);
-    await expect(modal).not.toContainText(/Private Client Repo/i);
-    await page.keyboard.press("Escape");
-    await expect(modal).toHaveCount(0);
-  });
-
-  test("should render equal-height Contact section cards on desktop", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-
-    const leftCard = page.getByTestId("contact-direct-card");
-    const rightCard = page.getByTestId("contact-form-card");
-    await expect(leftCard).toBeVisible();
-    await expect(rightCard).toBeVisible();
-
-    const leftBox = await leftCard.boundingBox();
-    const rightBox = await rightCard.boundingBox();
-    expect(leftBox).not.toBeNull();
-    expect(rightBox).not.toBeNull();
-    expect(Math.abs(leftBox.height - rightBox.height)).toBeLessThanOrEqual(1);
-  });
-
-  test("should render truthful Experience Ledger, verified metrics, and opt-in interactive CLI", async ({
-    page,
-  }) => {
-    await page.goto("/");
-
-    const aboutSection = page.locator("#about");
-    await expect(aboutSection).toBeVisible();
-    await expect(aboutSection).toContainText("ScholarPASS");
-    await expect(aboutSection).toContainText("TripBooking.ai");
-    await expect(aboutSection).toContainText("TutorsPlan");
-    await expect(aboutSection).toContainText("Daffodil International University");
-    await expect(aboutSection).toContainText("Public Repos");
-    await expect(aboutSection).toContainText("Years Exp");
-    await expect(aboutSection).toContainText("Live Apps");
-    await expect(aboutSection).not.toContainText("Commitment to Craft");
-
-    // Terminal is opt-in (collapsed by default)
-    await expect(page.locator("#terminal-command-input")).toHaveCount(0);
-    await aboutSection.getByRole("button", { name: /Launch interactive developer terminal/i }).click();
-
-    const terminalInput = page.locator("#terminal-command-input");
-    await expect(terminalInput).toBeVisible();
-
-    await terminalInput.fill("skills");
-    await terminalInput.press("Enter");
-    await expect(page.locator('[role="log"]')).toContainText("NestJS");
-    await expect(page.locator('[role="log"]')).toContainText("PostgreSQL");
-
-    await terminalInput.fill("cat resume");
-    await terminalInput.press("Enter");
-    await expect(page.locator('[role="log"]')).toContainText("Download Full Resume (PDF)");
-  });
-
-  test("should have 4 consolidated navbar links and open Command Palette on Ctrl+K", async ({
-    page,
-  }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-
-    const nav = page.locator('nav[aria-label="Main Navigation"]');
-    await expect(nav).toContainText("Projects");
-    await expect(nav).toContainText("Experience");
-    await expect(nav).toContainText("Capabilities");
-    await expect(nav).toContainText("Contact");
-
-    await page.keyboard.press("Control+k");
-    const dialog = page.getByRole("dialog", { name: "Command Palette" });
-    await expect(dialog).toBeVisible();
-  });
-
-  test("should have zero horizontal overflow across 360px, 390px mobile, 768px tablet, and 1440px desktop viewports", async ({
-    page,
-  }) => {
-    const viewports = [
-      { width: 360, height: 800 },
-      { width: 390, height: 844 },
-      { width: 768, height: 1024 },
-      { width: 1440, height: 900 },
-    ];
-
-    for (const vp of viewports) {
-      await page.setViewportSize(vp);
-      await page.goto("/");
-
-      const overflow = await page.evaluate(() => {
-        return (
-          document.documentElement.scrollWidth >
-          document.documentElement.clientWidth
-        );
-      });
-      expect(overflow).toBe(false);
-    }
-  });
-
-  test("should keep /api/github-stats liveDeployments synced, support Hero stack filtering, avoid dead-end Stack Matrix buttons, and avoid footer button overlap", async ({
-    page,
-    request,
-  }) => {
-    const consoleErrors = [];
-    const failedRequests = [];
-    page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(msg.text());
-    });
-    page.on("requestfailed", (req) => {
-      failedRequests.push(`${req.url()} -> ${req.failure()?.errorText}`);
-    });
-
-    const statsRes = await request.get("/api/github-stats");
-    expect(statsRes.ok()).toBe(true);
-    const statsJson = await statsRes.json();
-    expect(statsJson.liveDeployments).toBe(portfolioData.workData.length);
-
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
-
-    expect(consoleErrors).toEqual([]);
-    expect(failedRequests).toEqual([]);
-
-    // Clicking a Hero core stack chip filters #projects
-    const hero = page.locator("#top");
-    await hero.getByRole("button", { name: /Filter shipped projects by NestJS/i }).click();
-    const projectsSection = page.locator("#projects");
-    await expect(projectsSection).toContainText(/Filtered by stack:\s*NestJS/i);
-
-    // Clear filter
-    await projectsSection.getByRole("button", { name: /Clear NestJS stack filter/i }).click();
-
-    // Zero dead-end filter buttons for TypeORM or WebSockets in #services
-    const services = page.locator("#services");
-    await expect(services.getByRole("button", { name: /TypeORM/i })).toHaveCount(0);
-    await expect(services.getByRole("button", { name: /WebSockets/i })).toHaveCount(0);
-
-    // On mobile 390x844 at footer, floating Back-to-Top button hides when footer is in view
-    await page.setViewportSize({ width: 390, height: 844 });
-    const footer = page.locator("footer");
-    await footer.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    await expect(page.getByRole("button", { name: "Scroll back to top of page" })).toHaveCount(0);
-    await expect(footer.getByRole("button", { name: "Back to top of page" })).toBeVisible();
-  });
-
-  test("should serve valid, byte-identical ATS-safe resume PDFs at /niloy.pdf and /resume/Niloy_Kumar_Mohonta_Resume.pdf", async ({
-    request,
-  }) => {
-    const legacyRes = await request.get("/niloy.pdf");
-    expect(legacyRes.status()).toBe(200);
-    expect(legacyRes.headers()["content-type"]).toContain("application/pdf");
-    const legacyBody = await legacyRes.body();
-    expect(legacyBody.subarray(0, 5).toString("utf8")).toBe("%PDF-");
-
-    const primaryRes = await request.get("/resume/Niloy_Kumar_Mohonta_Resume.pdf");
-    expect(primaryRes.status()).toBe(200);
-    expect(primaryRes.headers()["content-type"]).toContain("application/pdf");
-    const primaryBody = await primaryRes.body();
-    expect(primaryBody.equals(legacyBody)).toBe(true);
-  });
-
-  test("should load Plus Jakarta Sans and JetBrains Mono, show live GMT+6 Dhaka clock, and switch Hero architecture layers", async ({
-    page,
-  }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-
-    const loadedFontFamilies = await page.evaluate(async () => {
-      await document.fonts.ready;
-      return Array.from(document.fonts)
-        .filter((f) => f.status === "loaded")
-        .map((f) => f.family.replace(/["']/g, ""));
-    });
-    expect(
-      loadedFontFamilies.some((fam) => fam.toLowerCase().includes("plus jakarta sans"))
-    ).toBe(true);
-    expect(
-      loadedFontFamilies.some((fam) => fam.toLowerCase().includes("jetbrains mono"))
-    ).toBe(true);
-
-    const hero = page.locator("#top");
-    await expect(hero).toContainText(/GMT\+6/);
-
-    const archTabs = hero.getByRole("tablist", {
-      name: /Inspect production architecture layers/i,
-    });
-    await archTabs.getByRole("tab", { name: /API & RBAC/i }).click();
-    await expect(hero).toContainText("NestJS / Node.js");
-
-    await archTabs.getByRole("tab", { name: /Data & Infra/i }).click();
-    await expect(hero).toContainText("PostgreSQL ACID");
-  });
-
-  test("should lock body scroll in slide-over Teardown drawer and support Cmd+K semantic project search", async ({
-    page,
-  }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-
-    // Open slide-over Technical Teardown drawer
+    // Open & close Teardown drawer and verify scroll lock restoration
     await page
-      .locator("#projects")
-      .getByRole("button", { name: /Inspect technical teardown/i })
+      .locator("#work ol[data-tier='featured'] button")
       .first()
       .click();
-
     const drawer = page.getByRole("dialog");
     await expect(drawer).toBeVisible();
-
-    const overflowWhenOpen = await page.evaluate(
-      () => document.body.style.overflow
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe(
+      "hidden"
     );
-    expect(overflowWhenOpen).toBe("hidden");
-
     await page.keyboard.press("Escape");
     await expect(drawer).toHaveCount(0);
-
-    const overflowAfterClose = await page.evaluate(
-      () => document.body.style.overflow
+    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+      "hidden"
     );
-    expect(overflowAfterClose).not.toBe("hidden");
 
-    // Open Command Palette and run semantic search by domain/architecture keyword
-    await page.keyboard.press("Control+k");
-    const palette = page.getByRole("dialog", { name: "Command Palette" });
-    await expect(palette).toBeVisible();
+    // Capabilities CSS Grid accordion
+    const secondCapTrigger = page.locator("#capability-trigger-02");
+    const secondCapPanel = page.locator("#capability-panel-02");
+    await secondCapTrigger.click();
+    await expect(secondCapPanel).toHaveAttribute("data-open", "true");
 
-    const input = palette.locator("#command-palette-input");
-    await input.fill("warehouse");
-    await expect(palette).toContainText("Niloy Inventory");
-    await input.press("Enter");
+    // Footer Back to Top
+    await page.getByRole("button", { name: /Back to Top/i }).click();
+    await expect
+      .poll(async () => page.evaluate(() => window.scrollY))
+      .toBeLessThan(80);
 
-    await expect(palette).toHaveCount(0);
-    const openedFromPalette = page.getByRole("dialog", { name: "Niloy Inventory" });
-    await expect(openedFromPalette).toBeVisible();
-    await expect(openedFromPalette).toContainText("Niloy Inventory");
-    await expect(openedFromPalette).toContainText("01 // Problem");
-  });
+    // Check no broken images on rendered img elements
+    const brokenImages = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll("img"))
+        .filter((img) => img.offsetParent !== null && img.complete && img.naturalWidth === 0)
+        .map((img) => img.src);
+    });
+    expect(brokenImages).toEqual([]);
 
-  test("should render all sections visibly without elements stuck at opacity 0 under prefers-reduced-motion", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/", { waitUntil: "networkidle" });
-
-    for (const selector of ["#top", "#projects", "#about", "#services", "#contact", "footer"]) {
-      const section = page.locator(selector);
-      await expect(section).toBeVisible();
-      await section.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-      const opacity = await section.evaluate((el) =>
-        parseFloat(window.getComputedStyle(el).opacity)
-      );
-      expect(opacity).toBeGreaterThan(0.95);
-    }
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    expect(failedResponses).toEqual([]);
   });
 });

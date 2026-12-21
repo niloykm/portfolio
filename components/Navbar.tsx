@@ -47,9 +47,9 @@ export default function Navbar() {
   const shouldReduceMotion = useReducedMotion();
   const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
+  const smoothScaleX = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 34,
     restDelta: 0.001,
   });
 
@@ -210,6 +210,14 @@ export default function Navbar() {
     event.preventDefault();
     setMobileMenuOpen(false);
 
+    if (typeof window !== "undefined") {
+      window.history.replaceState(
+        null,
+        "",
+        href === "#top" ? window.location.pathname : href
+      );
+    }
+
     if (href === "#top") {
       setActiveSection("");
       scrollTo(0, { immediate: Boolean(shouldReduceMotion) });
@@ -222,7 +230,6 @@ export default function Navbar() {
 
     scrollTo(href, {
       immediate: Boolean(shouldReduceMotion),
-      offset: -56,
     });
   };
 
@@ -231,8 +238,9 @@ export default function Navbar() {
       {/* 2px Accent Scroll-Progress Hairline at top edge */}
       <motion.div
         aria-hidden="true"
-        style={{ scaleX }}
-        className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] origin-left bg-[var(--accent)] will-change-transform motion-reduce:hidden"
+        data-scroll-progress="true"
+        style={{ scaleX: reduceMotion ? scrollYProgress : smoothScaleX }}
+        className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] origin-left bg-[var(--nil-primary)] will-change-transform"
       />
 
       <div className="max-w-[1440px] mx-auto h-full px-5 md:px-10 lg:px-14 flex items-center justify-between gap-4">
@@ -363,28 +371,18 @@ export default function Navbar() {
             data-curtain-settled={curtainSettled ? "true" : "false"}
             aria-label="Mobile navigation"
             initial={
-              reduceMotion
-                ? { opacity: 0 }
-                : { clipPath: "inset(0% 0% 100% 0%)" }
+              reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
             }
-            animate={
-              reduceMotion
-                ? { opacity: 1 }
-                : curtainSettled
-                ? { clipPath: "inset(0% 0% 0% 0%)" }
-                : { clipPath: "inset(0% 0% 0% 0%)" }
-            }
+            animate={{ opacity: 1, y: 0 }}
             exit={
-              reduceMotion
-                ? { opacity: 0 }
-                : { clipPath: "inset(0% 0% 100% 0%)" }
+              reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
             }
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 0.45, ease: EASE_EDITORIAL }
+                : { duration: 0.28, ease: EASE_EDITORIAL }
             }
-            className="lg:hidden bg-[var(--bg-paper)] border-b border-[var(--border-hairline)] overflow-hidden will-change-[clip-path]"
+            className="lg:hidden bg-[var(--bg-paper)] border-b border-[var(--border-hairline)] overflow-hidden will-change-transform"
           >
             <div className="max-w-[1440px] mx-auto px-5 md:px-10 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain">
               <ul className="divide-y divide-[var(--border-hairline)]">

@@ -99,8 +99,12 @@ export default function MaskedText({
           <span key={index} className={maskClassName}>
             <motion.span
               className={innerClassName}
-              initial={{ y: "110%" }}
-              animate={{ y: shouldShow ? "0%" : "110%" }}
+              initial={reduceMotion ? false : { opacity: 0, y: "100%" }}
+              animate={
+                shouldShow
+                  ? { opacity: 1, y: "0%" }
+                  : { opacity: 0, y: "100%" }
+              }
               transition={
                 reduceMotion
                   ? { duration: 0 }

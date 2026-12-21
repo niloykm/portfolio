@@ -42,47 +42,69 @@ export default function SmoothScrollProvider({
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !window.matchMedia) return;
 
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mediaQuery.matches) {
-      return;
-    }
+    const reducedMotionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+    const finePointerQuery = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    );
 
     let rafId = 0;
-    const lenis = new Lenis({
-      lerp: 0.09,
-      duration: 1.15,
-      smoothWheel: true,
-    });
 
-    lenisRef.current = lenis;
-    setLenisInstance(lenis);
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
-    };
-
-    rafId = window.requestAnimationFrame(raf);
-
-    const handleMotionChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
+    const destroyLenis = () => {
+      if (rafId) {
         window.cancelAnimationFrame(rafId);
-        lenis.destroy();
+        rafId = 0;
+      }
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
         lenisRef.current = null;
         setLenisInstance(null);
       }
     };
 
-    mediaQuery.addEventListener("change", handleMotionChange);
+    const syncLenis = () => {
+      const shouldEnable =
+        finePointerQuery.matches && !reducedMotionQuery.matches;
+
+      if (!shouldEnable) {
+        destroyLenis();
+        return;
+      }
+
+      if (lenisRef.current) {
+        return;
+      }
+
+      const lenis = new Lenis({
+        lerp: 0.1,
+        smoothWheel: true,
+        syncTouch: false,
+        wheelMultiplier: 1,
+      });
+
+      lenisRef.current = lenis;
+      setLenisInstance(lenis);
+
+      const raf = (time: number) => {
+        lenis.raf(time);
+        rafId = window.requestAnimationFrame(raf);
+      };
+
+      rafId = window.requestAnimationFrame(raf);
+    };
+
+    syncLenis();
+
+    reducedMotionQuery.addEventListener("change", syncLenis);
+    finePointerQuery.addEventListener("change", syncLenis);
 
     return () => {
-      mediaQuery.removeEventListener("change", handleMotionChange);
-      window.cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
-      setLenisInstance(null);
+      reducedMotionQuery.removeEventListener("change", syncLenis);
+      finePointerQuery.removeEventListener("change", syncLenis);
+      destroyLenis();
     };
   }, []);
 
@@ -99,27 +121,60 @@ export default function SmoothScrollProvider({
       target: string | number | HTMLElement,
       options?: { immediate?: boolean; offset?: number }
     ) => {
+      if (typeof window === "undefined") return;
+
       const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+      const targetEl =
+        typeof target === "string"
+          ? document.querySelector(target)
+          : target instanceof HTMLElement
+          ? target
+          : null;
+      const scrollMarginTop =
+        targetEl instanceof HTMLElement
+          ? Number.parseFloat(getComputedStyle(targetEl).scrollMarginTop) || 0
+          : 0;
+      const scrollPaddingTop =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop
+        ) || 0;
+      const effectiveOffset =
+        options?.offset !== undefined
+          ? options.offset
+          : scrollMarginTop || scrollPaddingTop
+          ? 0
+          : -56;
 
       if (lenisRef.current && !prefersReduced) {
         lenisRef.current.scrollTo(target, {
           immediate: options?.immediate,
-          offset: options?.offset ?? -56,
+          offset: effectiveOffset,
+          duration: 0.85,
+          easing: (t) => 1 - Math.pow(1 - t, 3),
         });
         return;
       }
 
-      if (typeof window === "undefined") return;
+      const behavior: ScrollBehavior =
+        prefersReduced || options?.immediate ? "auto" : "smooth";
+
       if (typeof target === "number") {
-        window.scrollTo({ top: target, behavior: "auto" });
+        window.scrollTo({ top: Math.max(0, target), behavior });
         return;
       }
-      const el =
-        typeof target === "string" ? document.querySelector(target) : target;
-      if (el instanceof HTMLElement) {
-        el.scrollIntoView({ behavior: "auto" });
+
+      if (targetEl instanceof HTMLElement) {
+        const top = Math.max(
+          0,
+          window.scrollY +
+            targetEl.getBoundingClientRect().top -
+            scrollMarginTop -
+            scrollPaddingTop +
+            effectiveOffset
+        );
+        window.scrollTo({ top, behavior });
       }
     },
     []

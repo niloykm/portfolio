@@ -9,13 +9,15 @@
     --bg-surface: #FAF9F7;
     --bg-subtle: #ECEAE3;
     --ink-primary: #111111;
-    --ink-secondary: #454440;
+    --ink-secondary: #3B414B;
+    --ink-secondary-muted: #68707C;
     --ink-muted: #5C5A54;
     --border-hairline: #D4D1C8;
     --border-strong: #111111;
-    --brand-nil: #0047AB;
-    --accent: var(--brand-nil);
-    --accent-hover: #003580;
+    --nil-primary: #144E8C;
+    --brand-nil: var(--nil-primary);
+    --accent: var(--nil-primary);
+    --accent-hover: #0E3A6A;
     --error: #B91C1C;
     --scrim: rgba(17, 17, 17, 0.42);
   }
@@ -26,13 +28,15 @@
     --bg-surface: #13161B;
     --bg-subtle: #1B1F26;
     --ink-primary: #F4F3EF;
-    --ink-secondary: #C4C1B9;
+    --ink-secondary: #B8C0CC;
+    --ink-secondary-muted: #7C8594;
     --ink-muted: #94918A;
     --border-hairline: #272B33;
     --border-strong: #F4F3EF;
-    --brand-nil: #6EA8FF;
-    --accent: var(--brand-nil);
-    --accent-hover: #8FBCFF;
+    --nil-primary: #5B9DF5;
+    --brand-nil: var(--nil-primary);
+    --accent: var(--nil-primary);
+    --accent-hover: #7EB3FA;
     --error: #F87171;
     --scrim: rgba(0, 0, 0, 0.72);
   }
@@ -44,11 +48,13 @@
   html {
     background-color: var(--bg-paper);
     color: var(--ink-primary);
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-paper);
     color: var(--ink-primary);
+    overflow-x: clip;
     font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -161,12 +167,12 @@ html[data-theme-transition="true"] *::after {
 
 /* Selection styling */
 ::selection {
-  background-color: rgba(0, 71, 171, 0.16);
+  background-color: rgba(20, 78, 140, 0.16);
   color: var(--ink-primary);
 }
 
 [data-theme="dark"] ::selection {
-  background-color: rgba(110, 168, 255, 0.24);
+  background-color: rgba(91, 157, 245, 0.24);
   color: var(--ink-primary);
 }
 
@@ -179,6 +185,10 @@ html[data-theme-transition="true"] *::after {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .disclosure-grid {
+    transition: none !important;
   }
 }
 

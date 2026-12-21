@@ -27,9 +27,8 @@ export interface ClipRevealImageProps {
 }
 
 /**
- * Locked-aspect image frame revealed via bottom-to-top clip-path
- * paired with a subtle inner scale settlement (1.12 -> 1.0, CLS = 0.00)
- * and optional desktop-only scroll parallax.
+ * Locked-aspect image frame revealed via GPU-composited opacity + scale
+ * settlement (1.06 -> 1.0, CLS = 0.00) and optional desktop-only scroll parallax.
  */
 export default function ClipRevealImage({
   src,
@@ -126,13 +125,9 @@ export default function ClipRevealImage({
   return (
     <div ref={containerRef} className={frameClassName}>
       <motion.div
-        className="relative h-full w-full will-change-[clip-path]"
-        initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
-        animate={{
-          clipPath: isRevealed
-            ? "inset(0% 0% 0% 0%)"
-            : "inset(100% 0% 0% 0%)",
-        }}
+        className="relative h-full w-full will-change-transform"
+        initial={immediate || reduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: isRevealed ? 1 : 0 }}
         transition={transition}
       >
         <motion.div
@@ -145,8 +140,8 @@ export default function ClipRevealImage({
         >
           <motion.div
             className="relative h-full w-full will-change-transform"
-            initial={{ scale: 1.12 }}
-            animate={{ scale: isRevealed ? 1 : 1.12 }}
+            initial={immediate || reduceMotion ? false : { scale: 1.06 }}
+            animate={{ scale: isRevealed ? 1 : 1.06 }}
             transition={transition}
           >
             <Image
