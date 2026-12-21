@@ -29,11 +29,11 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#09090B",
-          color: "#FAFAFA",
+          backgroundColor: "#0B0C0E",
+          color: "#F4F3EF",
           padding: "56px 64px",
           fontFamily: "sans-serif",
-          border: "1px solid #27272A",
+          border: "1px solid #272B33",
         }}
       >
         {/* Top bar */}
@@ -43,7 +43,7 @@ export default function OpenGraphImage() {
             alignItems: "center",
             justifyContent: "space-between",
             width: "100%",
-            borderBottom: "1px solid #27272A",
+            borderBottom: "1px solid #272B33",
             paddingBottom: "24px",
           }}
         >
@@ -54,9 +54,9 @@ export default function OpenGraphImage() {
               gap: "12px",
               padding: "8px 16px",
               borderRadius: "6px",
-              backgroundColor: "rgba(16, 185, 129, 0.12)",
-              border: "1px solid rgba(52, 211, 153, 0.35)",
-              color: "#34D399",
+              backgroundColor: "rgba(110, 168, 255, 0.12)",
+              border: "1px solid rgba(110, 168, 255, 0.35)",
+              color: "#6EA8FF",
               fontSize: "18px",
               fontWeight: 700,
               letterSpacing: "0.08em",
@@ -67,7 +67,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: "20px",
-              color: "#A1A1AA",
+              color: "#C4C1B9",
               fontWeight: 600,
             }}
           >
@@ -89,7 +89,7 @@ export default function OpenGraphImage() {
               fontWeight: 800,
               letterSpacing: "-0.03em",
               lineHeight: 1.08,
-              color: "#FAFAFA",
+              color: "#F4F3EF",
             }}
           >
             Niloy Kumar Mohonta
@@ -98,7 +98,7 @@ export default function OpenGraphImage() {
             style={{
               fontSize: "28px",
               lineHeight: 1.4,
-              color: "#A1A1AA",
+              color: "#C4C1B9",
               maxWidth: "960px",
             }}
           >
@@ -112,7 +112,7 @@ export default function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid #27272A",
+            borderTop: "1px solid #272B33",
             paddingTop: "24px",
             width: "100%",
           }}
@@ -124,9 +124,9 @@ export default function OpenGraphImage() {
                 style={{
                   padding: "8px 16px",
                   borderRadius: "6px",
-                  backgroundColor: "#111114",
-                  border: "1px solid #27272A",
-                  color: "#E4E4E7",
+                  backgroundColor: "#13161B",
+                  border: "1px solid #272B33",
+                  color: "#F4F3EF",
                   fontSize: "18px",
                   fontWeight: 600,
                 }}
@@ -138,7 +138,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: "18px",
-              color: "#34D399",
+              color: "#6EA8FF",
               fontWeight: 600,
             }}
           >

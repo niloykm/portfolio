@@ -30,6 +30,7 @@ const tailwindConfig = {
         brand: {
           nil: "var(--brand-nil)",
         },
+        error: "var(--error)",
         scrim: "var(--scrim)",
       },
       fontFamily: {

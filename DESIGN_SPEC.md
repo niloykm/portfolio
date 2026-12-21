@@ -5,29 +5,33 @@
 
 ## 1. Dual-Theme Color Tokens (`:root` + `[data-theme="dark"]`)
 ### Editorial Light (Default)
-- `--bg-paper`: `#F4F3EF`
-- `--bg-surface`: `#FFFFFF`
-- `--bg-subtle`: `#EAE8E1`
+- `--bg-paper`: `#F6F5F0`
+- `--bg-surface`: `#FAF9F7`
+- `--bg-subtle`: `#ECEAE3`
 - `--ink-primary`: `#111111`
 - `--ink-secondary`: `#454440`
-- `--ink-muted`: `#66645E`
+- `--ink-muted`: `#5C5A54`
 - `--border-hairline`: `#D4D1C8`
 - `--border-strong`: `#111111`
-- `--accent`: `#C83E2B`
-- `--accent-hover`: `#A63020`
+- `--brand-nil`: `#0047AB`
+- `--accent`: `var(--brand-nil)`
+- `--accent-hover`: `#003580`
+- `--error`: `#B91C1C`
 - `--scrim`: `rgba(17, 17, 17, 0.42)`
 
 ### Swiss Industrial Dark (`[data-theme="dark"]`)
-- `--bg-paper`: `#0C0C0C`
-- `--bg-surface`: `#141414`
-- `--bg-subtle`: `#1B1B1B`
+- `--bg-paper`: `#0B0C0E`
+- `--bg-surface`: `#13161B`
+- `--bg-subtle`: `#1B1F26`
 - `--ink-primary`: `#F4F3EF`
-- `--ink-secondary`: `#B8B5AD`
-- `--ink-muted`: `#8A8780`
-- `--border-hairline`: `#262626`
+- `--ink-secondary`: `#C4C1B9`
+- `--ink-muted`: `#94918A`
+- `--border-hairline`: `#272B33`
 - `--border-strong`: `#F4F3EF`
-- `--accent`: `#FF3B00`
-- `--accent-hover`: `#FF5722`
+- `--brand-nil`: `#6EA8FF`
+- `--accent`: `var(--brand-nil)`
+- `--accent-hover`: `#8FBCFF`
+- `--error`: `#F87171`
 - `--scrim`: `rgba(0, 0, 0, 0.72)`
 
 ## 2. Upgraded Typography System (`next/font/google`)
@@ -45,7 +49,7 @@
 - Tighten vertical section rhythm to `py-14 md:py-20 lg:py-24` (eliminate huge dead whitespace bands).
 - **Navbar (`56px`, sticky, solid `--bg-paper`, `1px` bottom hairline)**: `NILOY.KM`, `01 WORK`, `02 LEDGER`, `03 CAPABILITIES`, `04 CONTACT`, live Dhaka GMT+6 clock, crisp **Light/Dark Theme Toggle** (`Sun`/`Moon` hairline icon), and `RESUME PDF`.
 - **Hero (Name-First Asymmetric 8/4 Split)**:
-  - Left 8 cols: Vermilion live status dot + `FULL-STACK SOFTWARE ENGINEER · DHAKA, BD (GMT+6)`, monumental H1 **`Niloy Kumar Mohonta`** (with subtle `Newsreader` italic subtitle: *Shipping production SaaS, RBAC auth engines & high-throughput web systems.*), concise 2-sentence stack/impact thesis (`Next.js`, `TypeScript`, `Node.js/NestJS`, `PostgreSQL`, `MongoDB` — ScholarPASS & TripBooking.ai `3.2s -> 1.5s` LCP), and crisp action bar (`Explore Work`, `Download Resume`, `Copy Email`).
+  - Left 8 cols: Bengal Nil live status dot + `FULL-STACK SOFTWARE ENGINEER · DHAKA, BD (GMT+6)`, monumental H1 **`Niloy Kumar Mohonta`** (with subtle `Newsreader` italic subtitle: *Shipping production SaaS, RBAC auth engines & high-throughput web systems.*), concise 2-sentence stack/impact thesis (`Next.js`, `TypeScript`, `Node.js/NestJS`, `PostgreSQL`, `MongoDB` — ScholarPASS & TripBooking.ai `3.2s -> 1.5s` LCP), and crisp action bar (`Explore Work`, `Download Resume`, `Copy Email`).
   - Right 4 cols: `4:5` Studio Dossier frame (`/assets/editorial/dossier-relief.webp`) + 1px-ruled mono ledger (`ROLE / SCHOLARPASS`, `EDUCATION / B.SC. CSE @ DIU — IN PROGRESS`, `EXPERIENCE / 3+ YRS`, `LIVE APPS / 19`).
 - **01 Shipped Work (Two-Tier Showcase — Zero Empty Void)**:
   - **Tier A — Featured 6 Case Studies** (`ScholarPASS`, `TripBooking.ai`, `NewCare`, `Niloy Inventory`, `NexusOps`, `SynapFlow`): 2-column architectural showcase grid (`grid-cols-1 lg:grid-cols-2`, separated by `1px` hairlines) where each card displays its crisp `16:10` screenshot immediately (`aspect-[16/10]`, `0px` radius, `1px` border), index `01`–`06`, title, domain, 1-line architectural outcome, slash-separated mono stack, and `LIVE DEMO ↗` / `TEARDOWN +` actions.

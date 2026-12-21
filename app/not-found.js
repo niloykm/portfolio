@@ -22,7 +22,7 @@ export default function NotFound() {
       >
         <div className="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em]">
           <span className="text-[var(--ink-muted)]">STATUS / 404</span>
-          <span className="text-[var(--accent)]">NOT FOUND</span>
+          <span className="text-[var(--error)]">NOT FOUND</span>
         </div>
 
         <h1 className="mt-6 editorial-h2 font-normal text-[var(--ink-primary)]">

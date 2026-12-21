@@ -428,7 +428,7 @@ export default function DirectContact() {
                     required
                     className={`w-full min-h-[44px] py-2.5 bg-transparent rounded-none border-0 border-b text-[clamp(0.9375rem,1vw,1rem)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       errors.name
-                        ? "border-[var(--accent)]"
+                        ? "border-[var(--error)]"
                         : "border-[var(--border-hairline)] focus:border-[var(--accent)]"
                     }`}
                   />
@@ -436,7 +436,7 @@ export default function DirectContact() {
                     <p
                       id="contact-name-error"
                       role="alert"
-                      className="mt-2 font-mono text-[12px] text-[var(--accent)]"
+                      className="mt-2 font-mono text-[12px] text-[var(--error)]"
                     >
                       {errors.name}
                     </p>
@@ -466,7 +466,7 @@ export default function DirectContact() {
                     required
                     className={`w-full min-h-[44px] py-2.5 bg-transparent rounded-none border-0 border-b text-[clamp(0.9375rem,1vw,1rem)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       errors.email
-                        ? "border-[var(--accent)]"
+                        ? "border-[var(--error)]"
                         : "border-[var(--border-hairline)] focus:border-[var(--accent)]"
                     }`}
                   />
@@ -474,7 +474,7 @@ export default function DirectContact() {
                     <p
                       id="contact-email-error"
                       role="alert"
-                      className="mt-2 font-mono text-[12px] text-[var(--accent)]"
+                      className="mt-2 font-mono text-[12px] text-[var(--error)]"
                     >
                       {errors.email}
                     </p>
@@ -505,7 +505,7 @@ export default function DirectContact() {
                   required
                   className={`w-full py-2.5 bg-transparent rounded-none border-0 border-b resize-none text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                     errors.message
-                      ? "border-[var(--accent)]"
+                      ? "border-[var(--error)]"
                       : "border-[var(--border-hairline)] focus:border-[var(--accent)]"
                   }`}
                 />
@@ -513,7 +513,7 @@ export default function DirectContact() {
                   <p
                     id="contact-message-error"
                     role="alert"
-                    className="mt-2 font-mono text-[12px] text-[var(--accent)]"
+                    className="mt-2 font-mono text-[12px] text-[var(--error)]"
                   >
                     {errors.message}
                   </p>
@@ -567,13 +567,13 @@ export default function DirectContact() {
                     }
                     className={`p-4 border flex items-center gap-3 font-mono text-[12px] leading-[1.6] ${
                       result === "error" || result === "validation"
-                        ? "border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--accent)]"
+                        ? "border-[var(--error)] bg-[var(--bg-surface)] text-[var(--error)]"
                         : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
                     }`}
                   >
                     {result === "error" || result === "validation" ? (
                       <AlertCircle
-                        className="w-4 h-4 shrink-0 text-[var(--accent)]"
+                        className="w-4 h-4 shrink-0 text-[var(--error)]"
                         strokeWidth={1.25}
                         aria-hidden="true"
                       />

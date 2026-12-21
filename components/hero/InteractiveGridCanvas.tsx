@@ -150,7 +150,7 @@ export default function InteractiveGridCanvas({
       const isDark = themeRef.current === "dark";
       return {
         dotRgb: isDark ? "244, 243, 239" : "17, 17, 17",
-        accentRgb: isDark ? "255, 59, 0" : "200, 62, 43",
+        accentRgb: isDark ? "110, 168, 255" : "0, 71, 171",
       };
     };
 

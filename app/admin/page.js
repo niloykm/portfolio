@@ -389,9 +389,9 @@ export default function AdminPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex items-center justify-center px-6">
+      <div className="min-h-screen bg-[var(--bg-paper)] text-zinc-900 dark:text-zinc-100 flex items-center justify-center px-6">
         <div className="text-center space-y-3">
-          <div className="w-10 h-10 border-2 border-zinc-300 dark:border-zinc-800 border-t-emerald-500 rounded-full animate-spin mx-auto" />
+          <div className="w-10 h-10 border-2 border-[var(--border-hairline)] border-t-[var(--accent)] rounded-full animate-spin mx-auto" />
           <p className="text-zinc-600 dark:text-zinc-400 font-mono tracking-wider text-xs uppercase">
             Verifying Admin Session...
           </p>
@@ -403,18 +403,18 @@ export default function AdminPage() {
   // --- LOGIN PANEL ---
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex items-center justify-center px-6 structural-grid">
+      <div className="min-h-screen bg-[var(--bg-paper)] text-zinc-900 dark:text-zinc-100 flex items-center justify-center px-6 structural-grid">
         <div className="w-full max-w-md">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-emerald-700 dark:hover:text-emerald-400 mb-6 transition-colors duration-150"
+            className="inline-flex items-center gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-[var(--accent)] mb-6 transition-colors duration-150"
           >
             <ArrowRight className="w-3.5 h-3.5 rotate-180" />
             <span>Return to Portfolio</span>
           </Link>
 
-          <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
-            <div className="mb-6 pb-5 border-b border-zinc-200 dark:border-zinc-800">
+          <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-6 sm:p-8 shadow-sm">
+            <div className="mb-6 pb-5 border-b border-[var(--border-hairline)]">
               <div className="inline-flex mb-4">
                 <PortfolioLogo size={32} />
               </div>
@@ -442,7 +442,7 @@ export default function AdminPage() {
                   placeholder="Enter admin password"
                   required
                   autoComplete="current-password"
-                  className="w-full px-3.5 py-2.5 min-h-[40px] bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
+                  className="w-full px-3.5 py-2.5 min-h-[40px] bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
                 />
               </div>
 
@@ -472,9 +472,9 @@ export default function AdminPage() {
 
   // --- MAIN CRUD DASHBOARD ---
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 structural-grid">
+    <div className="min-h-screen bg-[var(--bg-paper)] text-zinc-900 dark:text-zinc-100 structural-grid">
       {/* Header bar */}
-      <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-[#09090b]/95 sticky top-0 z-20">
+      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex-shrink-0">
@@ -487,14 +487,14 @@ export default function AdminPage() {
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span
                   className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                    isReadOnly ? "bg-amber-500" : "bg-emerald-500"
+                    isReadOnly ? "bg-amber-500" : "bg-[var(--accent)]"
                   }`}
                 />
                 <p
                   className={`text-xs font-mono uppercase tracking-wider truncate ${
                     isReadOnly
                       ? "text-amber-700 dark:text-amber-400"
-                      : "text-emerald-700 dark:text-emerald-400"
+                      : "text-[var(--accent)]"
                   }`}
                 >
                   {isReadOnly ? "Read-Only Production Mode" : "Local Sync Active"}
@@ -506,7 +506,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-2.5 flex-shrink-0">
             <Link
               href="/"
-              className="px-3.5 py-2 min-h-[40px] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 bg-white dark:bg-[#111114] text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 rounded-md transition-colors duration-150 inline-flex items-center gap-2"
+              className="px-3.5 py-2 min-h-[40px] border border-[var(--border-hairline)] hover:border-zinc-400 dark:hover:border-zinc-600 bg-[var(--bg-surface)] text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200 rounded-md transition-colors duration-150 inline-flex items-center gap-2"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>View Site</span>
@@ -514,7 +514,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="px-3 py-2 min-h-[40px] border border-zinc-200 dark:border-zinc-800 hover:border-rose-500/60 bg-white dark:bg-[#111114] text-zinc-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-md transition-colors duration-150 inline-flex items-center justify-center"
+              className="px-3 py-2 min-h-[40px] border border-[var(--border-hairline)] hover:border-rose-500/60 bg-[var(--bg-surface)] text-zinc-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-md transition-colors duration-150 inline-flex items-center justify-center"
               title="Logout session"
               aria-label="Logout session"
             >
@@ -532,9 +532,9 @@ export default function AdminPage() {
           className="fixed bottom-6 right-6 z-50 max-w-sm"
         >
           <div
-            className={`px-4 py-3 flex items-center gap-3 border bg-white dark:bg-[#111114] ${
+            className={`px-4 py-3 flex items-center gap-3 border bg-[var(--bg-surface)] ${
               statusMessage.type === "success"
-                ? "text-emerald-700 dark:text-emerald-400 border-emerald-500/40"
+                ? "text-[var(--accent)] border-[var(--accent)]"
                 : statusMessage.type === "error"
                 ? "text-rose-700 dark:text-rose-400 border-rose-500/40"
                 : "text-zinc-800 dark:text-zinc-200 border-zinc-300 dark:border-zinc-700"
@@ -574,7 +574,7 @@ export default function AdminPage() {
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           {/* Navigation Sidebar */}
           <aside className="lg:col-span-3">
-            <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-4">
+            <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4">
               <h2 className="text-xs font-mono text-zinc-600 dark:text-zinc-400 uppercase tracking-wider font-semibold mb-3">
                 Portfolio Datasets
               </h2>
@@ -624,9 +624,9 @@ export default function AdminPage() {
               <div className="grid md:grid-cols-12 gap-6 items-start">
                 {/* Form Block */}
                 <div className="md:col-span-5">
-                  <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 space-y-5">
-                    <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-5 sm:p-6 space-y-5">
+                    <div className="flex items-center gap-2 pb-3 border-b border-[var(--border-hairline)]">
+                      <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                       <h3 className="font-bold text-zinc-950 dark:text-zinc-50 text-sm font-mono uppercase tracking-wider">
                         {editingId ? "Edit Project" : "Create Project"}
                       </h3>
@@ -657,7 +657,7 @@ export default function AdminPage() {
                           }
                           placeholder="e.g. Finance Dashboard"
                           required
-                          className="w-full px-3 py-2 min-h-[40px] bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                          className="w-full px-3 py-2 min-h-[40px] bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                         />
                       </div>
 
@@ -680,7 +680,7 @@ export default function AdminPage() {
                           }
                           placeholder="e.g. Web App, SaaS Platform"
                           required
-                          className="w-full px-3 py-2 min-h-[40px] bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                          className="w-full px-3 py-2 min-h-[40px] bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                         />
                       </div>
 
@@ -702,7 +702,7 @@ export default function AdminPage() {
                             })
                           }
                           disabled={!!projectForm.bgImage}
-                          className="w-full px-3 py-2 min-h-[40px] bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer disabled:opacity-50"
+                          className="w-full px-3 py-2 min-h-[40px] bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer disabled:opacity-50"
                         >
                           <option value="">-- Choose local asset fallback --</option>
                           <option value="handsOn">handsOn (Event Management)</option>
@@ -717,14 +717,14 @@ export default function AdminPage() {
                         </select>
 
                         <div className="relative my-3 flex items-center justify-center">
-                          <div className="border-t border-zinc-200 dark:border-zinc-800 w-full" />
-                          <span className="bg-white dark:bg-[#111114] px-2.5 text-xs font-mono text-zinc-500 dark:text-zinc-400 uppercase -ml-px">
+                          <div className="border-t border-[var(--border-hairline)] w-full" />
+                          <span className="bg-[var(--bg-surface)] px-2.5 text-xs font-mono text-zinc-500 dark:text-zinc-400 uppercase -ml-px">
                             OR
                           </span>
                         </div>
 
                         {isCloudinaryConfigured ? (
-                          <div className="border border-dashed border-zinc-300 dark:border-zinc-700 rounded-md p-4 text-center hover:border-emerald-500/60 transition-colors cursor-pointer relative bg-zinc-50 dark:bg-[#09090b]">
+                          <div className="border border-dashed border-zinc-300 dark:border-zinc-700 rounded-md p-4 text-center hover:border-[var(--accent)] transition-colors cursor-pointer relative bg-[var(--bg-paper)]">
                             <input
                               type="file"
                               accept="image/*"
@@ -734,12 +734,12 @@ export default function AdminPage() {
                               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                             />
                             {imageUploadLoading ? (
-                              <div className="text-xs text-emerald-700 dark:text-emerald-400 font-mono uppercase">
+                              <div className="text-xs text-[var(--accent)] font-mono uppercase">
                                 Uploading to Cloudinary...
                               </div>
                             ) : projectForm.bgImage ? (
                               <div className="space-y-2">
-                                <p className="text-xs text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
+                                <p className="text-xs text-[var(--accent)] font-mono font-semibold">
                                   Cloudinary image attached
                                 </p>
                                 <p className="text-xs text-zinc-600 dark:text-zinc-400 truncate max-w-[220px] mx-auto">
@@ -771,7 +771,7 @@ export default function AdminPage() {
                             )}
                           </div>
                         ) : (
-                          <div className="border border-zinc-200 dark:border-zinc-800 rounded-md p-3 bg-zinc-50 dark:bg-[#09090b] text-xs font-mono text-zinc-600 dark:text-zinc-400">
+                          <div className="border border-[var(--border-hairline)] rounded-md p-3 bg-[var(--bg-paper)] text-xs font-mono text-zinc-600 dark:text-zinc-400">
                             Cloudinary uploads disabled (set{" "}
                             <code>NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</code> and{" "}
                             <code>NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET</code>).
@@ -797,7 +797,7 @@ export default function AdminPage() {
                             })
                           }
                           placeholder="https://example.com"
-                          className="w-full px-3 py-2 min-h-[40px] bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                          className="w-full px-3 py-2 min-h-[40px] bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                         />
                       </div>
 
@@ -819,7 +819,7 @@ export default function AdminPage() {
                             })
                           }
                           placeholder="https://github.com/niloykm/..."
-                          className="w-full px-3 py-2 min-h-[40px] bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                          className="w-full px-3 py-2 min-h-[40px] bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                         />
                       </div>
 
@@ -838,7 +838,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={resetForms}
-                            className="px-3.5 py-2.5 min-h-[40px] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 font-mono text-xs font-semibold rounded-md transition-colors duration-150"
+                            className="px-3.5 py-2.5 min-h-[40px] border border-[var(--border-hairline)] hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 font-mono text-xs font-semibold rounded-md transition-colors duration-150"
                           >
                             Cancel
                           </button>
@@ -850,8 +850,8 @@ export default function AdminPage() {
 
                 {/* Data Table List Block */}
                 <div className="md:col-span-7">
-                  <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6">
-                    <h3 className="font-bold text-zinc-950 dark:text-zinc-50 text-sm font-mono uppercase tracking-wider pb-3 mb-4 border-b border-zinc-200 dark:border-zinc-800">
+                  <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-5 sm:p-6">
+                    <h3 className="font-bold text-zinc-950 dark:text-zinc-50 text-sm font-mono uppercase tracking-wider pb-3 mb-4 border-b border-[var(--border-hairline)]">
                       Projects List
                     </h3>
 
@@ -859,7 +859,7 @@ export default function AdminPage() {
                       {portfolioData?.workData?.map((item) => (
                         <div
                           key={item.id}
-                          className="p-4 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-md flex items-center justify-between gap-4 transition-colors duration-150"
+                          className="p-4 bg-[var(--bg-paper)] border border-[var(--border-hairline)] hover:border-zinc-300 dark:hover:border-zinc-700 rounded-md flex items-center justify-between gap-4 transition-colors duration-150"
                         >
                           <div className="min-w-0">
                             <h4 className="font-bold text-zinc-950 dark:text-zinc-50 text-sm truncate">
@@ -884,7 +884,7 @@ export default function AdminPage() {
                                 href={item.url || item.liveUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-emerald-700 dark:hover:text-emerald-400 rounded-md transition-colors"
+                                className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-[var(--accent)] rounded-md transition-colors"
                                 title="Open live URL"
                                 aria-label={`Open live URL for ${item.title}`}
                               >
@@ -930,9 +930,9 @@ export default function AdminPage() {
               <div className="grid md:grid-cols-12 gap-6 items-start">
                 {/* Form Block */}
                 <div className="md:col-span-5">
-                  <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 space-y-5">
-                    <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-5 sm:p-6 space-y-5">
+                    <div className="flex items-center gap-2 pb-3 border-b border-[var(--border-hairline)]">
+                      <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                       <h3 className="font-bold text-zinc-950 dark:text-zinc-50 text-sm font-mono uppercase tracking-wider">
                         {editingId ? "Edit Service" : "Create Service"}
                       </h3>
@@ -963,7 +963,7 @@ export default function AdminPage() {
                           }
                           placeholder="e.g. Backend Architecture"
                           required
-                          className="w-full px-3 py-2 min-h-[40px] bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                          className="w-full px-3 py-2 min-h-[40px] bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                         />
                       </div>
 
@@ -983,7 +983,7 @@ export default function AdminPage() {
                               iconName: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-2 min-h-[40px] bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
+                          className="w-full px-3 py-2 min-h-[40px] bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
                         >
                           <option value="fe_icon">fe_icon (Frontend)</option>
                           <option value="be_icon">be_icon (Backend)</option>
@@ -1021,7 +1021,7 @@ export default function AdminPage() {
                           placeholder="Short overview of the service details..."
                           required
                           rows={4}
-                          className="w-full px-3 py-2 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 resize-none"
+                          className="w-full px-3 py-2 bg-[var(--bg-paper)] border border-[var(--border-hairline)] rounded-md text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] resize-none"
                         />
                       </div>
 
@@ -1040,7 +1040,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={resetForms}
-                            className="px-3.5 py-2.5 min-h-[40px] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 font-mono text-xs font-semibold rounded-md transition-colors duration-150"
+                            className="px-3.5 py-2.5 min-h-[40px] border border-[var(--border-hairline)] hover:border-zinc-400 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 font-mono text-xs font-semibold rounded-md transition-colors duration-150"
                           >
                             Cancel
                           </button>
@@ -1052,8 +1052,8 @@ export default function AdminPage() {
 
                 {/* Data Table List Block */}
                 <div className="md:col-span-7">
-                  <div className="rounded-lg bg-white dark:bg-[#111114] border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6">
-                    <h3 className="font-bold text-zinc-950 dark:text-zinc-50 text-sm font-mono uppercase tracking-wider pb-3 mb-4 border-b border-zinc-200 dark:border-zinc-800">
+                  <div className="rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-5 sm:p-6">
+                    <h3 className="font-bold text-zinc-950 dark:text-zinc-50 text-sm font-mono uppercase tracking-wider pb-3 mb-4 border-b border-[var(--border-hairline)]">
                       Services List
                     </h3>
 
@@ -1061,7 +1061,7 @@ export default function AdminPage() {
                       {portfolioData?.serviceData?.map((item) => (
                         <div
                           key={item.id}
-                          className="p-4 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-md flex items-start justify-between gap-4 transition-colors duration-150"
+                          className="p-4 bg-[var(--bg-paper)] border border-[var(--border-hairline)] hover:border-zinc-300 dark:hover:border-zinc-700 rounded-md flex items-start justify-between gap-4 transition-colors duration-150"
                         >
                           <div className="min-w-0">
                             <h4 className="font-bold text-zinc-950 dark:text-zinc-50 text-sm truncate">

@@ -5,33 +5,35 @@
 @layer base {
   :root {
     color-scheme: light;
-    --bg-paper: #F4F3EF;
-    --bg-surface: #FFFFFF;
-    --bg-subtle: #EAE8E1;
+    --bg-paper: #F6F5F0;
+    --bg-surface: #FAF9F7;
+    --bg-subtle: #ECEAE3;
     --ink-primary: #111111;
     --ink-secondary: #454440;
     --ink-muted: #5C5A54;
     --border-hairline: #D4D1C8;
     --border-strong: #111111;
-    --accent: #C83E2B;
-    --accent-hover: #A63020;
     --brand-nil: #0047AB;
+    --accent: var(--brand-nil);
+    --accent-hover: #003580;
+    --error: #B91C1C;
     --scrim: rgba(17, 17, 17, 0.42);
   }
 
   [data-theme="dark"] {
     color-scheme: dark;
-    --bg-paper: #0C0C0C;
-    --bg-surface: #141414;
-    --bg-subtle: #1C1C1C;
+    --bg-paper: #0B0C0E;
+    --bg-surface: #13161B;
+    --bg-subtle: #1B1F26;
     --ink-primary: #F4F3EF;
     --ink-secondary: #C4C1B9;
     --ink-muted: #94918A;
-    --border-hairline: #2A2A2A;
+    --border-hairline: #272B33;
     --border-strong: #F4F3EF;
-    --accent: #FF3B00;
-    --accent-hover: #FF5722;
     --brand-nil: #6EA8FF;
+    --accent: var(--brand-nil);
+    --accent-hover: #8FBCFF;
+    --error: #F87171;
     --scrim: rgba(0, 0, 0, 0.72);
   }
 
@@ -159,12 +161,12 @@ html[data-theme-transition="true"] *::after {
 
 /* Selection styling */
 ::selection {
-  background-color: rgba(200, 62, 43, 0.18);
+  background-color: rgba(0, 71, 171, 0.16);
   color: var(--ink-primary);
 }
 
 [data-theme="dark"] ::selection {
-  background-color: rgba(255, 59, 0, 0.28);
+  background-color: rgba(110, 168, 255, 0.24);
   color: var(--ink-primary);
 }
 
