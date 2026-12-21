@@ -100,7 +100,7 @@ function attachRuntimeErrorCollectors(page) {
 }
 
 test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
-  test("favicon /icon.svg serves clean geometric hairline emblem with exact light & dark tokens", async ({
+  test("favicon /icon.svg serves bold solid geometric monogram with exact light & dark tokens", async ({
     request,
   }) => {
     const res = await request.get("/icon.svg");
@@ -109,12 +109,15 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
 
     const svg = await res.text();
     expect(svg).toContain("#144E8C");
-    expect(svg).toContain("#3B414B");
-    expect(svg).toContain("#68707C");
+    expect(svg).toContain("#F6F5F0");
     expect(svg).toContain("#5B9DF5");
-    expect(svg).toContain("#B8C0CC");
-    expect(svg).toContain("#7C8594");
-    expect(svg).not.toMatch(/<filter|linearGradient|radialGradient|drop-shadow/i);
+    expect(svg).toContain("#0B0C0E");
+    expect(svg).toContain("<rect");
+    expect(svg).toContain("<path");
+    expect(svg).not.toMatch(/\bstroke\s*=|\bstroke-width\b/i);
+    expect(svg).not.toMatch(
+      /<filter|linearGradient|radialGradient|drop-shadow|feGaussianBlur|box-shadow/i
+    );
   });
 
   for (const theme of ["light", "dark"]) {
@@ -122,11 +125,13 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
       theme === "light"
         ? {
             nil: "#144E8C",
+            paper: "#F6F5F0",
             oy: "#3B414B",
             km: "#68707C",
           }
         : {
             nil: "#5B9DF5",
+            paper: "#0B0C0E",
             oy: "#B8C0CC",
             km: "#7C8594",
           };
@@ -195,6 +200,12 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
               const mark = container.querySelector('[data-logo-mark="true"]');
               if (!nil || !oy || !km || !mark) return null;
 
+              const tile = mark.querySelector('[data-logo-tile="true"]');
+              const monogram = mark.querySelector('[data-logo-monogram="true"]');
+              const tileCs = tile ? getComputedStyle(tile) : null;
+              const monogramCs = monogram ? getComputedStyle(monogram) : null;
+              const markRect = mark.getBoundingClientRect();
+
               const containerBg = getComputedStyle(container).backgroundColor;
               const nilCs = getComputedStyle(nil);
               const oyCs = getComputedStyle(oy);
@@ -207,6 +218,20 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
               return {
                 text: `${nil.textContent}${oy.textContent}${km.textContent}`,
                 containerBg,
+                mark:
+                  tileCs && monogramCs
+                    ? {
+                        tileFill: tileCs.fill,
+                        monogramFill: monogramCs.fill,
+                        tileStroke: tileCs.stroke,
+                        monogramStroke: monogramCs.stroke,
+                        strokedCount: mark.querySelectorAll(
+                          '[stroke]:not([stroke="none"])'
+                        ).length,
+                        width: markRect.width,
+                        height: markRect.height,
+                      }
+                    : null,
                 nilColor: nilCs.color,
                 oyColor: oyCs.color,
                 kmColor: kmCs.color,
@@ -222,6 +247,14 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
             }, containerSelector);
 
             expect(metrics).not.toBeNull();
+            expect(metrics.mark).not.toBeNull();
+            expect(metrics.mark.strokedCount).toBe(0);
+            expect(metrics.mark.tileStroke).toBe("none");
+            expect(metrics.mark.monogramStroke).toBe("none");
+            expect(metrics.mark.width).toBe(metrics.mark.height);
+            expect(metrics.mark.width).toBeGreaterThanOrEqual(
+              containerSelector === "header" ? 24 : 20
+            );
             expect(metrics.text).toBe("NILOY.KM");
             expect(metrics.fonts[0]).toBe(metrics.fonts[1]);
             expect(metrics.fonts[1]).toBe(metrics.fonts[2]);
@@ -236,10 +269,17 @@ test.describe("Niloy Portfolio — Final Craft Pass Verification", () => {
               Math.abs(metrics.bottoms[1] - metrics.bottoms[2])
             ).toBeLessThanOrEqual(1);
 
+            const tileRgb = parseRgb(metrics.mark.tileFill);
+            const monogramRgb = parseRgb(metrics.mark.monogramFill);
             const nilRgb = parseRgb(metrics.nilColor);
             const oyRgb = parseRgb(metrics.oyColor);
             const kmRgb = parseRgb(metrics.kmColor);
             const bgRgb = parseRgb(metrics.containerBg);
+
+            expect(tileRgb).toEqual(hexToRgb(expected.nil));
+            expect(monogramRgb).toEqual(hexToRgb(expected.paper));
+            expect(contrastRatio(tileRgb, monogramRgb)).toBeGreaterThanOrEqual(7.0);
+            expect(contrastRatio(tileRgb, bgRgb)).toBeGreaterThanOrEqual(7.0);
 
             expect(nilRgb).toEqual(hexToRgb(expected.nil));
             expect(oyRgb).toEqual(hexToRgb(expected.oy));

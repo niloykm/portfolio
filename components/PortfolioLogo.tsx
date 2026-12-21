@@ -25,28 +25,15 @@ export default function PortfolioLogo({
       className={showWordmark ? "shrink-0" : `shrink-0 ${className}`.trim()}
     >
       <rect
-        x="2.5"
-        y="2.5"
-        width="27"
-        height="27"
-        stroke="var(--ink-secondary-muted)"
-        strokeWidth="1.5"
+        width="32"
+        height="32"
+        fill="var(--nil-primary)"
+        data-logo-tile="true"
       />
       <path
-        d="M9.5 23V9.5L22.5 22.5"
-        stroke="var(--nil-primary)"
-        strokeWidth="2.25"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <line
-        x1="22.5"
-        y1="9"
-        x2="22.5"
-        y2="17.5"
-        stroke="var(--ink-secondary)"
-        strokeWidth="2.25"
-        strokeLinecap="square"
+        d="M6 26V6H10L22 20V6H26V26H22L10 12V26Z"
+        fill="var(--bg-paper)"
+        data-logo-monogram="true"
       />
     </svg>
   );

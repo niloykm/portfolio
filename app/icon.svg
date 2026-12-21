@@ -1,18 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
   <style>
-    .bg { fill: #F6F5F0; }
-    .frame { stroke: #68707C; }
-    .nil { stroke: #144E8C; }
-    .oy { stroke: #3B414B; }
+    .tile { fill: #144E8C; }
+    .monogram { fill: #F6F5F0; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #0B0C0E; }
-      .frame { stroke: #7C8594; }
-      .nil { stroke: #5B9DF5; }
-      .oy { stroke: #B8C0CC; }
+      .tile { fill: #5B9DF5; }
+      .monogram { fill: #0B0C0E; }
     }
   </style>
-  <rect width="32" height="32" class="bg" />
-  <rect x="2.5" y="2.5" width="27" height="27" stroke-width="1.5" class="frame" />
-  <path d="M9.5 23V9.5L22.5 22.5" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter" class="nil" />
-  <line x1="22.5" y1="9" x2="22.5" y2="17.5" stroke-width="2.25" stroke-linecap="square" class="oy" />
+  <rect width="32" height="32" class="tile" />
+  <path d="M6 26V6H10L22 20V6H26V26H22L10 12V26Z" class="monogram" />
 </svg>
