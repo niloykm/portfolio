@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
-import { EASE_EDITORIAL } from "@/lib/motion";
+import SectionRail from "@/components/SectionRail";
+import { EASE_OUT } from "@/lib/motion";
 
 interface CapabilityItem {
   index: string;
   title: string;
-  stack: string;
+  stack: readonly string[];
   bullets: readonly string[];
 }
 
@@ -17,17 +18,17 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
   {
     index: "01",
     title: "Frontend Systems & UI Engineering",
-    stack: "REACT 19 / NEXT.JS APP ROUTER / TYPESCRIPT",
+    stack: ["React 19", "Next.js App Router", "TypeScript", "Tailwind CSS"],
     bullets: [
       "Server-first Next.js App Router, streaming SSR/ISR, and deterministic client state flows.",
-      "Strict TypeScript contracts paired with modular, accessible Tailwind design systems.",
-      "Core Web Vitals engineering delivering sub-1.5s LCP and zero-CLS layouts across 360px+ viewports.",
+      "Strict TypeScript contracts paired with modular, accessible design systems.",
+      "Core Web Vitals engineering delivering sub-1.5s LCP and zero-CLS layouts across 320px+ viewports.",
     ],
   },
   {
     index: "02",
     title: "Backend Services & Auth Architecture",
-    stack: "NESTJS / NODE.JS / EXPRESS / JWT RBAC",
+    stack: ["NestJS", "Node.js", "Express", "JWT RBAC"],
     bullets: [
       "Multi-tenant JWT and OAuth 2.0 RBAC guards isolating role workflows across portals.",
       "Schema-validated request boundaries, rate limiting, and structured API error contracts.",
@@ -37,7 +38,7 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
   {
     index: "03",
     title: "Database Modeling & Query Tuning",
-    stack: "POSTGRESQL / MONGODB / PRISMA / TYPEORM",
+    stack: ["PostgreSQL", "MongoDB", "Prisma", "TypeORM"],
     bullets: [
       "ACID transactional locks preventing double-bookings and negative-stock race conditions.",
       "Compound-indexed MongoDB aggregation pipelines cutting catalog query latency by 30%.",
@@ -47,7 +48,7 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
   {
     index: "04",
     title: "Infrastructure, CI/CD & E2E Quality",
-    stack: "DOCKER / GITHUB ACTIONS / PLAYWRIGHT / WCAG AA",
+    stack: ["Docker", "GitHub Actions", "Playwright", "WCAG AA"],
     bullets: [
       "Dockerized multi-service builds with automated GitHub Actions and Vercel release checks.",
       "Playwright E2E suites verifying critical user journeys, focus traps, and zero-error rendering.",
@@ -57,6 +58,7 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
 ];
 
 export default function CapabilitiesMatrix() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [openIndex, setOpenIndex] = useState<string | null>("01");
   const shouldReduceMotion = useReducedMotion();
   const [hasMounted, setHasMounted] = useState(false);
@@ -74,139 +76,163 @@ export default function CapabilitiesMatrix() {
   return (
     <section
       id="services"
+      ref={sectionRef}
       aria-labelledby="services-heading"
-      className="bg-[var(--bg-paper)] text-[var(--ink-primary)] scroll-mt-14"
+      className="bg-[var(--bg-canvas)] text-[var(--ink-primary)] scroll-mt-14"
     >
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14">
         <HairlineRule />
       </div>
 
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
-        {/* 3 / 9 Asymmetric Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10 pb-10 md:pb-12">
-          <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
-              <span className="text-[var(--accent)] font-medium">03</span> / CAPABILITIES
-            </p>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-10">
+          {/* Sticky Left Architectural Rail */}
+          <SectionRail
+            index="03"
+            label="CAPABILITIES"
+            sectionRef={sectionRef}
+            meta="04 CORE DOMAINS"
+            description="End-to-end engineering ownership from database schema and auth guards to 60fps UI delivery."
+          />
 
-          <div className="lg:col-span-9">
+          {/* Main 9-Column Capabilities Accordion */}
+          <div className="lg:col-span-9 min-w-0">
             <MaskedText
               as="h2"
               id="services-heading"
               className="editorial-h2 font-display font-bold text-[var(--ink-primary)]"
               lines={["Technical Capabilities & Architecture"]}
             />
-            <p className="mt-3 font-serif italic text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.4] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[54ch]">
+            <p className="mt-3 font-sans text-[1rem] md:text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
               Full-stack architecture, security boundaries, query tuning, and
               browser-verified delivery.
             </p>
-          </div>
-        </div>
 
-        {/* Full-Width 1px-Ruled Interactive Typographic Accordion */}
-        <div className="border-t border-b border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
-          {CAPABILITY_ITEMS.map((item) => {
-            const isOpen = openIndex === item.index;
-            const triggerId = `capability-trigger-${item.index}`;
-            const panelId = `capability-panel-${item.index}`;
+            <div className="mt-9 md:mt-11 space-y-3">
+              {CAPABILITY_ITEMS.map((item) => {
+                const isOpen = openIndex === item.index;
+                const triggerId = `capability-trigger-${item.index}`;
+                const panelId = `capability-panel-${item.index}`;
 
-            return (
-              <div
-                key={item.index}
-                data-capability-row={item.index}
-                data-expanded={isOpen ? "true" : "false"}
-                className="group"
-              >
-                <h3>
-                  <motion.button
-                    type="button"
-                    id={triggerId}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    whileTap={reduceMotion ? undefined : { scale: 0.99 }}
-                    transition={
-                      reduceMotion ? { duration: 0 } : { duration: 0.12 }
-                    }
-                    onClick={() => handleToggle(item.index)}
-                    className="w-full min-h-[72px] py-5 md:py-6 text-left flex items-center justify-between gap-4 md:gap-8 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] origin-center"
+                return (
+                  <div
+                    key={item.index}
+                    data-capability-row={item.index}
+                    data-expanded={isOpen ? "true" : "false"}
+                    className={`group rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-200 ${
+                      isOpen
+                        ? "bg-[var(--bg-raised)] border-[var(--accent-border)]"
+                        : "bg-[var(--bg-raised)] hover:border-[var(--accent-border)]"
+                    }`}
                   >
-                    <span className="flex items-baseline gap-4 md:gap-8 min-w-0">
-                      <span
-                        className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
-                          isOpen
-                            ? "text-[var(--accent)] font-medium"
-                            : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
-                        }`}
-                      >
-                        {item.index}
-                      </span>
-
-                      <span className="font-display font-bold text-[clamp(1.375rem,2.6vw,2.25rem)] leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors duration-200">
-                        {item.title}
-                      </span>
-                    </span>
-
-                    <span className="flex items-center gap-6 shrink-0">
-                      <span className="hidden lg:inline-block font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums text-right">
-                        {item.stack}
-                      </span>
-
-                      <motion.span
-                        aria-hidden="true"
-                        animate={{ rotate: isOpen ? 45 : 0 }}
+                    <h3>
+                      <motion.button
+                        type="button"
+                        id={triggerId}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        whileTap={reduceMotion ? undefined : { scale: 0.99 }}
                         transition={
-                          reduceMotion
-                            ? { duration: 0 }
-                            : { duration: 0.28, ease: EASE_EDITORIAL }
+                          reduceMotion ? { duration: 0 } : { duration: 0.12 }
                         }
-                        className={`inline-flex items-center justify-center w-8 h-8 shrink-0 will-change-transform transition-colors duration-200 ${
-                          isOpen
-                            ? "text-[var(--accent)]"
-                            : "text-[var(--ink-secondary)] group-hover:text-[var(--accent)]"
-                        }`}
+                        onClick={() => handleToggle(item.index)}
+                        className="w-full min-h-[72px] px-5 md:px-6 py-4 md:py-5 text-left flex items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
                       >
-                        <Plus className="w-5 h-5" strokeWidth={1.25} />
-                      </motion.span>
-                    </span>
-                  </motion.button>
-                </h3>
-
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={triggerId}
-                  aria-hidden={!isOpen}
-                  inert={!isOpen ? true : undefined}
-                  data-open={isOpen ? "true" : "false"}
-                  className="disclosure-grid"
-                >
-                  <div className="disclosure-grid-inner">
-                    <div className="pb-7 md:pb-9 pl-0 sm:pl-10 md:pl-14">
-                      <ul className="space-y-3.5 max-w-[65ch]">
-                        {item.bullets.map((bullet, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)]"
+                        <span className="flex items-baseline gap-3.5 md:gap-5 min-w-0">
+                          <span
+                            className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
+                              isOpen
+                                ? "text-[var(--accent)] font-medium"
+                                : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
+                            }`}
                           >
-                            <span
-                              aria-hidden="true"
-                              className="mt-[0.68em] h-px w-3 bg-[var(--accent)] shrink-0"
-                            />
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
+                            {item.index}
+                          </span>
 
-                      <p className="mt-6 pt-4 border-t border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.65] text-[var(--ink-primary)] tabular-nums">
-                        {item.stack}
-                      </p>
-                    </div>
+                          <span className="font-display font-semibold text-[clamp(1.125rem,2vw,1.625rem)] leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent-hover)] transition-colors duration-200">
+                            {item.title}
+                          </span>
+                        </span>
+
+                        <motion.span
+                          aria-hidden="true"
+                          animate={{ rotate: isOpen ? 45 : 0 }}
+                          transition={
+                            reduceMotion
+                              ? { duration: 0 }
+                              : { duration: 0.26, ease: EASE_OUT }
+                          }
+                          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 transition-colors duration-200 will-change-transform ${
+                            isOpen
+                              ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                              : "border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent)]"
+                          }`}
+                        >
+                          <Plus className="w-4 h-4" strokeWidth={1.5} />
+                        </motion.span>
+                      </motion.button>
+                    </h3>
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          id={panelId}
+                          role="region"
+                          aria-labelledby={triggerId}
+                          key={`panel-${item.index}`}
+                          initial={
+                            reduceMotion
+                              ? { opacity: 1, height: "auto" }
+                              : { opacity: 0, height: 0 }
+                          }
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={
+                            reduceMotion
+                              ? { opacity: 0, height: 0 }
+                              : { opacity: 0, height: 0 }
+                          }
+                          transition={
+                            reduceMotion
+                              ? { duration: 0 }
+                              : { duration: 0.32, ease: EASE_OUT }
+                          }
+                          className="overflow-hidden"
+                        >
+                          <div className="px-5 md:px-6 pb-6 pt-1 border-t border-[var(--border-hairline)]">
+                            <ul className="mt-4 space-y-3 max-w-[62ch]">
+                              {item.bullets.map((bullet, idx) => (
+                                <li
+                                  key={idx}
+                                  className="flex items-start gap-3 text-[0.95rem] leading-[1.6] text-[var(--ink-secondary)]"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-[0.68em] h-px w-3 bg-[var(--accent)] shrink-0"
+                                  />
+                                  <span>{bullet}</span>
+                                </li>
+                              ))}
+                            </ul>
+
+                            <ul className="mt-5 flex flex-wrap gap-1.5">
+                              {item.stack.map((tech) => (
+                                <li
+                                  key={tech}
+                                  className="px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-hairline)] font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-primary)]"
+                                >
+                                  {tech}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
-                </div>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

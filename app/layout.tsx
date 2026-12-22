@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Inter,
-  JetBrains_Mono,
-  Newsreader,
-  Space_Grotesk,
-} from "next/font/google";
+import { JetBrains_Mono, Manrope, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import MotionProvider from "@/components/MotionProvider";
 import ThemeProvider from "@/components/ThemeProvider";
@@ -16,17 +11,9 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["400"],
-  style: ["italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -97,8 +84,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F5F0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0C0E" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F4EF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0D12" },
   ],
 };
 
@@ -143,7 +130,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      className={`${spaceGrotesk.variable} ${newsreader.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${spaceGrotesk.variable} ${manrope.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -154,12 +141,12 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="bg-[var(--bg-paper)] text-[var(--ink-primary)] font-sans antialiased overflow-x-clip"
+        className="bg-[var(--bg-canvas)] text-[var(--ink-primary)] font-sans antialiased overflow-x-clip"
         suppressHydrationWarning
       >
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[var(--ink-primary)] focus:text-[var(--bg-paper)] focus:border focus:border-[var(--border-strong)] focus:outline-none text-xs font-mono uppercase tracking-[0.08em]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-[var(--ink-primary)] focus:text-[var(--bg-canvas)] focus:outline-none text-xs font-mono uppercase tracking-[0.08em]"
         >
           Skip to main content
         </a>

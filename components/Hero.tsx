@@ -1,42 +1,40 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import CopyEmailButton from "@/components/CopyEmailButton";
+import HeroShowcaseStack from "@/components/hero/HeroShowcaseStack";
 import InteractiveGridCanvas from "@/components/hero/InteractiveGridCanvas";
 import { MaskedText } from "@/components/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import type { Project } from "@/data/projects";
+import { EASE_OUT, STAGGER } from "@/lib/motion";
 import { useDhakaTime } from "@/lib/useDhakaTime";
-import { EASE_EDITORIAL } from "@/lib/motion";
-
-const CONTACT_EMAIL = "niloykumarmohonta@gmail.com";
 
 export interface HeroProps {
   liveAppCount?: number;
+  featuredProjects?: Project[];
+  onOpenTeardown?: (project: Project) => void;
 }
 
-export default function Hero({ liveAppCount = 19 }: HeroProps) {
+export default function Hero({
+  liveAppCount = 19,
+  featuredProjects = [],
+  onOpenTeardown,
+}: HeroProps) {
   const shouldReduceMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
   const { mounted, timeString } = useDhakaTime();
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const [copied, setCopied] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (copyTimeoutRef.current) {
-        clearTimeout(copyTimeoutRef.current);
-      }
-    };
-  }, []);
+  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   const handleExploreWork = () => {
     scrollTo("#work", {
@@ -44,66 +42,34 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
     });
   };
 
-  const handleCopyEmail = async () => {
-    let didCopy = false;
-
-    try {
-      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(CONTACT_EMAIL);
-        didCopy = true;
-      }
-    } catch {
-      didCopy = false;
-    }
-
-    if (!didCopy && typeof document !== "undefined") {
-      try {
-        const textarea = document.createElement("textarea");
-        textarea.value = CONTACT_EMAIL;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        didCopy = document.execCommand("copy");
-        document.body.removeChild(textarea);
-      } catch {
-        didCopy = false;
-      }
-    }
-
-    if (didCopy) {
-      setCopied(true);
-      if (copyTimeoutRef.current) {
-        clearTimeout(copyTimeoutRef.current);
-      }
-      copyTimeoutRef.current = setTimeout(() => {
-        setCopied(false);
-      }, 2400);
-    }
-  };
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
-
   return (
     <section
       id="top"
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative overflow-x-clip bg-[var(--bg-paper)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)] min-h-[calc(100svh-56px)] flex flex-col scroll-mt-14"
+      className="relative overflow-x-clip bg-[var(--bg-canvas)] text-[var(--ink-primary)] border-b border-[var(--border-hairline)] lg:min-h-[calc(100svh-56px)] flex flex-col scroll-mt-14"
     >
-      {/* 60fps Architectural Coordinate Matrix Background */}
+      {/* Pointer-reactive dot matrix + subtle ambient glow */}
       <InteractiveGridCanvas containerRef={sectionRef} className="z-0" />
 
       <div
         data-hero-content="true"
-        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-5 md:py-7 lg:py-9 flex flex-col justify-between gap-6 lg:gap-8"
+        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-6 md:py-8 lg:py-10 flex flex-col justify-between gap-8 lg:gap-10"
       >
         {/* Top Telemetry Strip */}
-        <div className="border-b border-[var(--border-hairline)] pb-3.5 md:pb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums">
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { duration: 0.42, ease: EASE_OUT }
+          }
+          className="border-b border-[var(--border-hairline)] pb-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
+        >
           <div className="inline-flex items-center gap-2.5 min-w-0">
             <span
-              className="inline-block h-2 w-2 rounded-full bg-[var(--accent)] shrink-0"
+              className="inline-block h-2 w-2 rounded-full bg-[var(--status-live)] shrink-0"
               aria-hidden="true"
             />
             <span className="text-[var(--ink-secondary)] truncate">
@@ -111,139 +77,167 @@ export default function Hero({ liveAppCount = 19 }: HeroProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-5 shrink-0">
-            <span
-              aria-label="Dhaka local time"
-              className="text-[var(--ink-secondary)]"
+          <span
+            aria-label="Dhaka local time"
+            className="text-[var(--ink-muted)] shrink-0"
+          >
+            DHAKA · {mounted && timeString ? timeString : "--:--:-- --"} GMT+6
+          </span>
+        </motion.div>
+
+        {/* Balanced 12-Col Split Hero (Eliminates Empty Right Void) */}
+        <div className="my-auto grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-10 xl:gap-x-12 items-center">
+          {/* Left 7 Columns: Monumental Display Lockup + Upright Lead + Staggered CTAs */}
+          <div className="lg:col-span-7 min-w-0">
+            <h1
+              id="hero-heading"
+              className="editorial-h1 font-display font-bold uppercase text-[var(--ink-primary)]"
             >
-              DHAKA · {mounted && timeString ? timeString : "--:--:-- --"} GMT+6
-            </span>
+              <span data-hero-line="1" className="block">
+                <MaskedText as="span" immediate lines={["NILOY KUMAR"]} />
+              </span>
+              <span className="sr-only"> </span>
+              <span data-hero-line="2" className="block mt-0.5 md:mt-1">
+                <MaskedText
+                  as="span"
+                  immediate
+                  delay={STAGGER.hero}
+                  lines={["MOHONTA"]}
+                />
+              </span>
+            </h1>
+
+            <motion.p
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : {
+                      duration: 0.48,
+                      delay: STAGGER.hero * 2,
+                      ease: EASE_OUT,
+                    }
+              }
+              className="mt-5 md:mt-6 font-sans text-[clamp(1rem,1.25vw,1.125rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[58ch] will-change-transform"
+            >
+              Full-Stack Software Engineer building production SaaS platforms,
+              multi-tenant RBAC backends, and sub-1.5s web systems across
+              Next.js, TypeScript, NestJS, PostgreSQL, and MongoDB.
+            </motion.p>
+
+            {/* Staggered B6 Action Bar (45ms cadence) */}
+            <div className="mt-7 md:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+              <motion.button
+                type="button"
+                onClick={handleExploreWork}
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.42,
+                        delay: STAGGER.hero * 3,
+                        ease: EASE_OUT,
+                      }
+                }
+                className="group min-h-[44px] px-5 py-2.5 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap will-change-transform"
+              >
+                <span>Explore Work</span>
+                <ArrowDown
+                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-y-[2px]"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </motion.button>
+
+              <motion.a
+                href="/niloy.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open Resume PDF"
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.42,
+                        delay: STAGGER.hero * 4,
+                        ease: EASE_OUT,
+                      }
+                }
+                className="group min-h-[44px] px-5 py-2.5 rounded-lg btn-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap will-change-transform"
+              >
+                <span>Resume PDF</span>
+                <ArrowUpRight
+                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </motion.a>
+
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.42,
+                        delay: STAGGER.hero * 5,
+                        ease: EASE_OUT,
+                      }
+                }
+                className="col-span-2 sm:col-span-1 will-change-transform"
+              >
+                <CopyEmailButton className="w-full sm:w-auto" />
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Right 5 Columns: Interactive Auto-Cycling Featured Project Plate Stack */}
+          <div className="lg:col-span-5 min-w-0">
+            <HeroShowcaseStack
+              projects={featuredProjects}
+              onOpenTeardown={(project) => onOpenTeardown?.(project)}
+            />
           </div>
         </div>
 
-        {/* Monumental Typographic Centerpiece */}
-        <div className="my-auto py-4 md:py-6">
-          <h1
-            id="hero-heading"
-            className="font-display font-bold uppercase text-[clamp(2.5rem,9.5vw,9rem)] leading-[0.88] tracking-[-0.045em] text-[var(--ink-primary)]"
-          >
-            <span data-hero-line="1" className="block">
-              <MaskedText as="span" immediate lines={["NILOY KUMAR"]} />
-            </span>
-            <span className="sr-only"> </span>
-            <span data-hero-line="2" className="block mt-1 md:mt-2">
-              <MaskedText
-                as="span"
-                immediate
-                delay={0.07}
-                lines={["MOHONTA"]}
-              />
-            </span>
-          </h1>
-
-          <motion.p
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { duration: 0.45, delay: 0.14, ease: EASE_EDITORIAL }
-            }
-            className="mt-5 md:mt-7 font-serif italic text-[clamp(1.125rem,1.9vw,1.75rem)] leading-[1.32] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[46ch] will-change-transform"
-          >
-            Full-Stack Software Engineer — architecting production SaaS,
-            multi-tenant RBAC engines &amp; sub-1.5s web systems.
-          </motion.p>
-        </div>
-
-        {/* Compact Hairline Bottom Bar */}
+        {/* Bottom Verified Track-Record Bar */}
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={
             reduceMotion
               ? { duration: 0 }
-              : { duration: 0.45, delay: 0.2, ease: EASE_EDITORIAL }
+              : { duration: 0.44, delay: STAGGER.hero * 6, ease: EASE_OUT }
           }
-          className="border-t border-[var(--border-hairline)] pt-4 md:pt-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 will-change-transform"
+          className="border-t border-[var(--border-hairline)] pt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
         >
-          <div className="grid grid-cols-2 sm:inline-flex sm:flex-row items-stretch gap-px bg-[var(--border-hairline)] border border-[var(--border-hairline)]">
-            <button
-              type="button"
-              onClick={handleExploreWork}
-              className="min-h-[44px] sm:min-h-[48px] px-4 sm:px-6 py-2.5 inline-flex items-center justify-center gap-2 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
-            >
-              <span>Explore Work</span>
-              <ArrowDown
-                className="w-3.5 h-3.5 shrink-0"
-                strokeWidth={1.25}
-                aria-hidden="true"
-              />
-            </button>
-
-            <a
-              href="/niloy.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Open Resume PDF"
-              className="min-h-[44px] sm:min-h-[48px] px-4 sm:px-5 py-2.5 inline-flex items-center justify-center gap-2 bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
-            >
-              <span>Resume PDF</span>
-              <ArrowUpRight
-                className="w-3.5 h-3.5 shrink-0"
-                strokeWidth={1.25}
-                aria-hidden="true"
-              />
-            </a>
-
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              aria-label={
-                copied
-                  ? "Email copied: niloykumarmohonta@gmail.com"
-                  : "Copy email address niloykumarmohonta@gmail.com"
-              }
-              className="col-span-2 sm:col-span-1 min-h-[44px] sm:min-h-[48px] px-5 py-2.5 inline-flex items-center justify-center gap-2 bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
-            >
-              <span>{copied ? "Email Copied" : "Copy Email"}</span>
-              {copied ? (
-                <Check
-                  className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]"
-                  strokeWidth={1.25}
-                  aria-hidden="true"
-                />
-              ) : (
-                <Copy
-                  className="w-3.5 h-3.5 shrink-0"
-                  strokeWidth={1.25}
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          </div>
-
-          <span className="sr-only" role="status" aria-live="polite">
-            {copied
-              ? "Email address niloykumarmohonta@gmail.com copied to clipboard."
-              : ""}
-          </span>
-
-          <p className="font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-2.5 gap-y-1 xl:justify-end">
-            <span>SCHOLARPASS</span>
+          <p className="text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="text-[var(--ink-primary)] font-medium">
+              SCHOLARPASS
+            </span>
             <span aria-hidden="true" className="text-[var(--ink-muted)]">
               ·
             </span>
             <span>
               TRIPBOOKING.AI{" "}
-              <span className="text-[var(--ink-primary)]">3.2s→1.5s LCP</span>
+              <span className="text-[var(--ink-primary)]">3.2s → 1.5s LCP</span>
             </span>
             <span aria-hidden="true" className="text-[var(--ink-muted)]">
               ·
             </span>
             <span className="text-[var(--ink-primary)]">
-              {liveAppCount} LIVE APPS
+              {liveAppCount} LIVE SYSTEMS
             </span>
+          </p>
+
+          <p className="text-[var(--ink-muted)]">
+            B.SC. CSE @ DIU · IN PROGRESS
           </p>
         </motion.div>
       </div>

@@ -121,8 +121,8 @@ export const projects: Project[] = [
       "accentDirection": "Focused academic violet-blue brand anchor kept strictly to primary CTAs",
       "differentiationNote": "Separates multi-role EdTech portals (Student, Sponsor, Instructor) with calm academic spacing and clear progression cues instead of dark dashboard chrome."
     },
-    "lastUpdated": "2026-12-11",
-    "updatedNote": "Verified live production deployment (synced 2026-12-11)"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "tripbooking",
@@ -171,8 +171,8 @@ export const projects: Project[] = [
       "accentDirection": "Sky-azure booking CTAs evoking open travel rather than clinical or ops slate",
       "differentiationNote": "Uses hospitality imagery, expressive display contrast, and an inline travel search bar instead of boxed SaaS feature grids."
     },
-    "lastUpdated": "2026-12-11",
-    "updatedNote": "Verified live production deployment (synced 2026-12-11)"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "newcare",
@@ -224,8 +224,8 @@ export const projects: Project[] = [
       "accentDirection": "Restrained deep clinical teal (#0F766E) avoiding stark dashboard blacks or neon tones",
       "differentiationNote": "Clinical healthcare needs calm airy breathing room, credential scannability, and transparent tabular pricing rather than generic SaaS marketing cards."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "inventory",
@@ -275,8 +275,8 @@ export const projects: Project[] = [
       "accentDirection": "Semantic threshold states (emerald healthy, amber reorder, rose stockout) over neutral slate",
       "differentiationNote": "Back-office warehouse ERP demands high information density, sortable tabular columns, and live audit streams—the exact opposite of spacious storefront merchandising."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "nexusops",
@@ -325,8 +325,8 @@ export const projects: Project[] = [
       "accentDirection": "Operational semantic signals (red CrashLoopBackOff, amber Pending, emerald Healthy)",
       "differentiationNote": "Built like a real incident-response control plane with dense cluster telemetry and streaming log drawers rather than padded consumer cards."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "synapflow",
@@ -376,8 +376,8 @@ export const projects: Project[] = [
       "accentDirection": "Category-coded node borders (triggers, SQL queries, conditional branches, actions)",
       "differentiationNote": "Replaces standard scroll-page sections with a full-viewport node-graph workbench and bottom execution waterfall."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "scholarpass-org",
@@ -426,8 +426,8 @@ export const projects: Project[] = [
       "accentDirection": "Warm amber-orange impact CTA differentiating donor flows from the core LMS",
       "differentiationNote": "Breaks away from flat gray SaaS layouts by pairing human-centered campaign photography with high-contrast donor action blocks."
     },
-    "lastUpdated": "2026-12-11",
-    "updatedNote": "Verified live production deployment (synced 2026-12-11)"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "jobcraft-ats",
@@ -477,8 +477,8 @@ export const projects: Project[] = [
       "accentDirection": "Focused cobalt-blue primary action (#2563EB) distinguishing recruiter/ATS workflows from emerald consumer tools",
       "differentiationNote": "Structured ATS intake and packet generation require tight workflow steppers, inline readiness banners, and dual-pane alignment previews instead of hero marketing copy."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "rolecraft-ats",
@@ -527,8 +527,8 @@ export const projects: Project[] = [
       "accentDirection": "Restrained forest-slate verification badge signaling deterministic non-hallucinated output",
       "differentiationNote": "Warm archival paper and document-centric ingestion panels visually differentiate Career Evidence Graph auditing from generic dark or emerald dashboards."
     },
-    "lastUpdated": "2026-11-29",
-    "updatedNote": "Synced from Vercel (2026-11-29): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "ndemy",
@@ -579,8 +579,8 @@ export const projects: Project[] = [
       "accentDirection": "Academic emerald progress indicators paired with dark code/CLI terminal contrast",
       "differentiationNote": "Foregrounds an actual interactive lesson + quiz check and syllabus progression rather than generic course-grid marketing."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "nobot",
@@ -630,8 +630,8 @@ export const projects: Project[] = [
       "accentDirection": "Signal-driven threat palette (emerald human pass, amber credential stuffer, red headless bot)",
       "differentiationNote": "Centers a live browser-probe diagnostic sandbox and multi-scenario verdict switcher rather than static SaaS feature blocks."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "ecwearable",
@@ -682,8 +682,8 @@ export const projects: Project[] = [
       "accentDirection": "High-contrast monochrome ink (#111111) with sharp 2px-4px geometric edges—zero soft SaaS pills",
       "differentiationNote": "Commercial apparel lookbook grammar (fabric GSM spec grid, unit/currency switchers, sharp corners) sets it starkly apart from software dashboards."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "handson",
@@ -734,8 +734,8 @@ export const projects: Project[] = [
       "accentDirection": "Trustworthy civic green (#059669) anchored to seat availability and verified-hour badges",
       "differentiationNote": "Surfaces live seat-capacity bars, neighborhood venues, and verified-hour trust signals so volunteers can act immediately without corporate dashboard clutter."
     },
-    "lastUpdated": "2026-12-05",
-    "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "nrl",
@@ -784,8 +784,8 @@ export const projects: Project[] = [
       "accentDirection": "Bangladesh Railway transit green (#059669) tuned for rapid daylight mobile legibility",
       "differentiationNote": "Prioritizes instant timetable scannability, bilingual toggle, and departure/fare typography over decorative marketing sections."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "niloy-mrt",
@@ -835,8 +835,8 @@ export const projects: Project[] = [
       "accentDirection": "Metro-line emerald paired with amber NFC capability status chips",
       "differentiationNote": "Tactile smartcard metaphor and oversized fare readout deliver immediate commuter utility on mobile without hero fluff."
     },
-    "lastUpdated": "2026-12-04",
-    "updatedNote": "Synced from Vercel (2026-12-04): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "nqr",
@@ -887,8 +887,8 @@ export const projects: Project[] = [
       "accentDirection": "Crisp emerald validation states confirming scan contrast compliance in real time",
       "differentiationNote": "Behaves like a tactile hardware/vector studio tool with an always-visible live output stage rather than a multi-page app template."
     },
-    "lastUpdated": "2026-12-05",
-    "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "whattocook",
@@ -940,8 +940,8 @@ export const projects: Project[] = [
       "accentDirection": "Warm terracotta/saffron (#EA580C / #D97706) culinary warmth—distinct from cold slate/emerald SaaS UIs",
       "differentiationNote": "Warm kitchen parchment tones, interactive pantry chips, and dish photography create an authentic culinary utility feel instead of a generic dashboard."
     },
-    "lastUpdated": "2026-12-05",
-    "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "blog-next",
@@ -992,8 +992,8 @@ export const projects: Project[] = [
       "accentDirection": "Minimal ink black CTAs with a subtle burnt-orange journal dot—zero dashboard widgets",
       "differentiationNote": "Serif editorial typography and warm newsprint paper establish a clear publishing voice instead of a card-grid app shell."
     },
-    "lastUpdated": "2026-12-06",
-    "updatedNote": "Synced from Vercel (2026-12-06): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
     "id": "nflix",
@@ -1041,7 +1041,7 @@ export const projects: Project[] = [
       "accentDirection": "Signature cinema crimson (#E50914) primary action distinguishing entertainment UI from productivity tools",
       "differentiationNote": "Theatrical poster backdrop and crimson cinema controls deliver unmistakable media-streaming visual hierarchy."
     },
-    "lastUpdated": "2026-12-05",
-    "updatedNote": "Synced from Vercel (2026-12-05): active READY deployment & refreshed 1440x900 screenshot"
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   }
 ];

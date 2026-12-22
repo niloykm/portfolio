@@ -13,6 +13,9 @@ const tailwindConfig = {
   theme: {
     extend: {
       colors: {
+        canvas: "var(--bg-canvas)",
+        raised: "var(--bg-raised)",
+        elevated: "var(--bg-elevated)",
         paper: "var(--bg-paper)",
         surface: "var(--bg-surface)",
         subtle: "var(--bg-subtle)",
@@ -23,6 +26,7 @@ const tailwindConfig = {
           muted: "var(--ink-muted)",
         },
         hairline: "var(--border-hairline)",
+        "input-border": "var(--border-input)",
         strong: "var(--border-strong)",
         nil: {
           primary: "var(--nil-primary)",
@@ -30,17 +34,21 @@ const tailwindConfig = {
         accent: {
           DEFAULT: "var(--accent)",
           hover: "var(--accent-hover)",
+          soft: "var(--accent-soft)",
+          border: "var(--accent-border)",
         },
         brand: {
           nil: "var(--nil-primary)",
+        },
+        status: {
+          live: "var(--status-live)",
         },
         error: "var(--error)",
         scrim: "var(--scrim)",
       },
       fontFamily: {
         display: ["var(--font-display)", "Space Grotesk", "system-ui", "sans-serif"],
-        serif: ["var(--font-serif)", "Newsreader", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "Manrope", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
     },

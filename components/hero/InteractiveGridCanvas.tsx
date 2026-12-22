@@ -149,8 +149,9 @@ export default function InteractiveGridCanvas({
     const getPalette = () => {
       const isDark = themeRef.current === "dark";
       return {
-        dotRgb: isDark ? "244, 243, 239" : "17, 17, 17",
-        accentRgb: isDark ? "82, 140, 224" : "14, 62, 155",
+        dotRgb: isDark ? "232, 236, 245" : "20, 24, 34",
+        accentRgb: isDark ? "106, 165, 255" : "14, 62, 155",
+        glowAlpha: isDark ? 0.085 : 0.045,
       };
     };
 
@@ -289,10 +290,22 @@ export default function InteractiveGridCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      const { dotRgb, accentRgb } = getPalette();
+      const { dotRgb, accentRgb, glowAlpha } = getPalette();
       const { count, baseX, baseY, x, y, vx, vy } = buffers;
       const pointerActive = pointer.active;
       const ambientActive = isAmbientMode();
+
+      if (pointer.crosshairAlpha > 0.005 || ambientActive) {
+        const gx = pointerActive || touchRipple.active ? pointer.cx : width * (0.5 + 0.36 * Math.sin(ambientTime * 0.55));
+        const gy = pointerActive || touchRipple.active ? pointer.cy : height * (0.5 + 0.32 * Math.cos(ambientTime * 0.43));
+        const gradRadius = ambientActive ? Math.min(width * 0.65, 320) : 340;
+        const glowGrad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gradRadius);
+        const effAlpha = ambientActive ? glowAlpha * 0.75 : glowAlpha * Math.max(pointer.crosshairAlpha, 0.35);
+        glowGrad.addColorStop(0, `rgba(${accentRgb}, ${effAlpha.toFixed(3)})`);
+        glowGrad.addColorStop(1, `rgba(${accentRgb}, 0)`);
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, 0, width, height);
+      }
 
       if (touchRipple.active) {
         touchRipple.strength += (1 - touchRipple.strength) * 0.35;

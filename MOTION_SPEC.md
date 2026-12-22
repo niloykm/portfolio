@@ -1,25 +1,46 @@
-# MOTION_SPEC.md — V2 Dual-Theme Editorial Choreography (Niloy Kumar Mohonta)
+# MOTION_SPEC.md — Precision Choreography Specification (`niloykm.vercel.app`)
 
-**Stack:** `motion` (`motion/react`) + `lenis` smooth scroll.
-**Theme Motion:** Theme toggle (`Sun` ↔ `Moon`) cross-fades token surfaces in `0.42s` via CSS custom property transition; no color hovers, no gradient washes, no flash on hydration.
+**Stack:** `motion` (`motion/react` v15) + `lenis` (`syncTouch: false`, desktop fine-pointer only).
+**Accessibility Root:** `<MotionConfig reducedMotion="user">` wraps the entire application inside `components/MotionProvider.tsx`.
 
-## 1. Global Easing & Tokens (`lib/motion.ts`)
-- `EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const`
-- `DURATION = { fast: 0.28, base: 0.65, slow: 0.95 }`
-- `STAGGER = { lines: 0.06, rows: 0.045 }`
-- `VIEWPORT = { once: true, amount: 0.15 }`
-- `THEME = { crossfade: 0.42 }`
-- Wrap root in `<MotionConfig reducedMotion="user">`.
-- `SmoothScrollProvider.tsx`: run `Lenis` (`lerp: 0.09`, `duration: 1.15`, `smoothWheel: true`) only when `prefers-reduced-motion: reduce` is false; pause on teardown drawer open and resume on close.
+## 1. Timing Curves & Physics (`lib/motion.ts`)
 
-## 2. Strict Motion Bans
-- BANNED: generic opacity-only fades, bouncy default springs, `y: -4px` card-lift hovers, layout-thrashing animations, theme-color pulses, color gradients. Animate GPU-composited properties only (`transform`, `clip-path`, `opacity`).
+| Token | Value | Purpose |
+| --- | --- | --- |
+| `EASE_OUT` | `[0.23, 1, 0.32, 1]` | Entrances, masked reveals, accordions, screenshot swaps (Emil Kowalski precision ease-out) |
+| `EASE_MOVE` | `[0.77, 0, 0.175, 1]` | Stateful morphs, directional layout shifts |
+| `EASE_DRAWER` | `[0.32, 0.72, 0, 1]` | Teardown drawer / bottom-sheet spring slide |
+| `SPRING_TACTILE` | `{ type: "spring", stiffness: 520, damping: 32, mass: 0.6 }` | Tactile press feedback (`active:scale-[0.97]`) |
+| `SPRING_LOGO` | `{ type: "spring", stiffness: 460, damping: 28, mass: 0.5 }` | Project SVG logo badge lift on hover/active |
+| `SPRING_PILL` | `{ type: "spring", stiffness: 420, damping: 34, mass: 0.7 }` | Shared-element `layoutId` active filter & showcase indicators |
+| `STAGGER.hero` | `0.045s` (`45ms`) | Hero CTA & badge entrance cascade |
 
-## 3. Signature Transitions
-- `MaskedText.tsx`: line-by-line `overflow-hidden` wrapper, inner span `y: "110%" -> "0%"`, `EASE_EDITORIAL`, `0.06s` stagger.
-- `ClipRevealImage.tsx`: outer `clipPath: "inset(100% 0% 0% 0%)" -> "inset(0% 0% 0% 0%)"`, inner image `scale: 1.12 -> 1.0`, `0.95s`, `EASE_EDITORIAL`, locked aspect ratio (`CLS = 0.00`).
-- `ProjectIndex.tsx`: desktop (`>= 1024px`) sticky `16:10` preview swaps on row hover AND keyboard `Tab` focus via `<AnimatePresence mode="popLayout">` clip-path wipe (`inset(100% 0% 0% 0%)` -> `inset(0% 0% 0% 0%)`, `0.48s`); active row shifts to `--bg-subtle`, index to `--accent`, title nudges `x: 8px`. Mobile renders inline `16:10` frames.
-- `HairlineRule.tsx`: 1px divider `scaleX: 0 -> 1` from left origin (`0.85s`).
-- `TeardownDrawer.tsx`: right-anchored `max-w-[560px]` sheet `x: "100%" -> "0%"` (`0.52s`, `EASE_EDITORIAL`), solid scrim (`--scrim`, dark `rgba(0,0,0,0.72)`), focus trap, `Escape` close.
-- `ThemeToggle.tsx`: `Sun` ↔ `Moon` icon rotate `0 -> 360deg` with scale accent on click (`0.42s`, `EASE_EDITORIAL`); token surfaces transition `background-color`, `color`, `border-color` in `0.42s` ease.
-- `prefers-reduced-motion`: disable Lenis and bypass clip/translate travel for instant state swaps.
+**Strict GPU-Only Rule:** Animate only `transform`, `opacity`, and `clip-path` (plus accordion `height` inside `AnimatePresence`). Never use `transition: all`, never start interactive surfaces from `scale(0)`, and never trap scrolled elements at `opacity: 0`.
+
+## 2. The 5 Mandatory Choreography Layers
+
+### Layer 1 — Hero Choreography (`Hero.tsx`, `HeroShowcaseStack.tsx`, `InteractiveGridCanvas.tsx`)
+- **Display Headline:** Line-by-line masked `clip-path: inset(0% 0% 100% 0%) -> inset(0% 0% 0% 0%)` + `y` rise reveal (`MaskedText immediate`) on `NILOY KUMAR MOHONTA`.
+- **Lead, CTAs & Proof Bar:** Staggered `45ms` entrance steps using `EASE_OUT` with immediate mount settlement.
+- **Ambient Field:** Pointer-reactive dot grid + subtle Bengal Nil radial glow on fine pointers (`InteractiveGridCanvas.tsx`); calm low-amplitude ambient wave on mobile/touch; completely static under `prefers-reduced-motion: reduce`.
+
+### Layer 2 — Project Showcase, Logos & Teardown Drawer (`ProjectIndex.tsx`, `ProjectLogo.tsx`, `TeardownDrawer.tsx`)
+- **Screenshot Crossfade:** Switching hero showcase slides or archive preview plates triggers `AnimatePresence mode="popLayout"` `clip-path: inset(0% 0% 100% 0%) -> inset(0% 0% 0% 0%)` + `scale(0.96 -> 1)` transition (`EASE_OUT`).
+- **Project Logo Micro-Interactions:** Every project's bespoke SVG logo container lifts gently (`y: -1.5, scale: 1.04` via `SPRING_LOGO`) with top-edge specular border illumination on hover/focus.
+- **Category Filter Pills:** Shared-element `layoutId="work-filter-pill"` active indicator sliding smoothly between `ALL`, `PRODUCTION`, `FULL-STACK`, and `SYSTEMS`.
+- **Case-Study Teardown Drawer:** Right-anchored side sheet (desktop) / bottom sheet (mobile `<640px`) sliding along `EASE_DRAWER` (`0.44s`), paired with solid matte scrim fade, Escape close, focus trap, and guaranteed unmount body-scroll unlock.
+
+### Layer 3 — Scroll-Drawn Rails & Career Timeline Spine (`SectionRail.tsx`, `CareerLedger.tsx`)
+- **Section Rail Progress:** Continuous `useScroll` + `useSpring` vertical spine inside the sticky left architectural rail for Sections `01`, `02`, and `03`.
+- **Career Ledger Spine:** Continuous scroll-linked `scaleY` spine (`useScroll` + `useSpring`) drawing down the timeline and illuminating each milestone dot as it enters view.
+- **Reveal Safety:** Every scroll-triggered reveal observes an **unclipped outer ref** with `useInView({ once: true, amount: "some" })` plus a viewport-top failsafe so elements already in or above the viewport never stall at `opacity: 0`.
+
+### Layer 4 — Capabilities Accordion & Tactile Controls (`CapabilitiesMatrix.tsx`, `CopyEmailButton.tsx`)
+- **Accordion Disclosure:** All 4 capability rows animate smoothly via `AnimatePresence initial={false}` (`height: 0 -> "auto"` + `opacity: 0 -> 1`, `0.32s`, `EASE_OUT`) with rotating `+` icon (`0 -> 45deg`).
+- **Tactile Buttons (`B6`):** Optical-border hover illumination, `active:scale-[0.97]`, and directional arrow nudge (`translateX(3px)`).
+- **Copy Email Morph:** `AnimatePresence mode="wait"` cross-morph with `2px` blur transition (`Copy Email -> Copied ✓`) and live ARIA announcement.
+
+### Layer 5 — Mobile-Tuned Motion & Reduced Motion
+- **Mobile Distance Reduction:** Below `768px` (`useIsMobileViewport()`), translate entrance distances are scaled down by `40%` (`0.6×`).
+- **Native Touch Scroll:** Lenis runs exclusively on `(hover: hover) and (pointer: fine)` with `syncTouch: false` so mobile momentum scrolling remains 100% native.
+- **Reduced Motion Compliance:** Under `prefers-reduced-motion: reduce`, Lenis is destroyed, ambient canvas stops on a static frame, `MaskedText` and reveals render immediately at `opacity: 1`, hero auto-cycle pauses, and morph/drawer durations drop to `0s`.

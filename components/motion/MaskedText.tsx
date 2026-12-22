@@ -1,8 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ElementType,
+  type ReactNode,
+} from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { DURATION, EASE_EDITORIAL, STAGGER } from "@/lib/motion";
+import {
+  DURATION,
+  EASE_OUT,
+  STAGGER,
+  useIsMobileViewport,
+} from "@/lib/motion";
 
 export interface MaskedTextProps {
   lines: ReactNode[];
@@ -17,9 +29,10 @@ export interface MaskedTextProps {
 }
 
 /**
- * Line-by-line overflow-masked reveal rising from y: 110% to 0%.
- * Observes the unclipped outer container and includes a viewport-top failsafe
- * so headings already in or above the viewport reveal cleanly and never stall.
+ * Line-by-line clip-path + translate reveal.
+ * Observes the unclipped outer container with amount: "some" and a
+ * viewport-top failsafe so headings never stall at opacity: 0.
+ * Reduces vertical travel by ~40% on mobile (<768px).
  */
 export default function MaskedText({
   lines,
@@ -33,6 +46,7 @@ export default function MaskedText({
   immediate = false,
 }: MaskedTextProps) {
   const shouldReduceMotion = useReducedMotion();
+  const isMobile = useIsMobileViewport();
   const containerRef = useRef<HTMLElement | null>(null);
   const [hasMounted, setHasMounted] = useState(false);
   const [revealed, setRevealed] = useState(immediate);
@@ -85,25 +99,40 @@ export default function MaskedText({
     containerRef.current = node;
   }, []);
   const Tag: ElementType = as;
+  const hiddenY = isMobile ? "60%" : "100%";
 
   return (
     <Tag ref={setContainerRef} id={id} className={className}>
       {lines.map((line, index) => {
-        const maskClassName =
-          "block overflow-hidden pb-[0.08em] -mb-[0.08em] pt-[0.04em] -mt-[0.04em] pr-[0.06em]";
         const innerClassName = `block will-change-transform ${
           lineClassName ?? ""
         }`.trim();
 
         return (
-          <span key={index} className={maskClassName}>
+          <span key={index} className="block overflow-hidden py-[0.04em]">
             <motion.span
               className={innerClassName}
-              initial={reduceMotion ? false : { opacity: 0, y: "100%" }}
+              initial={
+                reduceMotion
+                  ? false
+                  : {
+                      opacity: 0,
+                      y: hiddenY,
+                      clipPath: "inset(0% 0% 100% 0%)",
+                    }
+              }
               animate={
                 shouldShow
-                  ? { opacity: 1, y: "0%" }
-                  : { opacity: 0, y: "100%" }
+                  ? {
+                      opacity: 1,
+                      y: "0%",
+                      clipPath: "inset(0% 0% 0% 0%)",
+                    }
+                  : {
+                      opacity: 0,
+                      y: hiddenY,
+                      clipPath: "inset(0% 0% 100% 0%)",
+                    }
               }
               transition={
                 reduceMotion
@@ -111,7 +140,7 @@ export default function MaskedText({
                   : {
                       duration,
                       delay: delay + index * stagger,
-                      ease: EASE_EDITORIAL,
+                      ease: EASE_OUT,
                     }
               }
             >

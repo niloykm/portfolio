@@ -10,7 +10,7 @@ import {
   useSpring,
 } from "motion/react";
 import { useDhakaTime } from "@/lib/useDhakaTime";
-import { EASE_EDITORIAL } from "@/lib/motion";
+import { EASE_OUT } from "@/lib/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import PortfolioLogo from "@/components/PortfolioLogo";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -234,7 +234,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 h-14 bg-[var(--bg-paper)] border-b border-[var(--border-hairline)]">
+    <header className="sticky top-0 z-50 h-14 nav-surface border-b border-[var(--border-hairline)]">
       {/* 2px Accent Scroll-Progress Hairline at top edge */}
       <motion.div
         aria-hidden="true"
@@ -297,7 +297,7 @@ export default function Navbar() {
                         transition={
                           shouldReduceMotion
                             ? { duration: 0 }
-                            : { duration: 0.35, ease: EASE_EDITORIAL }
+                            : { duration: 0.32, ease: EASE_OUT }
                         }
                       />
                     )}
@@ -320,18 +320,18 @@ export default function Navbar() {
             <span className="hidden xl:inline">GMT+6</span>
           </div>
 
-          <div className="flex items-center h-full">
+          <div className="flex items-center gap-2 shrink-0">
             <ThemeToggle variant="navbar" />
             <a
               href="/niloy.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex items-center gap-1.5 h-full px-4 border-l border-r border-[var(--border-hairline)] font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:bg-[var(--ink-primary)] hover:text-[var(--bg-paper)] transition-colors duration-200"
+              className="group hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg btn-optical font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap"
             >
               <span>RESUME PDF</span>
               <ArrowUpRight
-                className="w-3.5 h-3.5"
-                strokeWidth={1.25}
+                className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-[3px]"
+                strokeWidth={1.5}
                 aria-hidden="true"
               />
             </a>
@@ -350,7 +350,7 @@ export default function Navbar() {
                 ? "Close navigation menu"
                 : "Open navigation menu"
             }
-            className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] transition-colors duration-200"
+            className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg btn-optical transition-colors duration-200"
           >
             {mobileMenuOpen ? (
               <X className="w-4 h-4" strokeWidth={1.25} aria-hidden="true" />
@@ -380,7 +380,7 @@ export default function Navbar() {
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 0.28, ease: EASE_EDITORIAL }
+                : { duration: 0.28, ease: EASE_OUT }
             }
             className="lg:hidden bg-[var(--bg-paper)] border-b border-[var(--border-hairline)] overflow-hidden will-change-transform"
           >
@@ -401,7 +401,7 @@ export default function Navbar() {
                                 y: "100%",
                                 transition: {
                                   duration: 0.2,
-                                  ease: EASE_EDITORIAL,
+                                  ease: EASE_OUT,
                                 },
                               }
                         }
@@ -411,7 +411,7 @@ export default function Navbar() {
                             : {
                                 duration: 0.38,
                                 delay: 0.06 + idx * 0.05,
-                                ease: EASE_EDITORIAL,
+                                ease: EASE_OUT,
                               }
                         }
                         whileTap={reduceMotion ? undefined : { scale: 0.96 }}
@@ -464,7 +464,7 @@ export default function Navbar() {
                             y: "100%",
                             transition: {
                               duration: 0.2,
-                              ease: EASE_EDITORIAL,
+                              ease: EASE_OUT,
                             },
                           }
                     }
@@ -474,7 +474,7 @@ export default function Navbar() {
                         : {
                             duration: 0.38,
                             delay: 0.06 + NAV_ITEMS.length * 0.05,
-                            ease: EASE_EDITORIAL,
+                            ease: EASE_OUT,
                           }
                     }
                     whileTap={reduceMotion ? undefined : { scale: 0.96 }}

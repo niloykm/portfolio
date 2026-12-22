@@ -6,8 +6,9 @@ import Image from "next/image";
 import { ArrowUpRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
-import { formatProjectStack, type Project } from "@/data/projects";
-import { EASE_EDITORIAL } from "@/lib/motion";
+import type { Project } from "@/data/projects";
+import { DURATION, EASE_DRAWER, EASE_OUT } from "@/lib/motion";
+import ProjectLogoBadge from "./ProjectLogo";
 
 export interface TeardownDrawerProps {
   project: Project | null;
@@ -197,8 +198,6 @@ export default function TeardownDrawer({
       ? project.architectureHighlights
       : project?.highlights ?? [];
 
-  const stackLine = project ? formatProjectStack(project.techStack) : "";
-
   return createPortal(
     <AnimatePresence>
       {project && (
@@ -213,9 +212,9 @@ export default function TeardownDrawer({
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 0.36, ease: EASE_EDITORIAL }
+                : { duration: 0.3, ease: EASE_OUT }
             }
-            className="fixed inset-0 bg-[var(--scrim)]"
+            className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
           />
 
           {/* Bottom-Sheet (Mobile < 640px) / Right-Anchored Sheet (Desktop >= 640px) */}
@@ -232,11 +231,7 @@ export default function TeardownDrawer({
                 ? { y: "100%", x: 0 }
                 : { x: "100%", y: 0 }
             }
-            animate={
-              reduceMotion
-                ? { opacity: 1 }
-                : { x: "0%", y: "0%" }
-            }
+            animate={reduceMotion ? { opacity: 1 } : { x: "0%", y: "0%" }}
             exit={
               reduceMotion
                 ? { opacity: 0 }
@@ -247,42 +242,42 @@ export default function TeardownDrawer({
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: isMobile ? 0.48 : 0.52, ease: EASE_EDITORIAL }
+                : { duration: DURATION.drawer, ease: EASE_DRAWER }
             }
-            className="relative z-10 w-full sm:max-w-[560px] h-[92dvh] max-h-[92dvh] sm:h-[100dvh] sm:max-h-none bg-[var(--bg-surface)] text-[var(--ink-primary)] border-t sm:border-t-0 sm:border-l border-[var(--border-strong)] sm:border-[var(--border-hairline)] flex flex-col overflow-hidden will-change-transform"
+            className="relative z-10 w-full sm:max-w-[580px] h-[92dvh] max-h-[92dvh] sm:h-[100dvh] sm:max-h-none bg-[var(--bg-raised)] text-[var(--ink-primary)] border-t sm:border-t-0 sm:border-l border-[var(--border-hairline)] shadow-[inset_0_1px_0_var(--specular-top)] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-none will-change-transform"
           >
             {/* Top Sticky Header Bar */}
-            <div className="border-b border-[var(--border-hairline)] shrink-0 bg-[var(--bg-surface)]">
+            <div className="border-b border-[var(--border-hairline)] shrink-0 bg-[var(--bg-raised)]">
               <div
                 aria-hidden="true"
-                className="sm:hidden mx-auto mt-2.5 mb-0.5 h-[2px] w-10 bg-[var(--border-strong)] opacity-35"
+                className="sm:hidden mx-auto mt-2.5 mb-0.5 h-1 w-10 rounded-full bg-[var(--border-input)]"
               />
               <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
+                  <ProjectLogoBadge projectId={project.id} size="sm" active />
                   <span className="font-mono text-[12px] text-[var(--accent)] tabular-nums shrink-0">
                     {projectNumber}
                   </span>
                   <span className="font-display font-semibold text-[0.9375rem] sm:text-base text-[var(--ink-primary)] truncate">
                     {project.title}
                   </span>
-                  <span className="hidden sm:inline font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] truncate">
-                    / {project.category}
-                  </span>
                 </div>
 
-                <motion.button
+                <button
                   ref={closeButtonRef}
                   type="button"
-                  whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.12 }}
                   onClick={onClose}
                   aria-label="Close technical teardown"
-                  className="min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] transition-[background-color,border-color,color] duration-200 font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] shrink-0"
+                  className="btn-optical min-h-[44px] min-w-[44px] px-3 rounded-lg inline-flex items-center justify-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.07em] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 >
                   <span className="sm:hidden">CLOSE</span>
                   <span className="hidden sm:inline">ESC</span>
-                  <X className="w-4 h-4 shrink-0" strokeWidth={1.25} aria-hidden="true" />
-                </motion.button>
+                  <X
+                    className="w-4 h-4 shrink-0"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                </button>
               </div>
             </div>
 
@@ -293,57 +288,65 @@ export default function TeardownDrawer({
             >
               {/* Title & Summary */}
               <div className="px-6 pt-6 pb-5 border-b border-[var(--border-hairline)]">
-                <h2
-                  id="teardown-drawer-title"
-                  className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]"
-                >
-                  {project.title}
-                </h2>
-                <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                  {project.description}
-                </p>
-                <p className="mt-2.5 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
+                <div className="flex items-center gap-3">
+                  <ProjectLogoBadge projectId={project.id} size="lg" active />
+                  <div className="min-w-0">
+                    <h2
+                      id="teardown-drawer-title"
+                      className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]"
+                    >
+                      {project.title}
+                    </h2>
+                    <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                      {project.category} · {project.description}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-4 text-[0.95rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[62ch]">
                   {project.tagline}
                 </p>
               </div>
 
-              {/* 16:10 Live Frame */}
-              <div className="px-6 py-6 border-b border-[var(--border-hairline)] bg-[var(--bg-paper)]">
-                <div className="relative w-full aspect-[16/10] overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+              {/* 16:10 Live Screenshot Frame */}
+              <div className="px-6 py-5 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+                <div className="relative w-full aspect-[16/10] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
                   <Image
                     src={project.image}
                     alt={
                       project.imageAlt ||
                       `${project.title} live deployment preview`
                     }
-                    fill
-                    sizes="(min-width: 640px) 512px, 92vw"
-                    className="object-cover object-top"
+                    width={1280}
+                    height={800}
+                    sizes="(min-width: 640px) 532px, 92vw"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
               </div>
 
-              {/* 4 Structured 1px-Ruled Sections */}
+              {/* 4 Structured Sections */}
               <div className="divide-y divide-[var(--border-hairline)]">
                 <motion.section
                   data-teardown-section="01"
-                  initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  initial={
+                    reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }
+                  }
                   animate={{ opacity: 1, y: 0 }}
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.4, delay: 0.16, ease: EASE_EDITORIAL }
+                      : { duration: 0.34, delay: 0.08, ease: EASE_OUT }
                   }
                   className="px-6 py-6 will-change-transform"
                 >
-                  <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mb-3">
-                    01 Architecture
+                  <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums mb-3">
+                    01 / Architecture
                   </h3>
-                  <p className="text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-primary)] max-w-[65ch]">
+                  <p className="text-[0.95rem] leading-[1.6] text-[var(--ink-primary)] max-w-[62ch]">
                     {project.teardown.architecture}
                   </p>
                   {project.teardown.problemSolved && (
-                    <p className="mt-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
+                    <p className="mt-3 text-[0.9375rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[62ch]">
                       {project.teardown.problemSolved}
                     </p>
                   )}
@@ -351,30 +354,30 @@ export default function TeardownDrawer({
 
                 <motion.section
                   data-teardown-section="02"
-                  initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  initial={
+                    reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }
+                  }
                   animate={{ opacity: 1, y: 0 }}
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.4, delay: 0.22, ease: EASE_EDITORIAL }
+                      : { duration: 0.34, delay: 0.14, ease: EASE_OUT }
                   }
                   className="px-6 py-6 will-change-transform"
                 >
-                  <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mb-3">
-                    02 Key Engineering Decisions
+                  <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums mb-3">
+                    02 / Key Engineering Decisions
                   </h3>
                   <ul className="space-y-3">
                     {decisions.map((item, idx) => (
                       <li
                         key={`${project.id}-decision-${idx}`}
-                        className="flex items-start gap-3 text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]"
+                        className="flex items-start gap-3 text-[0.9375rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[62ch]"
                       >
                         <span
                           aria-hidden="true"
-                          className="font-mono text-[12px] text-[var(--accent)] tabular-nums mt-1 shrink-0"
-                        >
-                          —
-                        </span>
+                          className="mt-[0.65em] h-px w-3 bg-[var(--accent)] shrink-0"
+                        />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -383,61 +386,70 @@ export default function TeardownDrawer({
 
                 <motion.section
                   data-teardown-section="03"
-                  initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  initial={
+                    reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }
+                  }
                   animate={{ opacity: 1, y: 0 }}
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.4, delay: 0.28, ease: EASE_EDITORIAL }
+                      : { duration: 0.34, delay: 0.2, ease: EASE_OUT }
                   }
                   className="px-6 py-6 will-change-transform"
                 >
-                  <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mb-3">
-                    03 Measurable Outcome
+                  <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums mb-3">
+                    03 / Measurable Outcome
                   </h3>
-                  <p className="text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
+                  <p className="text-[0.95rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[62ch]">
                     {project.teardown.performanceChallenges}
                   </p>
                 </motion.section>
 
                 <motion.section
                   data-teardown-section="04"
-                  initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  initial={
+                    reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }
+                  }
                   animate={{ opacity: 1, y: 0 }}
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.4, delay: 0.34, ease: EASE_EDITORIAL }
+                      : { duration: 0.34, delay: 0.26, ease: EASE_OUT }
                   }
                   className="px-6 py-6 will-change-transform"
                 >
-                  <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mb-3">
-                    04 Stack Specification
+                  <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums mb-3">
+                    04 / Stack Specification
                   </h3>
-                  <p className="font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.7] text-[var(--ink-primary)] tabular-nums">
-                    {stackLine}
-                  </p>
+                  <ul className="flex flex-wrap gap-2">
+                    {project.techStack.map((tech) => (
+                      <li
+                        key={tech}
+                        className="px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-hairline)] font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-primary)]"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
                 </motion.section>
               </div>
             </div>
 
-            {/* Bottom CTA Bar (Visit Live Deployment only — zero GitHub/source links) */}
-            <div className="px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-paper)] shrink-0">
-              <motion.a
+            {/* Bottom CTA Bar (Live Deployment only — zero GitHub source links) */}
+            <div className="px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] shrink-0">
+              <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                transition={reduceMotion ? { duration: 0 } : { duration: 0.12 }}
-                className="w-full min-h-[48px] px-5 py-3 inline-flex items-center justify-between bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] transition-colors duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="group w-full min-h-[48px] px-5 py-3 rounded-lg btn-primary-optical inline-flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 <span>Visit Live Deployment</span>
                 <ArrowUpRight
-                  className="w-4 h-4 shrink-0"
-                  strokeWidth={1.25}
+                  className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
+                  strokeWidth={1.5}
                   aria-hidden="true"
                 />
-              </motion.a>
+              </a>
             </div>
           </motion.aside>
         </div>

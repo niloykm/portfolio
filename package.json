@@ -10,6 +10,7 @@
     "lint": "next lint",
     "sync:vercel": "node scripts/sync-vercel-projects.js",
     "capture:screenshots": "node scripts/capture-screenshots.js",
+    "capture:projects": "node scripts/capture-project-screenshots.mjs",
     "build:resume": "node scripts/build-resume.js",
     "check:resume": "node scripts/sync-resume.js --check",
     "sync:resume": "node scripts/sync-resume.js --fix"

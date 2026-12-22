@@ -5,40 +5,78 @@
 @layer base {
   :root {
     color-scheme: light;
-    --bg-paper: #F6F5F0;
-    --bg-surface: #FAF9F7;
-    --bg-subtle: #ECEAE3;
-    --ink-primary: #111111;
-    --ink-secondary: #3B414B;
-    --ink-secondary-muted: #68707C;
-    --ink-muted: #5C5A54;
-    --border-hairline: #D4D1C8;
-    --border-strong: #111111;
-    --nil-primary: #0E3E9B;
+    /* 3-Tier Editorial Light Surface Ladder (OKLCH) */
+    --bg-canvas: oklch(0.972 0.005 85);
+    --bg-raised: oklch(0.994 0.002 85);
+    --bg-elevated: oklch(0.942 0.006 85);
+
+    /* Backward-compatible semantic aliases */
+    --bg-paper: var(--bg-canvas);
+    --bg-surface: var(--bg-raised);
+    --bg-subtle: var(--bg-elevated);
+
+    /* Typography Ink Scale (WCAG AA+ across all tiers) */
+    --ink-primary: oklch(0.16 0.006 250);
+    --ink-secondary: oklch(0.34 0.010 250);
+    --ink-secondary-muted: oklch(0.45 0.010 250);
+    --ink-muted: oklch(0.43 0.010 250);
+
+    /* Borders & Specular Optical Highlights */
+    --border-hairline: oklch(0.845 0.008 85);
+    --border-input: oklch(0.56 0.010 250);
+    --border-strong: oklch(0.18 0.006 250);
+    --specular-top: oklch(1 0 0 / 0.90);
+    --specular-accent: oklch(0.41 0.155 260 / 0.32);
+
+    /* Bengal Nil Brand Accent (derived from NILOY monogram) */
+    --nil-primary: oklch(0.41 0.155 260);
     --brand-nil: var(--nil-primary);
     --accent: var(--nil-primary);
-    --accent-hover: #0A2E75;
-    --error: #B91C1C;
-    --scrim: rgba(17, 17, 17, 0.42);
+    --accent-hover: oklch(0.34 0.150 260);
+    --accent-soft: oklch(0.41 0.155 260 / 0.10);
+    --accent-border: oklch(0.41 0.155 260 / 0.34);
+
+    --status-live: oklch(0.50 0.14 158);
+    --error: oklch(0.49 0.19 25);
+    --scrim: rgba(15, 17, 22, 0.45);
   }
 
   [data-theme="dark"] {
     color-scheme: dark;
-    --bg-paper: #0B0C0E;
-    --bg-surface: #13161B;
-    --bg-subtle: #1B1F26;
-    --ink-primary: #F4F3EF;
-    --ink-secondary: #B8C0CC;
-    --ink-secondary-muted: #7C8594;
-    --ink-muted: #94918A;
-    --border-hairline: #272B33;
-    --border-strong: #F4F3EF;
-    --nil-primary: #528CE0;
+    /* 3-Tier Dark Obsidian Surface Ladder (OKLCH) */
+    --bg-canvas: oklch(0.145 0.008 258);
+    --bg-raised: oklch(0.185 0.010 258);
+    --bg-elevated: oklch(0.228 0.012 258);
+
+    /* Backward-compatible semantic aliases */
+    --bg-paper: var(--bg-canvas);
+    --bg-surface: var(--bg-raised);
+    --bg-subtle: var(--bg-elevated);
+
+    /* Typography Ink Scale (WCAG AA+ across all tiers) */
+    --ink-primary: oklch(0.96 0.004 250);
+    --ink-secondary: oklch(0.82 0.008 250);
+    --ink-secondary-muted: oklch(0.72 0.010 250);
+    --ink-muted: oklch(0.71 0.010 250);
+
+    /* Borders & Specular Optical Highlights */
+    --border-hairline: oklch(0.305 0.012 258);
+    --border-input: oklch(0.46 0.014 258);
+    --border-strong: oklch(0.88 0.006 250);
+    --specular-top: oklch(1 0 0 / 0.11);
+    --specular-accent: oklch(0.67 0.145 254 / 0.42);
+
+    /* Bengal Nil Brand Accent (derived from NILOY monogram) */
+    --nil-primary: oklch(0.67 0.145 254);
     --brand-nil: var(--nil-primary);
     --accent: var(--nil-primary);
-    --accent-hover: #6FA4EB;
-    --error: #F87171;
-    --scrim: rgba(0, 0, 0, 0.72);
+    --accent-hover: oklch(0.75 0.135 254);
+    --accent-soft: oklch(0.67 0.145 254 / 0.14);
+    --accent-border: oklch(0.67 0.145 254 / 0.38);
+
+    --status-live: oklch(0.74 0.15 158);
+    --error: oklch(0.70 0.18 22);
+    --scrim: rgba(6, 7, 10, 0.76);
   }
 
   * {
@@ -46,16 +84,17 @@
   }
 
   html {
-    background-color: var(--bg-paper);
+    background-color: var(--bg-canvas);
     color: var(--ink-primary);
     overflow-x: clip;
+    scroll-padding-top: 56px;
   }
 
   body {
-    background-color: var(--bg-paper);
+    background-color: var(--bg-canvas);
     color: var(--ink-primary);
     overflow-x: clip;
-    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans), "Manrope", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "rlig" 1, "calt" 1;
@@ -81,42 +120,106 @@ html[data-theme-transition="true"] *,
 html[data-theme-transition="true"] *::before,
 html[data-theme-transition="true"] *::after {
   transition-property: background-color, color, border-color, fill, stroke !important;
-  transition-duration: 420ms !important;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition-duration: 380ms !important;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1) !important;
 }
 
-/* Editorial & Display typography helpers */
 @layer components {
+  .nav-surface {
+    background-color: color-mix(in oklch, var(--bg-canvas) 90%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .panel-muted-surface {
+    background-color: color-mix(in oklch, var(--bg-raised) 62%, transparent);
+  }
+
+  .input-field:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 28%, transparent);
+  }
+
+  .optical-frame {
+    border: 1px solid var(--border-hairline);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+  }
+
+  .btn-optical {
+    border: 1px solid var(--border-hairline);
+    background-color: color-mix(in oklch, var(--bg-raised) 88%, transparent);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+    color: var(--ink-primary);
+    transition:
+      background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .btn-optical:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-optical:hover {
+      background-color: var(--bg-elevated);
+      border-color: var(--accent-border);
+      box-shadow: inset 0 1px 0 var(--specular-accent);
+      color: var(--accent-hover);
+    }
+  }
+
+  .btn-primary-optical {
+    border: 1px solid transparent;
+    background-color: var(--ink-primary);
+    color: var(--bg-canvas);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18);
+    transition:
+      background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .btn-primary-optical:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary-optical:hover {
+      background-color: var(--accent);
+      color: oklch(0.985 0.002 250);
+    }
+  }
+
   .editorial-h1 {
     font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
     font-weight: 700;
-    font-size: clamp(2rem, 7.6vw, 3.25rem);
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-  }
-
-  @media (min-width: 1024px) {
-    .editorial-h1 {
-      font-size: clamp(3.5rem, 6.4vw, 6.5rem);
-      line-height: 0.94;
-      letter-spacing: -0.04em;
-    }
+    font-size: clamp(2.5rem, 6.2vw, 5.25rem);
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
   }
 
   .editorial-h2 {
     font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
     font-weight: 700;
-    font-size: clamp(2.125rem, 4.2vw, 3.625rem);
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
     line-height: 1.04;
     letter-spacing: -0.035em;
+    text-wrap: balance;
   }
 
   .editorial-h3 {
     font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
     font-weight: 600;
-    font-size: clamp(1.375rem, 2vw, 1.875rem);
+    font-size: clamp(1.25rem, 1.8vw, 1.625rem);
     line-height: 1.15;
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   .disclosure-grid {
@@ -125,9 +228,9 @@ html[data-theme-transition="true"] *::after {
     opacity: 0;
     visibility: hidden;
     transition:
-      grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      grid-template-rows 340ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 260ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 340ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .disclosure-grid[data-open="true"] {
@@ -152,7 +255,7 @@ html[data-theme-transition="true"] *::after {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-paper);
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -167,14 +270,7 @@ html[data-theme-transition="true"] *::after {
 
 /* Selection styling */
 ::selection {
-  background-color: rgba(14, 62, 155, 0.16);
-  background-color: color-mix(in srgb, var(--nil-primary) 16%, transparent);
-  color: var(--ink-primary);
-}
-
-[data-theme="dark"] ::selection {
-  background-color: rgba(82, 140, 224, 0.24);
-  background-color: color-mix(in srgb, var(--nil-primary) 24%, transparent);
+  background-color: color-mix(in oklch, var(--nil-primary) 22%, transparent);
   color: var(--ink-primary);
 }
 
@@ -194,7 +290,7 @@ html[data-theme-transition="true"] *::after {
   }
 }
 
-/* Filmstrip horizontal scroll without visible scrollbar */
+/* Hide scrollbars cleanly where custom controls are shown */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;

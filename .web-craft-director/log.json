@@ -1,0 +1,31 @@
+[
+  {
+    "date": "2026-12-22",
+    "project": "portfolio",
+    "mode": "Experience",
+    "macrostructure": "M2+M7",
+    "nav": "N2",
+    "hero": "H1",
+    "button": "B6",
+    "footer": "Ft5",
+    "iconLibrary": "lucide-react + bespoke project SVGs",
+    "fonts": [
+      "Space Grotesk",
+      "Manrope",
+      "JetBrains Mono"
+    ],
+    "logoAction": "KEEP (LOGO_REPLACE: NO — NILOY.KM geometric monogram & app/icon.svg preserved)",
+    "motionStack": [
+      "motion/react v15",
+      "lenis 1.3.31 (desktop fine-pointer only)"
+    ],
+    "dominantHueOklch": {
+      "darkCanvas": "oklch(0.145 0.008 258)",
+      "darkRaised": "oklch(0.185 0.010 258)",
+      "darkElevated": "oklch(0.228 0.012 258)",
+      "lightCanvas": "oklch(0.972 0.005 85)",
+      "accentDark": "oklch(0.67 0.145 254)",
+      "accentLight": "oklch(0.41 0.155 260)"
+    }
+  }
+]

@@ -10,7 +10,8 @@ import {
   useSpring,
 } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
-import { EASE_EDITORIAL } from "@/lib/motion";
+import SectionRail from "@/components/SectionRail";
+import { EASE_OUT, useIsMobileViewport } from "@/lib/motion";
 
 interface LedgerEntry {
   index: string;
@@ -20,7 +21,7 @@ interface LedgerEntry {
   organization: string;
   meta: string;
   summary: string;
-  stack: string;
+  stack: readonly string[];
 }
 
 const LEDGER_ENTRIES: readonly LedgerEntry[] = [
@@ -33,7 +34,7 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
     meta: "Remote · EdTech Platform",
     summary:
       "Engineered compound-indexed MongoDB aggregation pipelines cutting curriculum and catalog query latency by 30%, alongside role-isolated student, sponsor, instructor, and admin LaunchPad portals secured with JWT RBAC and OAuth 2.0 session guards.",
-    stack: "NEXT.JS / TYPESCRIPT / NODE.JS / MONGODB / OAUTH & JWT",
+    stack: ["Next.js", "TypeScript", "Node.js", "MongoDB", "OAuth & JWT"],
   },
   {
     index: "02",
@@ -43,7 +44,7 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
     meta: "Dhaka, Bangladesh · Travel & AI SaaS",
     summary:
       "Architected multi-vertical travel search, itinerary filtering, and booking interfaces across hotels, flights, and tours; reduced Largest Contentful Paint (LCP) from 3.2s to 1.5s via memoized state selectors and deterministic client caching.",
-    stack: "REACT.JS / NEXT.JS / TYPESCRIPT / TAILWIND CSS / REST APIS",
+    stack: ["React.js", "Next.js", "TypeScript", "Tailwind CSS", "REST APIs"],
   },
   {
     index: "03",
@@ -53,7 +54,7 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
     meta: "Dhaka, Bangladesh · EdTech SaaS",
     summary:
       "Built interactive tutor scheduling matrices, live analytics dashboards, and reusable accessible UI modules; shipped WCAG AA compliant, zero-CLS responsive layouts across 360px+ mobile and desktop viewports.",
-    stack: "REACT.JS / NEXT.JS / TYPESCRIPT / TAILWIND CSS / ZUSTAND",
+    stack: ["React.js", "Next.js", "TypeScript", "Tailwind CSS", "Zustand"],
   },
   {
     index: "04",
@@ -63,18 +64,20 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
     meta: "Dhaka, Bangladesh · Academic Foundation",
     summary:
       "Computer science degree grounded in 200+ C++ algorithmic and data-structure problems alongside relational database schema design, operating systems coursework, and full-stack Next.js capstone engineering.",
-    stack: "C++ / DATA STRUCTURES / ALGORITHMS / OPERATING SYSTEMS / DBMS",
+    stack: ["C++", "Data Structures", "Algorithms", "Operating Systems", "DBMS"],
   },
 ];
 
 interface LedgerMilestoneItemProps {
   entry: LedgerEntry;
   reduceMotion: boolean;
+  isMobile: boolean;
 }
 
 function LedgerMilestoneItem({
   entry,
   reduceMotion,
+  isMobile,
 }: LedgerMilestoneItemProps) {
   const itemRef = useRef<HTMLLIElement | null>(null);
   const nodeRef = useRef<HTMLSpanElement | null>(null);
@@ -82,10 +85,10 @@ function LedgerMilestoneItem({
   const [revealed, setRevealed] = useState(false);
   const [ignited, setIgnited] = useState(Boolean(entry.isCurrent));
 
-  const isInView = useInView(itemRef, { once: true, amount: 0.15 });
+  const isInView = useInView(itemRef, { once: true, amount: "some" });
   const isNodeInView = useInView(nodeRef, {
     once: true,
-    margin: "0px 0px -22% 0px",
+    margin: "0px 0px -18% 0px",
   });
 
   useEffect(() => {
@@ -94,12 +97,8 @@ function LedgerMilestoneItem({
       setIgnited(true);
       return;
     }
-    if (isInView) {
-      setRevealed(true);
-    }
-    if (isNodeInView) {
-      setIgnited(true);
-    }
+    if (isInView) setRevealed(true);
+    if (isNodeInView) setIgnited(true);
   }, [reduceMotion, isInView, isNodeInView]);
 
   useEffect(() => {
@@ -123,7 +122,7 @@ function LedgerMilestoneItem({
         const atBottom =
           window.innerHeight + window.scrollY >=
           document.documentElement.scrollHeight - 40;
-        if (rect.top <= window.innerHeight * 0.78 || atBottom) {
+        if (rect.top <= window.innerHeight * 0.82 || atBottom) {
           setIgnited(true);
         }
       }
@@ -143,115 +142,119 @@ function LedgerMilestoneItem({
 
   const shouldReveal = revealed || reduceMotion || isInView;
   const shouldIgnite = ignited || reduceMotion || isNodeInView;
+  const offsetX = isMobile ? 10 : 18;
 
   return (
     <li
       ref={itemRef}
       data-milestone={entry.index}
-      className="group relative pl-7 md:pl-10 py-7 md:py-9 first:pt-0 last:pb-0"
+      className="group relative pl-7 md:pl-10 pb-5 last:pb-0"
     >
-      <div className="relative flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
-        {/* Crisp 6px square milestone node anchored on spine */}
-        <motion.span
-          ref={nodeRef}
-          aria-hidden="true"
-          data-milestone-node={entry.index}
-          data-node-ignited={shouldIgnite ? "true" : "false"}
-          initial={reduceMotion ? { scale: 1 } : { scale: 0.5 }}
-          animate={
-            reduceMotion
-              ? { scale: 1 }
-              : shouldIgnite
-              ? { scale: [0.5, 1.2, 1.0] }
-              : { scale: 0.5 }
-          }
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : { duration: 0.45, times: [0, 0.55, 1], ease: EASE_EDITORIAL }
-          }
-          className={`absolute -left-7 md:-left-10 top-[0.55rem] w-[6px] h-[6px] border transition-colors duration-200 will-change-transform ${
-            shouldIgnite
-              ? "bg-[var(--accent)] border-[var(--accent)]"
-              : "bg-[var(--bg-paper)] border-[var(--border-strong)] group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]"
-          }`}
-        />
+      {/* Milestone dot anchored on scroll-drawn spine */}
+      <motion.span
+        ref={nodeRef}
+        aria-hidden="true"
+        data-milestone-node={entry.index}
+        data-node-ignited={shouldIgnite ? "true" : "false"}
+        initial={reduceMotion ? { scale: 1 } : { scale: 0.6 }}
+        animate={
+          reduceMotion
+            ? { scale: 1 }
+            : shouldIgnite
+            ? { scale: [0.6, 1.25, 1] }
+            : { scale: 0.6 }
+        }
+        transition={
+          reduceMotion
+            ? { duration: 0 }
+            : { duration: 0.42, times: [0, 0.55, 1], ease: EASE_OUT }
+        }
+        className={`absolute left-0 top-6 w-2.5 h-2.5 -ml-[4.5px] rounded-full border transition-colors duration-200 will-change-transform ${
+          shouldIgnite
+            ? entry.isCurrent
+              ? "bg-[var(--status-live)] border-[var(--status-live)]"
+              : "bg-[var(--accent)] border-[var(--accent)]"
+            : "bg-[var(--bg-canvas)] border-[var(--border-input)] group-hover:border-[var(--accent)]"
+        }`}
+      />
 
-        <motion.div
-          data-milestone-content={entry.index}
-          initial={
-            reduceMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }
-          }
-          animate={
-            shouldReveal ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }
-          }
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : { duration: 0.55, ease: EASE_EDITORIAL }
-          }
-          className="flex-1 min-w-0 will-change-transform"
-        >
-          <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-6">
-            <div className="flex items-baseline gap-4 min-w-0">
-              <span
-                className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
-                  entry.isCurrent
-                    ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
-                    : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
-                }`}
-              >
-                {entry.index}
+      <motion.div
+        data-milestone-content={entry.index}
+        initial={reduceMotion ? false : { opacity: 0, x: offsetX }}
+        animate={
+          shouldReveal ? { opacity: 1, x: 0 } : { opacity: 0, x: offsetX }
+        }
+        transition={
+          reduceMotion ? { duration: 0 } : { duration: 0.46, ease: EASE_OUT }
+        }
+        className="rounded-xl bg-[var(--bg-raised)] optical-frame p-5 md:p-6 transition-colors duration-200 hover:border-[var(--accent-border)] will-change-transform"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4">
+          <div className="flex items-baseline gap-3 min-w-0">
+            <span
+              className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 ${
+                entry.isCurrent
+                  ? "text-[var(--accent)] font-medium"
+                  : "text-[var(--ink-muted)]"
+              }`}
+            >
+              {entry.index}
+            </span>
+            <h3 className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
+              {entry.role}{" "}
+              <span className="text-[var(--ink-secondary)] font-medium">
+                @ {entry.organization}
               </span>
-              <h3 className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
-                {entry.role}{" "}
-                <span className="text-[var(--ink-secondary)] font-medium">
-                  @ {entry.organization}
-                </span>
-              </h3>
-            </div>
-
-            <div className="inline-flex items-center gap-2 shrink-0 pl-8 md:pl-0">
-              {entry.isCurrent && (
-                <span
-                  className="inline-block h-1.5 w-1.5 bg-[var(--accent)] group-hover:bg-[var(--accent-hover)] shrink-0 transition-colors duration-200"
-                  aria-hidden="true"
-                />
-              )}
-              <span
-                className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums transition-colors duration-200 ${
-                  entry.isCurrent
-                    ? "text-[var(--accent)] group-hover:text-[var(--accent-hover)] font-medium"
-                    : "text-[var(--ink-muted)]"
-                }`}
-              >
-                {entry.period}
-              </span>
-            </div>
+            </h3>
           </div>
 
-          <div className="mt-3 pl-8 space-y-4">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-              {entry.meta}
-            </p>
-
-            <p className="text-[clamp(0.9375rem,1vw,1rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[65ch]">
-              {entry.summary}
-            </p>
-
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] leading-[1.7] text-[var(--ink-primary)] tabular-nums">
-              {entry.stack}
-            </p>
+          <div className="inline-flex items-center gap-2 shrink-0 pl-7 sm:pl-0">
+            {entry.isCurrent && (
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--status-live)] shrink-0"
+                aria-hidden="true"
+              />
+            )}
+            <span
+              className={`font-mono text-[12px] uppercase tracking-[0.07em] tabular-nums whitespace-nowrap ${
+                entry.isCurrent
+                  ? "text-[var(--accent)] font-medium"
+                  : "text-[var(--ink-muted)]"
+              }`}
+            >
+              {entry.period}
+            </span>
           </div>
-        </motion.div>
-      </div>
+        </div>
+
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          {entry.meta}
+        </p>
+
+        <p className="mt-3 text-[0.95rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[64ch]">
+          {entry.summary}
+        </p>
+
+        <ul className="mt-4 flex flex-wrap gap-1.5">
+          {entry.stack.map((tech) => (
+            <li
+              key={tech}
+              className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-hairline)] font-mono text-[11px] text-[var(--ink-secondary)]"
+            >
+              {tech}
+            </li>
+          ))}
+        </ul>
+      </motion.div>
     </li>
   );
 }
 
 export default function CareerLedger() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const isMobile = useIsMobileViewport();
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
@@ -262,7 +265,7 @@ export default function CareerLedger() {
 
   const { scrollYProgress } = useScroll({
     target: timelineRef,
-    offset: ["start 75%", "end 65%"],
+    offset: ["start 78%", "end 68%"],
   });
 
   const spineScaleY = useSpring(scrollYProgress, {
@@ -274,37 +277,41 @@ export default function CareerLedger() {
   return (
     <section
       id="about"
+      ref={sectionRef}
       aria-labelledby="about-heading"
-      className="bg-[var(--bg-paper)] text-[var(--ink-primary)] scroll-mt-14"
+      className="bg-[var(--bg-canvas)] text-[var(--ink-primary)] scroll-mt-14"
     >
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14">
         <HairlineRule />
       </div>
 
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-10">
-          {/* Cols 1–3: Sticky Section Index & Download CV Action */}
-          <div className="lg:col-span-3 lg:sticky lg:top-24 self-start">
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
-              <span className="text-[var(--accent)] font-medium">02</span> / CAREER LEDGER
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-10">
+          {/* Sticky Left Architectural Rail */}
+          <SectionRail
+            index="02"
+            label="CAREER LEDGER"
+            sectionRef={sectionRef}
+            meta="03 ROLES · 01 DEGREE"
+            description="Verified production timelines and computer science foundations without inflated titles."
+            footer={
+              <a
+                href="/niloy.pdf"
+                download="Niloy_Kumar_Mohonta_Resume.pdf"
+                className="group min-h-[44px] px-4 py-2.5 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              >
+                <span>Download CV</span>
+                <Download
+                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-y-[2px]"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </a>
+            }
+          />
 
-            <a
-              href="/niloy.pdf"
-              download="Niloy_Kumar_Mohonta_Resume.pdf"
-              className="mt-6 min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
-            >
-              <span>Download CV (PDF)</span>
-              <Download
-                className="w-3.5 h-3.5 shrink-0"
-                strokeWidth={1.25}
-                aria-hidden="true"
-              />
-            </a>
-          </div>
-
-          {/* Cols 4–12: Display Heading & Scroll-Drawn Vertical Career Spine */}
-          <div className="lg:col-span-9 overflow-x-clip">
+          {/* Main 9-Column Timeline */}
+          <div className="lg:col-span-9 min-w-0">
             <MaskedText
               as="h2"
               id="about-heading"
@@ -312,32 +319,37 @@ export default function CareerLedger() {
               lines={["Engineering Career Ledger"]}
             />
 
-            <p className="mt-3 font-serif italic text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.4] tracking-[-0.01em] text-[var(--ink-secondary)] max-w-[54ch]">
+            <p className="mt-3 font-sans text-[1rem] md:text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
               Production roles and computer science foundations — verified
               timelines and measurable architectural impact.
             </p>
 
-            <div ref={timelineRef} data-career-timeline="true" className="relative mt-10 md:mt-12">
-              {/* Full-height 1px hairline track */}
+            <div
+              ref={timelineRef}
+              data-career-timeline="true"
+              className="relative mt-9 md:mt-11"
+            >
+              {/* Full-height hairline track */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-[2.5px] top-2 bottom-2 w-px bg-[var(--border-hairline)]"
+                className="pointer-events-none absolute left-0 top-6 bottom-6 w-px bg-[var(--border-hairline)]"
               />
 
-              {/* Scroll-linked 1px accent progress spine */}
+              {/* Scroll-linked accent progress spine */}
               <motion.div
                 aria-hidden="true"
                 data-career-spine="true"
-                className="pointer-events-none absolute left-[2.5px] top-2 bottom-2 w-px origin-top bg-[var(--accent)] will-change-transform"
+                className="pointer-events-none absolute left-0 top-6 bottom-6 w-[2px] -ml-[0.5px] origin-top bg-[var(--accent)] will-change-transform"
                 style={{ scaleY: reduceMotion ? 1 : spineScaleY }}
               />
 
-              <ol className="divide-y divide-[var(--border-hairline)]">
+              <ol>
                 {LEDGER_ENTRIES.map((entry) => (
                   <LedgerMilestoneItem
                     key={entry.index}
                     entry={entry}
                     reduceMotion={reduceMotion}
+                    isMobile={isMobile}
                   />
                 ))}
               </ol>

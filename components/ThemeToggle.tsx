@@ -82,7 +82,7 @@ export default function ThemeToggle({
       aria-pressed={mounted ? isDark : false}
       aria-label={label}
       title={label}
-      className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 md:h-full md:w-12 border border-[var(--border-hairline)] md:border-y-0 md:border-r-0 md:border-l bg-[var(--bg-surface)] md:bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,transform] duration-200 ${
+      className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 md:min-w-[36px] md:min-h-[36px] md:w-9 md:h-9 rounded-lg btn-optical ${
         className ?? ""
       }`.trim()}
     >
