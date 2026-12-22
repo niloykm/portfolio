@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import CommandPalette from "@/components/CommandPalette";
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
 import CapabilitiesMatrix from "@/components/capabilities/CapabilitiesMatrix";
@@ -27,11 +28,12 @@ export default function PortfolioShell({
   );
 
   const featuredProjects = useMemo(
-    () => workData.filter((project) => project.featured).slice(0, 6),
+    () => workData.filter((project) => project.featured),
     [workData]
   );
 
   const [selectedTeardown, setSelectedTeardown] = useState<Project | null>(null);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   const handleOpenTeardown = useCallback((project: Project) => {
     setSelectedTeardown(project);
@@ -41,9 +43,29 @@ export default function PortfolioShell({
     setSelectedTeardown(null);
   }, []);
 
+  const handleOpenCommand = useCallback(() => {
+    setCommandOpen(true);
+  }, []);
+
+  const handleCloseCommand = useCallback(() => {
+    setCommandOpen(false);
+  }, []);
+
+  // Global Cmd+K / Ctrl+K shortcut for Command Palette
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] relative overflow-x-clip">
-      <Navbar />
+      <Navbar onOpenCommandPalette={handleOpenCommand} />
       <main id="main-content">
         <Hero
           liveAppCount={workData.length}
@@ -61,6 +83,12 @@ export default function PortfolioShell({
         <DirectContact />
       </main>
       <ColophonFooter />
+      <CommandPalette
+        open={commandOpen}
+        onClose={handleCloseCommand}
+        projects={workData}
+        onSelectProject={handleOpenTeardown}
+      />
     </div>
   );
 }

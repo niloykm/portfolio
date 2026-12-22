@@ -102,7 +102,7 @@ export default function VelocityMarquee({
       role="region"
       aria-label="Engineering capabilities ticker"
       data-velocity-marquee="true"
-      className={`w-full overflow-x-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 md:py-3.5 select-none ${className}`.trim()}
+      className={`w-full overflow-x-clip border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 md:py-3.5 select-none ${className}`.trim()}
     >
       {reduceMotion ? (
         <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--ink-secondary)] tabular-nums">

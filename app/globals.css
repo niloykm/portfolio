@@ -44,9 +44,9 @@
   [data-theme="dark"] {
     color-scheme: dark;
     /* 3-Tier Dark Obsidian Surface Ladder (OKLCH) */
-    --bg-canvas: oklch(0.145 0.008 258);
-    --bg-raised: oklch(0.185 0.010 258);
-    --bg-elevated: oklch(0.228 0.012 258);
+    --bg-canvas: oklch(0.135 0.009 258);
+    --bg-raised: oklch(0.182 0.011 258);
+    --bg-elevated: oklch(0.232 0.013 258);
 
     /* Backward-compatible semantic aliases */
     --bg-paper: var(--bg-canvas);
@@ -60,8 +60,8 @@
     --ink-muted: oklch(0.71 0.010 250);
 
     /* Borders & Specular Optical Highlights */
-    --border-hairline: oklch(0.305 0.012 258);
-    --border-input: oklch(0.46 0.014 258);
+    --border-hairline: oklch(0.315 0.012 258);
+    --border-input: oklch(0.48 0.014 258);
     --border-strong: oklch(0.88 0.006 250);
     --specular-top: oklch(1 0 0 / 0.11);
     --specular-accent: oklch(0.67 0.145 254 / 0.42);

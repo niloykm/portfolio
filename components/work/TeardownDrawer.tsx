@@ -8,6 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import type { Project } from "@/data/projects";
 import { DURATION, EASE_DRAWER, EASE_OUT } from "@/lib/motion";
+import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import ProjectLogoBadge from "./ProjectLogo";
 
 export interface TeardownDrawerProps {
@@ -46,7 +47,6 @@ export default function TeardownDrawer({
   const stopRef = useRef(stop);
   const startRef = useRef(start);
   const isScrollLockedRef = useRef(false);
-  const previousBodyOverflowRef = useRef<string>("");
 
   const isOpen = Boolean(project);
 
@@ -64,15 +64,9 @@ export default function TeardownDrawer({
   }, [stop, start]);
 
   const unlockBodyScroll = useCallback(() => {
-    if (!isScrollLockedRef.current || typeof document === "undefined") return;
+    if (!isScrollLockedRef.current) return;
     isScrollLockedRef.current = false;
-    const previousOverflow = previousBodyOverflowRef.current;
-    previousBodyOverflowRef.current = "";
-    if (previousOverflow) {
-      document.body.style.overflow = previousOverflow;
-    } else {
-      document.body.style.removeProperty("overflow");
-    }
+    releaseScrollLock();
     startRef.current();
   }, []);
 
@@ -88,18 +82,15 @@ export default function TeardownDrawer({
 
   const reduceMotion = mounted && Boolean(shouldReduceMotion);
 
-  // Lock body & Lenis scroll independently of project switches; always restore on close or unmount.
+  // Lock body scroll independently of project switches; always restore on close or unmount.
   useEffect(() => {
     if (!isOpen) {
       unlockBodyScroll();
       return;
     }
 
-    if (!isScrollLockedRef.current && typeof document !== "undefined") {
-      const currentOverflow = document.body.style.overflow;
-      previousBodyOverflowRef.current =
-        currentOverflow === "hidden" ? "" : currentOverflow;
-      document.body.style.overflow = "hidden";
+    if (!isScrollLockedRef.current) {
+      acquireScrollLock();
       isScrollLockedRef.current = true;
       stopRef.current();
     }
@@ -282,10 +273,7 @@ export default function TeardownDrawer({
             </div>
 
             {/* Scrollable Body */}
-            <div
-              data-lenis-prevent
-              className="flex-1 overflow-y-auto overscroll-contain"
-            >
+            <div className="flex-1 overflow-y-auto overscroll-contain">
               {/* Title & Summary */}
               <div className="px-6 pt-6 pb-5 border-b border-[var(--border-hairline)]">
                 <div className="flex items-center gap-3">

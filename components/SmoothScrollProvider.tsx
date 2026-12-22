@@ -4,13 +4,9 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useRef,
-  useState,
   type ReactNode,
 } from "react";
-import Lenis from "lenis";
 
 interface SmoothScrollContextValue {
   stop: () => void;
@@ -19,7 +15,7 @@ interface SmoothScrollContextValue {
     target: string | number | HTMLElement,
     options?: { immediate?: boolean; offset?: number }
   ) => void;
-  lenis: Lenis | null;
+  lenis: null;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
@@ -33,87 +29,23 @@ export function useSmoothScroll() {
   return useContext(SmoothScrollContext);
 }
 
+/**
+ * Provides native browser scrolling with clean, single-offset header-aware
+ * anchor navigation. Lenis has been intentionally removed so desktop wheel,
+ * trackpad momentum, keyboard navigation, and mobile touch scroll stay 100%
+ * native with zero lag or anchor overshoot.
+ */
 export default function SmoothScrollProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const lenisRef = useRef<Lenis | null>(null);
-  const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-
-    const reducedMotionQuery = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    );
-    const finePointerQuery = window.matchMedia(
-      "(hover: hover) and (pointer: fine)"
-    );
-
-    let rafId = 0;
-
-    const destroyLenis = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      if (lenisRef.current) {
-        lenisRef.current.destroy();
-        lenisRef.current = null;
-        setLenisInstance(null);
-      }
-    };
-
-    const syncLenis = () => {
-      const shouldEnable =
-        finePointerQuery.matches && !reducedMotionQuery.matches;
-
-      if (!shouldEnable) {
-        destroyLenis();
-        return;
-      }
-
-      if (lenisRef.current) {
-        return;
-      }
-
-      const lenis = new Lenis({
-        lerp: 0.1,
-        smoothWheel: true,
-        syncTouch: false,
-        wheelMultiplier: 1,
-      });
-
-      lenisRef.current = lenis;
-      setLenisInstance(lenis);
-
-      const raf = (time: number) => {
-        lenis.raf(time);
-        rafId = window.requestAnimationFrame(raf);
-      };
-
-      rafId = window.requestAnimationFrame(raf);
-    };
-
-    syncLenis();
-
-    reducedMotionQuery.addEventListener("change", syncLenis);
-    finePointerQuery.addEventListener("change", syncLenis);
-
-    return () => {
-      reducedMotionQuery.removeEventListener("change", syncLenis);
-      finePointerQuery.removeEventListener("change", syncLenis);
-      destroyLenis();
-    };
-  }, []);
-
   const stop = useCallback(() => {
-    lenisRef.current?.stop();
+    // Individual overlays (TeardownDrawer, CommandPalette) manage scoped body scroll-lock.
   }, []);
 
   const start = useCallback(() => {
-    lenisRef.current?.start();
+    // Individual overlays (TeardownDrawer, CommandPalette) release scoped body scroll-lock.
   }, []);
 
   const scrollTo = useCallback(
@@ -125,6 +57,13 @@ export default function SmoothScrollProvider({
 
       const prefersReduced =
         window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      const behavior: ScrollBehavior =
+        prefersReduced || options?.immediate ? "auto" : "smooth";
+
+      if (typeof target === "number") {
+        window.scrollTo({ top: Math.max(0, Math.round(target)), behavior });
+        return;
+      }
 
       const targetEl =
         typeof target === "string"
@@ -132,62 +71,34 @@ export default function SmoothScrollProvider({
           : target instanceof HTMLElement
           ? target
           : null;
-      const scrollMarginTop =
-        targetEl instanceof HTMLElement
-          ? Number.parseFloat(getComputedStyle(targetEl).scrollMarginTop) || 0
-          : 0;
-      const scrollPaddingTop =
-        Number.parseFloat(
-          getComputedStyle(document.documentElement).scrollPaddingTop
-        ) || 0;
-      const effectiveOffset =
-        options?.offset !== undefined
-          ? options.offset
-          : scrollMarginTop || scrollPaddingTop
-          ? 0
-          : -56;
 
-      if (lenisRef.current && !prefersReduced) {
-        lenisRef.current.scrollTo(target, {
-          immediate: options?.immediate,
-          offset: effectiveOffset,
-          duration: 0.85,
-          easing: (t) => 1 - Math.pow(1 - t, 3),
-        });
-        return;
-      }
+      if (!(targetEl instanceof HTMLElement)) return;
 
-      const behavior: ScrollBehavior =
-        prefersReduced || options?.immediate ? "auto" : "smooth";
-
-      if (typeof target === "number") {
-        window.scrollTo({ top: Math.max(0, target), behavior });
-        return;
-      }
-
-      if (targetEl instanceof HTMLElement) {
-        const top = Math.max(
-          0,
+      const headerHeight =
+        document.querySelector("header")?.getBoundingClientRect().height || 56;
+      const top = Math.max(
+        0,
+        Math.round(
           window.scrollY +
             targetEl.getBoundingClientRect().top -
-            scrollMarginTop -
-            scrollPaddingTop +
-            effectiveOffset
-        );
-        window.scrollTo({ top, behavior });
-      }
+            headerHeight +
+            (options?.offset ?? 0)
+        )
+      );
+
+      window.scrollTo({ top, behavior });
     },
     []
   );
 
-  const value = useMemo(
+  const value = useMemo<SmoothScrollContextValue>(
     () => ({
       stop,
       start,
       scrollTo,
-      lenis: lenisInstance,
+      lenis: null,
     }),
-    [stop, start, scrollTo, lenisInstance]
+    [stop, start, scrollTo]
   );
 
   return (

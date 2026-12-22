@@ -11,6 +11,7 @@ import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import type { Project } from "@/data/projects";
 import { EASE_OUT, STAGGER } from "@/lib/motion";
 import { useDhakaTime } from "@/lib/useDhakaTime";
+import { getPublicProjects } from "@/lib/projects";
 
 export interface HeroProps {
   liveAppCount?: number;
@@ -19,10 +20,11 @@ export interface HeroProps {
 }
 
 export default function Hero({
-  liveAppCount = 19,
+  liveAppCount,
   featuredProjects = [],
   onOpenTeardown,
 }: HeroProps) {
+  const resolvedLiveAppCount = liveAppCount ?? getPublicProjects().length;
   const shouldReduceMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
   const { mounted, timeString } = useDhakaTime();
@@ -67,21 +69,24 @@ export default function Hero({
           }
           className="border-b border-[var(--border-hairline)] pb-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
         >
-          <div className="inline-flex items-center gap-2.5 min-w-0">
+          <div className="inline-flex items-start sm:items-center gap-2.5 min-w-0">
             <span
-              className="inline-block h-2 w-2 rounded-full bg-[var(--status-live)] shrink-0"
+              className="mt-1 sm:mt-0 inline-block h-2 w-2 rounded-full bg-[var(--status-live)] shrink-0"
               aria-hidden="true"
             />
-            <span className="text-[var(--ink-secondary)] truncate">
+            <span className="text-[var(--ink-secondary)] leading-snug">
               AVAILABLE FOR FULL-STACK &amp; FRONTEND ROLES
             </span>
           </div>
 
           <span
             aria-label="Dhaka local time"
-            className="text-[var(--ink-muted)] shrink-0"
+            className="sm:hidden text-[var(--ink-muted)] shrink-0"
           >
             DHAKA · {mounted && timeString ? timeString : "--:--:-- --"} GMT+6
+          </span>
+          <span className="hidden sm:inline text-[var(--ink-muted)] shrink-0">
+            DHAKA, BD · REMOTE WORLDWIDE
           </span>
         </motion.div>
 
@@ -232,7 +237,7 @@ export default function Hero({
               ·
             </span>
             <span className="text-[var(--ink-primary)]">
-              {liveAppCount} LIVE SYSTEMS
+              {resolvedLiveAppCount} LIVE SYSTEMS
             </span>
           </p>
 

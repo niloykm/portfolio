@@ -91,7 +91,7 @@ export default function CapabilitiesMatrix() {
             index="03"
             label="CAPABILITIES"
             sectionRef={sectionRef}
-            meta="04 CORE DOMAINS"
+            meta={`${String(CAPABILITY_ITEMS.length).padStart(2, "0")} CORE DOMAINS`}
             description="End-to-end engineering ownership from database schema and auth guards to 60fps UI delivery."
           />
 
@@ -154,22 +154,26 @@ export default function CapabilitiesMatrix() {
                           </span>
                         </span>
 
-                        <motion.span
+                        <span
                           aria-hidden="true"
-                          animate={{ rotate: isOpen ? 45 : 0 }}
-                          transition={
-                            reduceMotion
-                              ? { duration: 0 }
-                              : { duration: 0.26, ease: EASE_OUT }
-                          }
-                          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 transition-colors duration-200 will-change-transform ${
+                          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 transition-colors duration-200 ${
                             isOpen
                               ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                               : "border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent)]"
                           }`}
                         >
-                          <Plus className="w-4 h-4" strokeWidth={1.5} />
-                        </motion.span>
+                          <motion.span
+                            animate={{ rotate: isOpen ? 45 : 0 }}
+                            transition={
+                              reduceMotion
+                                ? { duration: 0 }
+                                : { duration: 0.24, ease: EASE_OUT }
+                            }
+                            className="inline-flex items-center justify-center will-change-transform"
+                          >
+                            <Plus className="w-4 h-4" strokeWidth={1.5} />
+                          </motion.span>
+                        </span>
                       </motion.button>
                     </h3>
 

@@ -15,6 +15,7 @@ import { EASE_OUT, useIsMobileViewport } from "@/lib/motion";
 
 interface LedgerEntry {
   index: string;
+  kind: "role" | "education";
   period: string;
   isCurrent?: boolean;
   role: string;
@@ -27,6 +28,7 @@ interface LedgerEntry {
 const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   {
     index: "01",
+    kind: "role",
     period: "11/2025 - Present",
     isCurrent: true,
     role: "Full-Stack Software Engineer",
@@ -38,6 +40,7 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   },
   {
     index: "02",
+    kind: "role",
     period: "01/2026 - 08/2026",
     role: "Frontend Engineer (Contract)",
     organization: "TripBooking.ai",
@@ -48,6 +51,7 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   },
   {
     index: "03",
+    kind: "role",
     period: "04/2025 - 08/2025",
     role: "Frontend Engineer",
     organization: "TutorsPlan",
@@ -58,6 +62,7 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
   },
   {
     index: "04",
+    kind: "education",
     period: "In Progress",
     role: "B.Sc. in Computer Science & Engineering (CSE)",
     organization: "Daffodil International University (DIU)",
@@ -67,6 +72,14 @@ const LEDGER_ENTRIES: readonly LedgerEntry[] = [
     stack: ["C++", "Data Structures", "Algorithms", "Operating Systems", "DBMS"],
   },
 ];
+
+const ROLE_COUNT = LEDGER_ENTRIES.filter((entry) => entry.kind === "role").length;
+const EDU_COUNT = LEDGER_ENTRIES.filter((entry) => entry.kind === "education").length;
+const LEDGER_META = `${String(ROLE_COUNT).padStart(2, "0")} ${
+  ROLE_COUNT === 1 ? "ROLE" : "ROLES"
+} · ${String(EDU_COUNT).padStart(2, "0")} ${
+  EDU_COUNT === 1 ? "DEGREE" : "DEGREES"
+}`;
 
 interface LedgerMilestoneItemProps {
   entry: LedgerEntry;
@@ -292,7 +305,7 @@ export default function CareerLedger() {
             index="02"
             label="CAREER LEDGER"
             sectionRef={sectionRef}
-            meta="03 ROLES · 01 DEGREE"
+            meta={LEDGER_META}
             description="Verified production timelines and computer science foundations without inflated titles."
             footer={
               <a

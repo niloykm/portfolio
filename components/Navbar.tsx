@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import {
   AnimatePresence,
   motion,
@@ -36,7 +36,11 @@ const NAV_ITEMS: NavItem[] = [
 
 const TRACKED_SECTION_IDS = ["work", "about", "services", "contact"] as const;
 
-export default function Navbar() {
+export interface NavbarProps {
+  onOpenCommandPalette?: () => void;
+}
+
+export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
   const [activeSection, setActiveSection] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [curtainSettled, setCurtainSettled] = useState(false);
@@ -308,27 +312,38 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        {/* Right Telemetry, Theme Toggle & Resume Action */}
-        <div className="flex items-center h-full gap-2.5 md:gap-6 shrink-0">
+        {/* Right Telemetry, Search (Cmd+K), Theme Toggle & Contact Action */}
+        <div className="flex items-center h-full gap-2 md:gap-3 shrink-0">
           <div
-            className="hidden sm:flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums"
+            className="hidden xl:flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums mr-2"
             aria-label="Dhaka local time"
           >
             <span className="text-[var(--ink-secondary)]">DHAKA</span>
             <span aria-hidden="true">·</span>
             <span>{mounted && timeString ? timeString : "--:--:-- --"}</span>
-            <span className="hidden xl:inline">GMT+6</span>
+            <span>GMT+6</span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-command-trigger="true"
+              onClick={() => onOpenCommandPalette?.()}
+              aria-label="Search projects and commands (Cmd+K)"
+              className="inline-flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] md:h-9 px-3 rounded-lg btn-optical font-mono text-[12px] tracking-normal whitespace-nowrap"
+            >
+              <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <kbd className="hidden sm:inline font-mono text-[11px] tracking-[0.04em] text-[var(--ink-muted)]">
+                ⌘ K
+              </kbd>
+            </button>
             <ThemeToggle variant="navbar" />
             <a
-              href="/niloy.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg btn-optical font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap"
+              href="#contact"
+              onClick={(e) => handleAnchorClick(e, "#contact", "contact")}
+              className="group hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg btn-primary-optical font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap"
             >
-              <span>RESUME PDF</span>
+              <span>Get in Touch</span>
               <ArrowUpRight
                 className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-[3px]"
                 strokeWidth={1.5}
@@ -445,6 +460,20 @@ export default function Navbar() {
                   <span>
                     {mounted && timeString ? timeString : "--:--:-- --"}
                   </span>
+                </li>
+                <li className="min-h-[48px] py-2 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                  <span>SEARCH</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenCommandPalette?.();
+                    }}
+                    className="min-h-[40px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em]"
+                  >
+                    <Search className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Quick Jump</span>
+                  </button>
                 </li>
                 <li className="min-h-[48px] py-2 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                   <span>THEME</span>

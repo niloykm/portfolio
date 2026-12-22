@@ -17,11 +17,11 @@ fonts:
   mono: "JetBrains Mono"
 colors:
   dark:
-    canvas: "oklch(0.145 0.008 258)"
-    raised: "oklch(0.185 0.010 258)"
-    elevated: "oklch(0.228 0.012 258)"
-    borderHairline: "oklch(0.305 0.012 258)"
-    borderInput: "oklch(0.46 0.014 258)"
+    canvas: "oklch(0.135 0.009 258)"
+    raised: "oklch(0.182 0.011 258)"
+    elevated: "oklch(0.232 0.013 258)"
+    borderHairline: "oklch(0.315 0.012 258)"
+    borderInput: "oklch(0.48 0.014 258)"
     borderStrong: "oklch(0.88 0.006 250)"
     inkPrimary: "oklch(0.96 0.004 250)"
     inkSecondary: "oklch(0.82 0.008 250)"
@@ -61,11 +61,11 @@ colors:
 All colors use CSS custom properties in OKLCH across Dark Obsidian (default) and Editorial Light themes, mapped into Tailwind CSS v3 (`tailwind.config.mjs`).
 
 ### 3-Tier Dark Obsidian Surface Ladder (Default)
-- **`--bg-canvas` (`--bg-paper`):** `oklch(0.145 0.008 258)` — primary page stage.
-- **`--bg-raised` (`--bg-surface`):** `oklch(0.185 0.010 258)` — project showcase plates, career milestone cards, input fields, teardown drawer.
-- **`--bg-elevated` (`--bg-subtle`):** `oklch(0.228 0.012 258)` — project logo containers, stack chips, active nav/filter highlights.
+- **`--bg-canvas` (`--bg-paper`):** `oklch(0.135 0.009 258)` — primary page stage.
+- **`--bg-raised` (`--bg-surface`):** `oklch(0.182 0.011 258)` — project showcase plates, career milestone cards, input fields, teardown drawer, command palette.
+- **`--bg-elevated` (`--bg-subtle`):** `oklch(0.232 0.013 258)` — project logo containers, stack chips, active nav/filter highlights.
 - **Primary Brand Accent (`--nil-primary` / `--accent`):** Bengal Nil `oklch(0.67 0.145 254)`, hover `oklch(0.75 0.135 254)`, derived directly from the `NILOY` monogram.
-- **Contrast Guarantee:** Primary ink (`oklch(0.96)`) > 15:1, secondary ink (`oklch(0.82)`) > 10:1, muted metadata (`oklch(0.71)`) > 5.5:1 across all three tiers. Input borders (`oklch(0.46)`) >= 3:1 against `--bg-raised`.
+- **Contrast Guarantee:** Primary ink (`oklch(0.96)`) > 15:1, secondary ink (`oklch(0.82)`) > 10:1, muted metadata (`oklch(0.71)`) > 5.5:1 across all three tiers. Input borders (`oklch(0.48)`) >= 3:1 against `--bg-raised`.
 
 ### Light Theme Parity
 - **`--bg-canvas` (`--bg-paper`):** `oklch(0.972 0.005 85)`
