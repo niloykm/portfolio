@@ -12,7 +12,7 @@
     "portfolio": "https://niloykm.vercel.app/",
     "portfolioLabel": "niloykm.vercel.app"
   },
-  "summary": "Full-Stack Software Engineer experienced in shipping production web applications with TypeScript, React.js, Next.js App Router, Node.js, NestJS, Express.js, PostgreSQL, MongoDB, and Docker. Proven track record architecting multi-tenant LMS, clinical, and enterprise platforms with JWT/RBAC security, Core Web Vitals optimization (cutting LCP from 3.2s to 1.5s), and 30% database query latency reductions.",
+  "summary": "Software engineer specializing in production web applications with TypeScript, React.js, Next.js App Router, Node.js, NestJS, Express.js, PostgreSQL, MongoDB, and Docker. Proven track record architecting multi-tenant LMS, travel, and enterprise platforms with JWT/RBAC security, Core Web Vitals optimization (cutting LCP from 3.2s to 1.5s), and 30% database query latency reductions.",
   "technicalSkills": [
     {
       "category": "Languages",
@@ -70,42 +70,18 @@
     }
   ],
   "projectSlugs": [
-    "newcare",
-    "inventory",
     "ndemy",
-    "handson",
+    "inventory",
     "synapflow"
   ],
   "acknowledgedFeaturedSlugs": [
     "scholarpass",
     "tripbooking",
+    "scholarpass-org",
+    "newcare",
     "nexusops"
   ],
   "projectHighlights": {
-    "newcare": {
-      "stack": [
-        "Next.js",
-        "TypeScript",
-        "NestJS",
-        "MongoDB",
-        "JWT RBAC"
-      ],
-      "bullets": [
-        "Clinical Scheduling & Concurrency: Engineered a three-tier JWT RBAC home-care portal (Patient, Clinician, Admin) with atomic MongoDB $addToSet slot locking preventing double-bookings and a live Care Cost Estimator."
-      ]
-    },
-    "inventory": {
-      "stack": [
-        "Next.js 15",
-        "React 19",
-        "Express.js",
-        "MongoDB",
-        "Recharts"
-      ],
-      "bullets": [
-        "Enterprise Stock Ledger: Built a multi-warehouse ERP command center with atomic decrement locks preventing negative-stock race conditions, inter-warehouse transfers, PO replenishment, and an immutable audit stream."
-      ]
-    },
     "ndemy": {
       "stack": [
         "Next.js",
@@ -116,19 +92,22 @@
         "Stripe"
       ],
       "bullets": [
-        "Relational LMS & Payments: Built four-role JWT RBAC portals with PostgreSQL per-lesson completion tracking, batched TypeORM IN-clause loaders eliminating N+1 queries, and server-verified Stripe webhook enrollment."
+        "Relational LMS & Auth: Built 4-role JWT RBAC portals (Student, Instructor, Parent, Admin) in Next.js and NestJS with PostgreSQL per-lesson completion tracking and automated course progress rollups.",
+        "Query & Payment Integrity: Eliminated per-course N+1 lookups via batched TypeORM IN-clause loaders for lessons and ratings, paired with server-derived Stripe Checkout pricing and verified webhook enrollment."
       ]
     },
-    "handson": {
+    "inventory": {
       "stack": [
-        "Next.js",
-        "TypeScript",
-        "Node.js",
+        "Next.js 15",
+        "React 19",
         "Express.js",
-        "Prisma"
+        "MongoDB",
+        "Radix UI",
+        "Recharts"
       ],
       "bullets": [
-        "Transactional Civic Platform: Implemented Prisma transactional seat-capacity reservations, anti-self-approval RBAC hour verification with JWT/Google OAuth, and Leaflet map-based local event discovery."
+        "Concurrency-Safe ERP Ledger: Engineered a multi-warehouse operations command center with atomic MongoDB decrement locks preventing negative-stock race conditions across simultaneous order dispatches.",
+        "Supply Chain & Audit Telemetry: Built SKU catalog tracking, inter-warehouse transfers, PO replenishment, and an immutable stock-movement audit stream with Recharts operational analytics."
       ]
     },
     "synapflow": {
@@ -137,10 +116,12 @@
         "TypeScript",
         "React Flow",
         "Zustand",
-        "NestJS"
+        "NestJS",
+        "PostgreSQL"
       ],
       "bullets": [
-        "DAG Workflow Engine: Built a visual pipeline composer implementing Kahn's algorithm with an index-pointer queue in O(V + E) for topological execution ordering, cycle rejection, and step-level trace playback."
+        "DAG Execution Engine: Implemented Kahn's algorithm with an index-pointer queue in O(V + E) time for deterministic topological execution ordering and pre-execution cycle rejection.",
+        "Visual Pipeline Studio: Built an interactive React Flow and Zustand node-graph editor featuring a webhook trigger simulator, step-level waterfall trace telemetry, and JWT-protected workflow APIs."
       ]
     }
   },

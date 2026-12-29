@@ -13,6 +13,7 @@
 3. **Private Project Exclusion:** Never include personal or private projects (such as `tithyniloy`) in showcase data, API responses, command palettes, or terminal outputs.
 4. **Honest Career Ledger:** Keep role titles, organizations, and technologies strictly aligned across Hero, Experience Timeline, Skills, Interactive CLI, and Footer (do not re-introduce removed affiliations like `Gen Stella IT` or `n8n`).
 5. **Strict TypeScript & Modular Architecture:** Maintain clean, modular React components, strong prop/data types, and zero build/lint/runtime errors.
+6. **Selective Resume Sync & Brainstorm Gate:** Whenever portfolio projects, experience, or skills are updated (`data/projects.ts`, `data/portfolio-data.json`, `components/ledger/CareerLedger.tsx`, or `components/capabilities/CapabilitiesMatrix.tsx`), automatically run the Brainstorm Gate in `.agent/workflows/sync-resume.md` before finishing the task. Never auto-dump portfolio changes into `data/resume-data.json` without passing the gate and getting explicit approval for `ADD`/`REPLACE` verdicts.
 
 ## UI/UX & Anti-Slop Standards
 - Follow `DESIGN.md` strictly for all colors, typography, spacing, and radii.

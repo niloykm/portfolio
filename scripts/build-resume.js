@@ -212,15 +212,15 @@ function buildResumeHtml(resumeData, projects) {
   <style>
     @page {
       size: letter;
-      margin: 0.4in 0.46in;
+      margin: 0.46in 0.48in;
     }
     * {
       box-sizing: border-box;
     }
     body {
-      font-family: 'Open Sans', 'Carlito', 'Liberation Sans', Arial, Helvetica, sans-serif;
-      font-size: 9pt;
-      line-height: 1.23;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Open Sans', 'Carlito', 'Liberation Sans', Arial, sans-serif;
+      font-size: 8.8pt;
+      line-height: 1.28;
       color: #111827;
       background: #ffffff;
       margin: 0;
@@ -230,33 +230,26 @@ function buildResumeHtml(resumeData, projects) {
       font-variant-numeric: tabular-nums;
     }
     header {
-      margin: 0 0 4.5pt 0;
-    }
-    .name-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12pt;
-      margin: 0 0 1.5pt 0;
+      margin: 0 0 6pt 0;
     }
     h1 {
-      font-size: 16pt;
+      font-size: 17pt;
       font-weight: 700;
-      margin: 0;
-      color: #09090B;
+      margin: 0 0 1.5pt 0;
+      color: #1E3A5F;
       letter-spacing: -0.02em;
-      line-height: 1.08;
+      line-height: 1.1;
     }
     .role-subtitle {
       font-size: 9.5pt;
       font-weight: 600;
-      color: #374151;
-      margin: 0;
-      white-space: nowrap;
+      color: #111827;
+      margin: 0 0 3pt 0;
+      line-height: 1.2;
     }
     .contact-line {
-      font-size: 8.6pt;
-      line-height: 1.26;
+      font-size: 8.4pt;
+      line-height: 1.3;
       color: #374151;
       margin: 0;
     }
@@ -265,33 +258,39 @@ function buildResumeHtml(resumeData, projects) {
       text-decoration: none;
     }
     h2 {
-      font-size: 9.2pt;
+      font-size: 9pt;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #09090B;
-      border-bottom: 0.9pt solid #1F2937;
-      padding-bottom: 1.2pt;
-      margin: 5pt 0 2.5pt 0;
+      letter-spacing: 0.08em;
+      color: #1E3A5F;
+      border-bottom: 1px solid #1E3A5F;
+      padding-bottom: 2pt;
+      margin: 8.5pt 0 3.5pt 0;
       break-after: avoid;
       page-break-after: avoid;
+    }
+    header + h2 {
+      margin-top: 4pt;
     }
     p {
       margin: 0 0 2pt 0;
     }
     .summary-text {
-      color: #1F2937;
-      margin: 0 0 1.5pt 0;
+      color: #111827;
+      margin: 0 0 2pt 0;
     }
     .skill-line {
-      margin: 0 0 1.4pt 0;
-      color: #1F2937;
+      margin: 0 0 1.8pt 0;
+      color: #111827;
+    }
+    .skill-line:last-of-type {
+      margin-bottom: 0;
     }
     .skill-line strong {
-      color: #09090B;
+      color: #111827;
     }
     .entry {
-      margin: 0 0 3.2pt 0;
+      margin: 0 0 4.5pt 0;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -303,17 +302,17 @@ function buildResumeHtml(resumeData, projects) {
       justify-content: space-between;
       align-items: baseline;
       gap: 10pt;
-      margin: 0 0 1pt 0;
+      margin: 0 0 1.5pt 0;
     }
     .entry-title {
       margin: 0;
       color: #111827;
     }
     .entry-title strong {
-      color: #09090B;
+      color: #111827;
     }
     .entry-title a {
-      color: #1F2937;
+      color: #374151;
       text-decoration: none;
     }
     .entry-meta {
@@ -321,7 +320,7 @@ function buildResumeHtml(resumeData, projects) {
       font-weight: 400;
     }
     .entry-right {
-      font-size: 8.4pt;
+      font-size: 8.2pt;
       color: #374151;
       white-space: nowrap;
       flex-shrink: 0;
@@ -330,28 +329,26 @@ function buildResumeHtml(resumeData, projects) {
       color: #4B5563;
     }
     ul {
-      margin: 0 0 0 12.5pt;
+      margin: 0 0 0 12pt;
       padding: 0;
     }
     li {
-      margin: 0 0 1pt 0;
-      color: #1F2937;
+      margin: 0 0 1.5pt 0;
+      color: #111827;
     }
     li:last-child {
       margin-bottom: 0;
     }
     li strong {
-      color: #09090B;
+      color: #111827;
     }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <div class="name-row">
-        <h1>${escapeHtml(contact.name)}</h1>
-        <p class="role-subtitle">${escapeHtml(contact.title)}</p>
-      </div>
+      <h1>${escapeHtml(contact.name)}</h1>
+      <p class="role-subtitle">${escapeHtml(contact.title)}</p>
       <p class="contact-line">${escapeHtml(contact.location)} · ${escapeHtml(contact.phone)} · <a href="mailto:${escapeHtml(contact.email)}">${escapeHtml(contact.email)}</a></p>
       <p class="contact-line"><a href="${escapeHtml(contact.portfolio)}">${escapeHtml(contact.portfolioLabel)}</a> · <a href="${escapeHtml(contact.github)}">${escapeHtml(contact.githubLabel)}</a> · <a href="${escapeHtml(contact.linkedin)}">${escapeHtml(contact.linkedinLabel)}</a></p>
     </header>
@@ -425,10 +422,10 @@ async function generatePdf(html) {
       displayHeaderFooter: false,
       printBackground: false,
       margin: {
-        top: '0.4in',
-        right: '0.46in',
-        bottom: '0.4in',
-        left: '0.46in',
+        top: '0.46in',
+        right: '0.48in',
+        bottom: '0.46in',
+        left: '0.48in',
       },
     });
     fs.mkdirSync(RESUME_DIR, { recursive: true });
@@ -447,13 +444,14 @@ async function generatePdf(html) {
 function generateDocx(resumeData, projects) {
   const { contact, summary, technicalSkills, workExperience, education } = resumeData;
   const paragraphs = [
-    { text: `${contact.name} — ${contact.title}`, style: 'name' },
+    { text: contact.name, style: 'name' },
+    { text: contact.title, style: 'role' },
     {
-      text: `${contact.location} | ${contact.phone} | ${contact.email}`,
+      text: `${contact.location} · ${contact.phone} · ${contact.email}`,
       style: 'contact',
     },
     {
-      text: `${contact.portfolioLabel} | ${contact.githubLabel} | ${contact.linkedinLabel}`,
+      text: `${contact.portfolioLabel} · ${contact.githubLabel} · ${contact.linkedinLabel}`,
       style: 'contact',
     },
     { text: 'SUMMARY', style: 'heading' },
@@ -505,21 +503,23 @@ def p_xml(item):
     t = sax.escape(item["text"])
     st = item["style"]
     if st == "name":
-        return f'<w:p><w:pPr><w:spacing w:after="40"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:b/><w:sz w:val="32"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
+        return f'<w:p><w:pPr><w:spacing w:after="20"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:b/><w:color w:val="1E3A5F"/><w:sz w:val="34"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
+    if st == "role":
+        return f'<w:p><w:pPr><w:spacing w:after="50"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:b/><w:color w:val="111827"/><w:sz w:val="19"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
     if st == "contact":
-        return f'<w:p><w:pPr><w:spacing w:after="40"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="18"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
+        return f'<w:p><w:pPr><w:spacing w:after="30"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:color w:val="374151"/><w:sz w:val="17"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
     if st == "heading":
-        return f'<w:p><w:pPr><w:spacing w:before="130" w:after="50"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="1F2937"/></w:pBdr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:b/><w:sz w:val="20"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
+        return f'<w:p><w:pPr><w:spacing w:before="150" w:after="55"/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="2" w:color="1E3A5F"/></w:pBdr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:b/><w:color w:val="1E3A5F"/><w:sz w:val="18"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
     if st == "subheading":
-        return f'<w:p><w:pPr><w:spacing w:before="70" w:after="20"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:b/><w:sz w:val="19"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
+        return f'<w:p><w:pPr><w:spacing w:before="80" w:after="25"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:b/><w:color w:val="111827"/><w:sz w:val="18"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
     if st == "bullet":
-        return f'<w:p><w:pPr><w:ind w:left="260"/><w:spacing w:after="25"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="18"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
-    return f'<w:p><w:pPr><w:spacing w:after="45"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="18"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
+        return f'<w:p><w:pPr><w:ind w:left="240"/><w:spacing w:after="25"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:color w:val="111827"/><w:sz w:val="17"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
+    return f'<w:p><w:pPr><w:spacing w:after="45"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:color w:val="111827"/><w:sz w:val="17"/></w:rPr><w:t>{t}</w:t></w:r></w:p>'
 
 body = "".join(p_xml(i) for i in items)
 doc_xml = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body>{body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="640" w:right="720" w:bottom="640" w:left="720"/></w:sectPr></w:body>
+  <w:body>{body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="662" w:right="691" w:bottom="662" w:left="691"/></w:sectPr></w:body>
 </w:document>'''
 
 content_types = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

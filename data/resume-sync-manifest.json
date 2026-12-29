@@ -1,27 +1,27 @@
 {
   "schemaVersion": 1,
-  "sourceHash": "0b75034b0850474012fb05ed07bd46c221c959f55eff9578878946204532ea7f",
-  "pdfSha256": "079927544fdb0dbebb1d45b728e14b815d2d42134b200a243ce2317cbe38851d",
+  "sourceHash": "5b84b8de95bf3028c6e2e1da156f41b45c9b6dcc88db12f1bd06881ea1475aca",
+  "pdfSha256": "019a0b81ea0f922dc28b3cba33d0643a43359e2155ce9b5b164f8ca7b1dde599",
   "projectSlugs": [
-    "newcare",
-    "inventory",
     "ndemy",
-    "handson",
+    "inventory",
     "synapflow"
   ],
   "acknowledgedFeaturedSlugs": [
     "scholarpass",
     "tripbooking",
+    "scholarpass-org",
+    "newcare",
     "nexusops"
   ],
   "portfolioSlugs": [
     "scholarpass",
     "tripbooking",
+    "scholarpass-org",
     "newcare",
     "inventory",
     "nexusops",
     "synapflow",
-    "scholarpass-org",
     "jobcraft-ats",
     "rolecraft-ats",
     "ndemy",
@@ -35,5 +35,5 @@
     "blog-next",
     "nflix"
   ],
-  "builtAt": "2026-12-29T16:14:29.472Z"
+  "builtAt": "2026-12-29T17:03:19.220Z"
 }
