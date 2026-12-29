@@ -257,20 +257,45 @@ test.describe("Niloy Portfolio — Ground-Truth Audit Suite", () => {
     // Mutually exclusive category tabs: sum of non-All counts === All === TOTAL_PROJECTS
     const tabs = page.locator('#work [role="tablist"] [role="tab"]');
     const tabCount = await tabs.count();
-    expect(tabCount).toBe(5);
+    expect(tabCount).toBe(4);
+
+    // Exact taxonomy & counts
+    const expectedCategories = {
+      All: TOTAL_PROJECTS,
+      "Production & Client Work": 3,
+      "SaaS, Apps & Tools": 9,
+      "Web Platforms & Commerce": 7,
+    };
 
     let nonAllSum = 0;
     for (let i = 0; i < tabCount; i++) {
       const tab = tabs.nth(i);
       const cat = await tab.getAttribute("data-category-tab");
       const badgeCount = Number(await tab.getAttribute("data-category-count"));
-      if (cat === "All") {
-        expect(badgeCount).toBe(TOTAL_PROJECTS);
-      } else {
+      expect(badgeCount).toBe(expectedCategories[cat]);
+      if (cat !== "All") {
         nonAllSum += badgeCount;
       }
     }
     expect(nonAllSum).toBe(TOTAL_PROJECTS);
+
+    // Default "All" view orders the 3 Production & Client Work items first
+    const firstThreeFeaturedIds = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#work [data-featured-plate]"))
+        .slice(0, 3)
+        .map((el) => el.getAttribute("data-featured-plate"))
+    );
+    expect(firstThreeFeaturedIds).toEqual([
+      "scholarpass",
+      "tripbooking",
+      "scholarpass-org",
+    ]);
+
+    // Every visible featured plate renders an engagementType badge
+    const featuredBadges = await page
+      .locator("#work [data-featured-plate] [data-engagement-badge]")
+      .count();
+    expect(featuredBadges).toBe(FEATURED_COUNT);
 
     // Click EVERY non-All category tab and verify rendered count + contiguous 01..N indices
     for (let i = 1; i < tabCount; i++) {

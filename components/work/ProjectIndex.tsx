@@ -65,6 +65,7 @@ function matchesDirectSearch(project: Project, query: string): boolean {
     project.title,
     project.category,
     project.filterCategory,
+    project.engagementType,
     project.tagline,
     project.description,
     ...(project.techStack || []),
@@ -77,6 +78,39 @@ function matchesDirectSearch(project: Project, query: string): boolean {
 
 function formatIndex(num: number): string {
   return String(num).padStart(2, "0");
+}
+
+function EngagementBadge({
+  engagementType,
+  compact = false,
+}: {
+  engagementType?: Project["engagementType"];
+  compact?: boolean;
+}) {
+  if (!engagementType) return null;
+  const isPaidEngagement = engagementType !== "Independent Build";
+
+  return (
+    <span
+      data-engagement-badge={engagementType}
+      data-engagement-paid={isPaidEngagement ? "true" : "false"}
+      className={`inline-flex items-center gap-1.5 rounded-md border font-mono uppercase tracking-[0.06em] whitespace-nowrap ${
+        compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"
+      } ${
+        isPaidEngagement
+          ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)] font-medium"
+          : "bg-[var(--bg-elevated)] border-[var(--border-hairline)] text-[var(--ink-secondary)]"
+      }`}
+    >
+      {isPaidEngagement && (
+        <span
+          className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0"
+          aria-hidden="true"
+        />
+      )}
+      <span>{engagementType}</span>
+    </span>
+  );
 }
 
 interface FeaturedProjectPlateProps {
@@ -218,6 +252,10 @@ function FeaturedProjectPlate({
                 />
                 LIVE
               </span>
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <EngagementBadge engagementType={project.engagementType} />
             </div>
 
             <p className="mt-3 text-[0.9375rem] leading-[1.55] text-[var(--ink-secondary)] max-w-[54ch]">
@@ -969,112 +1007,122 @@ export default function ProjectIndex({
                                       </div>
 
                                       <div className="p-3.5 sm:p-4 flex flex-col gap-3">
-                                        <div className="flex items-start justify-between gap-3">
-                                          <div className="flex items-center gap-2.5 min-w-0">
-                                            <ProjectLogoBadge
-                                              projectId={project.id}
-                                              size="sm"
-                                              active={isActive}
-                                            />
-                                            <div className="min-w-0">
-                                              <h3 className="font-display font-semibold text-[1.05rem] leading-tight text-[var(--ink-primary)] truncate">
-                                                {project.title}
-                                              </h3>
-                                              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] truncate">
-                                                <span
-                                                  data-project-row-index={
-                                                    project.id
-                                                  }
-                                                  className="text-[var(--accent)] tabular-nums"
+                                        <div>
+                                          <div className="flex items-start justify-between gap-3">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                              <ProjectLogoBadge
+                                                projectId={project.id}
+                                                size="sm"
+                                                active={isActive}
+                                              />
+                                              <div className="min-w-0">
+                                                <h3 className="font-display font-semibold text-[1.05rem] leading-tight text-[var(--ink-primary)] truncate">
+                                                  {project.title}
+                                                </h3>
+                                                <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] truncate">
+                                                  <span
+                                                    data-project-row-index={
+                                                      project.id
+                                                    }
+                                                    className="text-[var(--accent)] tabular-nums"
+                                                  >
+                                                    {rowIndex}
+                                                  </span>{" "}
+                                                  · {project.category}
+                                                </p>
+                                              </div>
+                                            </div>
+
+                                            <div className="hidden xl:flex items-center gap-2 shrink-0">
+                                              <motion.a
+                                                href={project.liveUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label={`Open live deployment for ${project.title}`}
+                                                onPointerDown={(e) =>
+                                                  e.stopPropagation()
+                                                }
+                                                variants={PRESS_VARIANTS}
+                                                initial="rest"
+                                                animate="rest"
+                                                whileHover={
+                                                  reduceMotion
+                                                    ? undefined
+                                                    : "hover"
+                                                }
+                                                whileTap={
+                                                  reduceMotion ? undefined : "tap"
+                                                }
+                                                transition={
+                                                  reduceMotion
+                                                    ? { duration: 0 }
+                                                    : SPRING_TACTILE
+                                                }
+                                                className="min-h-[36px] px-3 py-1.5 rounded-lg btn-primary-optical inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                                              >
+                                                <span>Live</span>
+                                                <motion.span
+                                                  variants={ARROW_NUDGE_X_SM}
+                                                  className="inline-flex shrink-0 will-change-transform"
+                                                  aria-hidden="true"
                                                 >
-                                                  {rowIndex}
-                                                </span>{" "}
-                                                · {project.category}
-                                              </p>
+                                                  <ArrowUpRight
+                                                    className="w-3.5 h-3.5"
+                                                    strokeWidth={1.5}
+                                                  />
+                                                </motion.span>
+                                              </motion.a>
+                                              <motion.button
+                                                type="button"
+                                                onPointerDown={(e) =>
+                                                  e.stopPropagation()
+                                                }
+                                                onClick={(e) =>
+                                                  handleOpenTeardown(
+                                                    project,
+                                                    e.currentTarget
+                                                  )
+                                                }
+                                                aria-label={`Open technical teardown for ${project.title}`}
+                                                variants={PRESS_VARIANTS}
+                                                initial="rest"
+                                                animate="rest"
+                                                whileHover={
+                                                  reduceMotion
+                                                    ? undefined
+                                                    : "hover"
+                                                }
+                                                whileTap={
+                                                  reduceMotion ? undefined : "tap"
+                                                }
+                                                transition={
+                                                  reduceMotion
+                                                    ? { duration: 0 }
+                                                    : SPRING_TACTILE
+                                                }
+                                                className="min-h-[36px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                                              >
+                                                <span>Teardown</span>
+                                                <motion.span
+                                                  variants={ICON_ROTATE_90}
+                                                  className="inline-flex shrink-0 will-change-transform"
+                                                  aria-hidden="true"
+                                                >
+                                                  <Plus
+                                                    className="w-3.5 h-3.5"
+                                                    strokeWidth={1.5}
+                                                  />
+                                                </motion.span>
+                                              </motion.button>
                                             </div>
                                           </div>
-
-                                          <div className="hidden xl:flex items-center gap-2 shrink-0">
-                                            <motion.a
-                                              href={project.liveUrl}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              aria-label={`Open live deployment for ${project.title}`}
-                                              onPointerDown={(e) =>
-                                                e.stopPropagation()
+                                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                                            <EngagementBadge
+                                              engagementType={
+                                                project.engagementType
                                               }
-                                              variants={PRESS_VARIANTS}
-                                              initial="rest"
-                                              animate="rest"
-                                              whileHover={
-                                                reduceMotion
-                                                  ? undefined
-                                                  : "hover"
-                                              }
-                                              whileTap={
-                                                reduceMotion ? undefined : "tap"
-                                              }
-                                              transition={
-                                                reduceMotion
-                                                  ? { duration: 0 }
-                                                  : SPRING_TACTILE
-                                              }
-                                              className="min-h-[36px] px-3 py-1.5 rounded-lg btn-primary-optical inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
-                                            >
-                                              <span>Live</span>
-                                              <motion.span
-                                                variants={ARROW_NUDGE_X_SM}
-                                                className="inline-flex shrink-0 will-change-transform"
-                                                aria-hidden="true"
-                                              >
-                                                <ArrowUpRight
-                                                  className="w-3.5 h-3.5"
-                                                  strokeWidth={1.5}
-                                                />
-                                              </motion.span>
-                                            </motion.a>
-                                            <motion.button
-                                              type="button"
-                                              onPointerDown={(e) =>
-                                                e.stopPropagation()
-                                              }
-                                              onClick={(e) =>
-                                                handleOpenTeardown(
-                                                  project,
-                                                  e.currentTarget
-                                                )
-                                              }
-                                              aria-label={`Open technical teardown for ${project.title}`}
-                                              variants={PRESS_VARIANTS}
-                                              initial="rest"
-                                              animate="rest"
-                                              whileHover={
-                                                reduceMotion
-                                                  ? undefined
-                                                  : "hover"
-                                              }
-                                              whileTap={
-                                                reduceMotion ? undefined : "tap"
-                                              }
-                                              transition={
-                                                reduceMotion
-                                                  ? { duration: 0 }
-                                                  : SPRING_TACTILE
-                                              }
-                                              className="min-h-[36px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
-                                            >
-                                              <span>Teardown</span>
-                                              <motion.span
-                                                variants={ICON_ROTATE_90}
-                                                className="inline-flex shrink-0 will-change-transform"
-                                                aria-hidden="true"
-                                              >
-                                                <Plus
-                                                  className="w-3.5 h-3.5"
-                                                  strokeWidth={1.5}
-                                                />
-                                              </motion.span>
-                                            </motion.button>
+                                              compact
+                                            />
                                           </div>
                                         </div>
 
@@ -1172,7 +1220,7 @@ export default function ProjectIndex({
                                   className="hidden xl:block xl:col-span-5 xl:sticky xl:top-24 self-start"
                                 >
                                   <div className="rounded-xl bg-[var(--bg-raised)] optical-frame p-3">
-                                    <div className="flex items-center justify-between gap-3 px-1 pb-2.5">
+                                    <div className="flex items-center justify-between gap-3 px-1 pb-1.5">
                                       <div className="flex items-center gap-2.5 min-w-0">
                                         <ProjectLogoBadge
                                           projectId={activeArchiveProject.id}
@@ -1189,6 +1237,14 @@ export default function ProjectIndex({
                                         ) || formatIndex(archiveStartNum)}{" "}
                                         / {formatIndex(matchingCount)}
                                       </span>
+                                    </div>
+                                    <div className="px-1 pb-2.5">
+                                      <EngagementBadge
+                                        engagementType={
+                                          activeArchiveProject.engagementType
+                                        }
+                                        compact
+                                      />
                                     </div>
 
                                     <div className="relative w-full aspect-[16/10] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">

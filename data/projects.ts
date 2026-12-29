@@ -1,11 +1,16 @@
 export type FilterCategory =
   | 'All'
-  | 'Systems & DevOps'
-  | 'Enterprise & Operations'
-  | 'EdTech & Health'
-  | 'Consumer & Utilities';
+  | 'Production & Client Work'
+  | 'SaaS, Apps & Tools'
+  | 'Web Platforms & Commerce';
 
 export type ProjectDomainCategory = Exclude<FilterCategory, 'All'>;
+
+export type EngagementType =
+  | 'Full-Time · Full-Stack'
+  | 'Full-Time · Frontend'
+  | 'Contract · Frontend'
+  | 'Independent Build';
 
 export interface ProjectTeardown {
   problemSolved: string;
@@ -38,6 +43,7 @@ export interface Project {
   tagline: string;
   category: string;
   filterCategory: ProjectDomainCategory;
+  engagementType: EngagementType;
   liveUrl: string;
   techStack: string[];
   architectureHighlights: string[];
@@ -59,10 +65,9 @@ export interface Project {
 
 export const filterCategories: readonly FilterCategory[] = [
   'All',
-  'EdTech & Health',
-  'Systems & DevOps',
-  'Enterprise & Operations',
-  'Consumer & Utilities',
+  'Production & Client Work',
+  'SaaS, Apps & Tools',
+  'Web Platforms & Commerce',
 ] as const;
 
 export function formatProjectStack(techStack: readonly string[]): string {
@@ -79,7 +84,8 @@ export const projects: Project[] = [
     "title": "ScholarPASS",
     "tagline": "Production Scholarship-as-a-Service platform connecting K–12 to career learners with AI-assisted matching, tutoring, and LaunchPad portals.",
     "category": "Production EdTech",
-    "filterCategory": "EdTech & Health",
+    "filterCategory": "Production & Client Work",
+    "engagementType": "Full-Time · Full-Stack",
     "liveUrl": "https://www.scholarpass.com/home",
     "url": "https://www.scholarpass.com/home",
     "techStack": [
@@ -130,7 +136,8 @@ export const projects: Project[] = [
     "title": "TripBooking.ai",
     "tagline": "Production AI-assisted travel and tour booking platform spanning hotels, flights, cruises, car rentals, and curated itineraries.",
     "category": "Production Travel SaaS",
-    "filterCategory": "Consumer & Utilities",
+    "filterCategory": "Production & Client Work",
+    "engagementType": "Contract · Frontend",
     "liveUrl": "https://www.tripbooking.ai/",
     "url": "https://www.tripbooking.ai/",
     "techStack": [
@@ -175,12 +182,64 @@ export const projects: Project[] = [
     "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
+    "id": "scholarpass-org",
+    "slug": "scholarpass-org",
+    "title": "ScholarPASS Foundation",
+    "tagline": "Education philanthropy portal connecting donors and corporate CSR partners directly with student scholarships and STEM labs.",
+    "category": "Production EdTech",
+    "filterCategory": "Production & Client Work",
+    "engagementType": "Full-Time · Frontend",
+    "liveUrl": "https://www.scholarpass.org/",
+    "url": "https://www.scholarpass.org/",
+    "techStack": [
+      "Next.js",
+      "TypeScript",
+      "React.js",
+      "Tailwind CSS",
+      "REST APIs"
+    ],
+    "architectureHighlights": [
+      "Direct-to-student funding journeys for scholarships, laptops, and STEM robotics kits",
+      "Dedicated corporate CSR and philanthropist partnership workflows with transparent campaign metrics",
+      "High-contrast editorial UI optimized for fast LCP across both desktop and emerging-market mobile connections"
+    ],
+    "highlights": [
+      "Direct-to-student funding journeys for scholarships, laptops, and STEM robotics kits",
+      "Dedicated corporate CSR and philanthropist partnership workflows with transparent campaign metrics",
+      "High-contrast editorial UI optimized for fast LCP across both desktop and emerging-market mobile connections"
+    ],
+    "image": "/projects/scholarpass-org.webp",
+    "mobileImage": "/projects/scholarpass-org-mobile.webp",
+    "imageAlt": "ScholarPASS Foundation philanthropy portal highlighting student scholarship and STEM lab funding campaigns",
+    "bgImageName": "scholarpass-org",
+    "featured": true,
+    "description": "Impact Investing & Education Philanthropy Portal",
+    "longDescription": "Philanthropic web platform enabling individual donors and corporate CSR partners to fund student scholarships, laptops, and STEM infrastructure across the USA and Global South.",
+    "teardown": {
+      "problemSolved": "Donors and corporate CSR teams needed a transparent interface to discover vetted education campaigns and fund student initiatives directly.",
+      "architecture": "Next.js and TypeScript web platform featuring structured campaign cards, impact infrastructure sections, and streamlined funding flows.",
+      "performanceChallenges": "Optimized hero imagery and campaign media pipelines for fast LCP across variable network conditions."
+    },
+    "visualIdentity": {
+      "archetype": "edtech-civic",
+      "domainLabel": "Syllabus & Civic Rhythm",
+      "surfaceTone": "Warm documentary photography overlay transitioning into clean campaign white cards",
+      "typographyRhythm": "Impact-first editorial headline scale with clear donor metric callouts",
+      "layoutGrammar": "Philanthropy campaign showcase + direct CSR partnership action split",
+      "accentDirection": "Warm amber-orange impact CTA differentiating donor flows from the core LMS",
+      "differentiationNote": "Breaks away from flat gray SaaS layouts by pairing human-centered campaign photography with high-contrast donor action blocks."
+    },
+    "lastUpdated": "2026-12-22",
+    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
+  },
+  {
     "id": "newcare",
     "slug": "newcare",
     "title": "NewCare",
     "tagline": "RN home-care portal with live Care Cost Estimator, atomic MongoDB $addToSet slot locking, and three-tier JWT RBAC.",
     "category": "Healthcare Full-Stack",
-    "filterCategory": "EdTech & Health",
+    "filterCategory": "Web Platforms & Commerce",
+    "engagementType": "Independent Build",
     "liveUrl": "https://newcare.vercel.app/",
     "url": "https://newcare.vercel.app/",
     "techStack": [
@@ -233,7 +292,8 @@ export const projects: Project[] = [
     "title": "Niloy Inventory",
     "tagline": "Next.js 15 & React 19 multi-warehouse ERP with atomic decrement locks and Recharts operational telemetry.",
     "category": "Enterprise Operations",
-    "filterCategory": "Enterprise & Operations",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://niloyinventory.vercel.app/dashboard",
     "url": "https://niloyinventory.vercel.app/dashboard",
     "techStack": [
@@ -284,7 +344,8 @@ export const projects: Project[] = [
     "title": "NexusOps",
     "tagline": "Interactive Kubernetes cluster operations simulator and in-memory RAG agent workbench with live log streaming and webhook pipelines.",
     "category": "Cloud & DevOps",
-    "filterCategory": "Systems & DevOps",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://nexusops-six.vercel.app/",
     "url": "https://nexusops-six.vercel.app/",
     "techStack": [
@@ -334,7 +395,8 @@ export const projects: Project[] = [
     "title": "SynapFlow",
     "tagline": "Visual DAG workflow composer and interactive pipeline simulator featuring O(V + E) Kahn’s algorithm topological sorting and cycle rejection.",
     "category": "Workflow Orchestration",
-    "filterCategory": "Systems & DevOps",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://synapflow-three.vercel.app/",
     "url": "https://synapflow-three.vercel.app/",
     "techStack": [
@@ -380,62 +442,13 @@ export const projects: Project[] = [
     "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
   },
   {
-    "id": "scholarpass-org",
-    "slug": "scholarpass-org",
-    "title": "ScholarPASS Foundation",
-    "tagline": "Education philanthropy portal connecting donors and corporate CSR partners directly with student scholarships and STEM labs.",
-    "category": "Production EdTech",
-    "filterCategory": "EdTech & Health",
-    "liveUrl": "https://www.scholarpass.org/",
-    "url": "https://www.scholarpass.org/",
-    "techStack": [
-      "Next.js",
-      "TypeScript",
-      "React.js",
-      "Tailwind CSS",
-      "REST APIs"
-    ],
-    "architectureHighlights": [
-      "Direct-to-student funding journeys for scholarships, laptops, and STEM robotics kits",
-      "Dedicated corporate CSR and philanthropist partnership workflows with transparent campaign metrics",
-      "High-contrast editorial UI optimized for fast LCP across both desktop and emerging-market mobile connections"
-    ],
-    "highlights": [
-      "Direct-to-student funding journeys for scholarships, laptops, and STEM robotics kits",
-      "Dedicated corporate CSR and philanthropist partnership workflows with transparent campaign metrics",
-      "High-contrast editorial UI optimized for fast LCP across both desktop and emerging-market mobile connections"
-    ],
-    "image": "/projects/scholarpass-org.webp",
-    "mobileImage": "/projects/scholarpass-org-mobile.webp",
-    "imageAlt": "ScholarPASS Foundation philanthropy portal highlighting student scholarship and STEM lab funding campaigns",
-    "bgImageName": "scholarpass-org",
-    "featured": false,
-    "description": "Impact Investing & Education Philanthropy Portal",
-    "longDescription": "Philanthropic web platform enabling individual donors and corporate CSR partners to fund student scholarships, laptops, and STEM infrastructure across the USA and Global South.",
-    "teardown": {
-      "problemSolved": "Donors and corporate CSR teams needed a transparent interface to discover vetted education campaigns and fund student initiatives directly.",
-      "architecture": "Next.js and TypeScript web platform featuring structured campaign cards, impact infrastructure sections, and streamlined funding flows.",
-      "performanceChallenges": "Optimized hero imagery and campaign media pipelines for fast LCP across variable network conditions."
-    },
-    "visualIdentity": {
-      "archetype": "edtech-civic",
-      "domainLabel": "Syllabus & Civic Rhythm",
-      "surfaceTone": "Warm documentary photography overlay transitioning into clean campaign white cards",
-      "typographyRhythm": "Impact-first editorial headline scale with clear donor metric callouts",
-      "layoutGrammar": "Philanthropy campaign showcase + direct CSR partnership action split",
-      "accentDirection": "Warm amber-orange impact CTA differentiating donor flows from the core LMS",
-      "differentiationNote": "Breaks away from flat gray SaaS layouts by pairing human-centered campaign photography with high-contrast donor action blocks."
-    },
-    "lastUpdated": "2026-12-22",
-    "updatedNote": "Verified live production capture (2026-12-22, 1280x800 WebP)"
-  },
-  {
     "id": "jobcraft-ats",
     "slug": "jobcraft-ats",
     "title": "JobCraft ATS",
     "tagline": "Full-stack job intake, Automated Job Radar, and ATS packet studio with GitHub grounding, SSRF guards, and PDF exports.",
     "category": "Enterprise & Career SaaS",
-    "filterCategory": "Enterprise & Operations",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://jobcraft-ats.vercel.app/",
     "url": "https://jobcraft-ats.vercel.app/",
     "techStack": [
@@ -486,7 +499,8 @@ export const projects: Project[] = [
     "title": "RoleCraft ATS",
     "tagline": "Grounded job-matching and ATS-aligned resume-tailoring monorepo powered by a Career Evidence Graph and public job board sync.",
     "category": "Enterprise & Career SaaS",
-    "filterCategory": "Enterprise & Operations",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://rolecraft-ats.vercel.app/",
     "url": "https://rolecraft-ats.vercel.app/",
     "techStack": [
@@ -536,7 +550,8 @@ export const projects: Project[] = [
     "title": "Ndemy",
     "tagline": "Full-stack Learning Management System built with Next.js, NestJS 10, TypeORM, and PostgreSQL featuring lesson-completion tracking and role-based portals.",
     "category": "EdTech LMS",
-    "filterCategory": "EdTech & Health",
+    "filterCategory": "Web Platforms & Commerce",
+    "engagementType": "Independent Build",
     "liveUrl": "https://ndemy-frontend.vercel.app/",
     "url": "https://ndemy-frontend.vercel.app/",
     "techStack": [
@@ -588,7 +603,8 @@ export const projects: Project[] = [
     "title": "NoBot",
     "tagline": "Interactive client-side bot-detection and browser telemetry sandbox demonstrating real-time Canvas/WebGL heuristics and simulated threat profiles.",
     "category": "Security Sandbox",
-    "filterCategory": "Systems & DevOps",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://nobot.vercel.app/",
     "url": "https://nobot.vercel.app/",
     "techStack": [
@@ -639,7 +655,8 @@ export const projects: Project[] = [
     "title": "ECWearable",
     "tagline": "Editorial e-commerce flagship for technical apparel with dual IN/CM & BDT/USD controls, HMAC-protected admin routes, and signed Cloudinary media uploads.",
     "category": "E-Commerce",
-    "filterCategory": "Enterprise & Operations",
+    "filterCategory": "Web Platforms & Commerce",
+    "engagementType": "Independent Build",
     "liveUrl": "https://ecwearable.vercel.app/",
     "url": "https://ecwearable.vercel.app/",
     "techStack": [
@@ -691,7 +708,8 @@ export const projects: Project[] = [
     "title": "HandsOn",
     "tagline": "Community volunteering and mutual aid platform with transactional Prisma seat capacity, organizer hour verification, and map-based event discovery.",
     "category": "Civic & Community",
-    "filterCategory": "EdTech & Health",
+    "filterCategory": "Web Platforms & Commerce",
+    "engagementType": "Independent Build",
     "liveUrl": "https://handsoncom.vercel.app/",
     "url": "https://handsoncom.vercel.app/",
     "techStack": [
@@ -743,7 +761,8 @@ export const projects: Project[] = [
     "title": "RailDesk BD",
     "tagline": "Bilingual (EN / বাংলা) Bangladesh Railway intercity timetable with 22 verified services, segment-accurate fare math, and route steppers.",
     "category": "Transit Utility",
-    "filterCategory": "Consumer & Utilities",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://nrl-zeta.vercel.app/",
     "url": "https://nrl-zeta.vercel.app/",
     "techStack": [
@@ -793,7 +812,8 @@ export const projects: Project[] = [
     "title": "Niloy MRT",
     "tagline": "Dhaka Metro Rail (MRT Line 6) fare calculator across all 16 operational stations with official DMTCL fares, 10% MRT/Rapid Pass discounts, and Web NFC card inspection.",
     "category": "Transit Utility",
-    "filterCategory": "Consumer & Utilities",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://niloy-mrt.vercel.app/",
     "url": "https://niloy-mrt.vercel.app/",
     "techStack": [
@@ -844,7 +864,8 @@ export const projects: Project[] = [
     "title": "NQR (Vector QR Studio)",
     "tagline": "Client-side vector & raster QR studio with Reed-Solomon error-correction tuning, batch ZIP export, and optional serverless dynamic redirect links.",
     "category": "Developer Utility",
-    "filterCategory": "Consumer & Utilities",
+    "filterCategory": "SaaS, Apps & Tools",
+    "engagementType": "Independent Build",
     "liveUrl": "https://nqr.vercel.app/",
     "url": "https://nqr.vercel.app/",
     "techStack": [
@@ -896,7 +917,8 @@ export const projects: Project[] = [
     "title": "What To Cook",
     "tagline": "Bilingual (EN / বাংলা) pantry-matching recipe engine with Fuse.js fuzzy scoring, Gemini AI Chef assistant, and guided cooking mode.",
     "category": "Consumer Web",
-    "filterCategory": "Consumer & Utilities",
+    "filterCategory": "Web Platforms & Commerce",
+    "engagementType": "Independent Build",
     "liveUrl": "https://whattocook-niloy.vercel.app/",
     "url": "https://whattocook-niloy.vercel.app/",
     "techStack": [
@@ -949,7 +971,8 @@ export const projects: Project[] = [
     "title": "Nil's Tech Blog",
     "tagline": "Full-stack editorial publishing platform with Next.js 15, cached Mongoose pooling, Vercel Blob/Cloudinary cover uploads, and HMAC admin auth.",
     "category": "Publishing Platform",
-    "filterCategory": "Consumer & Utilities",
+    "filterCategory": "Web Platforms & Commerce",
+    "engagementType": "Independent Build",
     "liveUrl": "https://blog-next-kappa-five.vercel.app/",
     "url": "https://blog-next-kappa-five.vercel.app/",
     "techStack": [
@@ -1001,7 +1024,8 @@ export const projects: Project[] = [
     "title": "Nflix",
     "tagline": "Streaming catalog interface with hardened Firebase auth routing, environment-scoped TMDB media rows, and trailer playback.",
     "category": "Media Streaming UI",
-    "filterCategory": "Consumer & Utilities",
+    "filterCategory": "Web Platforms & Commerce",
+    "engagementType": "Independent Build",
     "liveUrl": "https://nflix-ten.vercel.app/",
     "url": "https://nflix-ten.vercel.app/",
     "techStack": [
