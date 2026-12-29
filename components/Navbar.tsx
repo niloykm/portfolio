@@ -5,12 +5,19 @@ import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import {
   AnimatePresence,
   motion,
-  useReducedMotion,
   useScroll,
   useSpring,
 } from "motion/react";
 import { useDhakaTime } from "@/lib/useDhakaTime";
-import { EASE_OUT } from "@/lib/motion";
+import {
+  ARROW_NUDGE_X,
+  DURATION,
+  EASE_OUT,
+  PRESS_VARIANTS,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import PortfolioLogo from "@/components/PortfolioLogo";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -44,22 +51,16 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
   const [activeSection, setActiveSection] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [curtainSettled, setCurtainSettled] = useState(false);
-  const [hasMounted, setHasMounted] = useState(false);
   const curtainRef = useRef<HTMLElement | null>(null);
   const { mounted, timeString } = useDhakaTime();
   const { scrollTo } = useSmoothScroll();
-  const shouldReduceMotion = useReducedMotion();
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
+  const reduceMotion = useReducedMotionSafe();
   const { scrollYProgress } = useScroll();
   const smoothScaleX = useSpring(scrollYProgress, {
     stiffness: 260,
     damping: 34,
     restDelta: 0.001,
   });
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
 
   useEffect(() => {
     const visibleEntries = new Map<string, IntersectionObserverEntry>();
@@ -224,7 +225,7 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
 
     if (href === "#top") {
       setActiveSection("");
-      scrollTo(0, { immediate: Boolean(shouldReduceMotion) });
+      scrollTo(0, { immediate: reduceMotion });
       return;
     }
 
@@ -233,7 +234,7 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
     }
 
     scrollTo(href, {
-      immediate: Boolean(shouldReduceMotion),
+      immediate: reduceMotion,
     });
   };
 
@@ -249,13 +250,16 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
 
       <div className="max-w-[1440px] mx-auto h-full px-5 md:px-10 lg:px-14 flex items-center justify-between gap-4">
         {/* Wordmark */}
-        <a
+        <motion.a
           href="#top"
           onClick={(e) => handleAnchorClick(e, "#top")}
-          className="min-h-[44px] hover:opacity-85 transition-opacity duration-200 inline-flex items-center shrink-0"
+          whileHover={reduceMotion ? undefined : { opacity: 0.85 }}
+          whileTap={reduceMotion ? undefined : { scale: TAP_SCALE.default }}
+          transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+          className="min-h-[44px] inline-flex items-center shrink-0 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
         >
           <PortfolioLogo size={24} showWordmark />
-        </a>
+        </motion.a>
 
         {/* Primary Index Navigation (Desktop) */}
         <nav
@@ -270,13 +274,17 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
                   key={item.href}
                   className="h-full border-r border-[var(--border-hairline)]"
                 >
-                  <a
+                  <motion.a
                     href={item.href}
                     onClick={(e) =>
                       handleAnchorClick(e, item.href, item.sectionId)
                     }
+                    whileTap={
+                      reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                    }
+                    transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative h-full px-4 inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-200 ${
+                    className={`relative h-full px-4 inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] will-change-transform ${
                       isActive
                         ? "bg-[var(--bg-subtle)] text-[var(--ink-primary)]"
                         : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -299,13 +307,13 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
                         aria-hidden="true"
                         className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--accent)]"
                         transition={
-                          shouldReduceMotion
+                          reduceMotion
                             ? { duration: 0 }
-                            : { duration: 0.32, ease: EASE_OUT }
+                            : { duration: DURATION.panel, ease: EASE_OUT }
                         }
                       />
                     )}
-                  </a>
+                  </motion.a>
                 </li>
               );
             })}
@@ -325,38 +333,48 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
+            <motion.button
               type="button"
               data-command-trigger="true"
               onClick={() => onOpenCommandPalette?.()}
+              whileTap={reduceMotion ? undefined : { scale: TAP_SCALE.default }}
+              transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
               aria-label="Search projects and commands (Cmd+K)"
-              className="inline-flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] md:h-9 px-3 rounded-lg btn-optical font-mono text-[12px] tracking-normal whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] md:h-9 px-3 rounded-lg btn-optical font-mono text-[12px] tracking-normal whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
             >
               <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <kbd className="hidden sm:inline font-mono text-[11px] tracking-[0.04em] text-[var(--ink-muted)]">
                 ⌘ K
               </kbd>
-            </button>
+            </motion.button>
             <ThemeToggle variant="navbar" />
-            <a
+            <motion.a
               href="#contact"
               onClick={(e) => handleAnchorClick(e, "#contact", "contact")}
-              className="group hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg btn-primary-optical font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap"
+              variants={PRESS_VARIANTS}
+              initial="rest"
+              animate="rest"
+              whileHover={reduceMotion ? undefined : "hover"}
+              whileTap={reduceMotion ? undefined : "tap"}
+              transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+              className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg btn-primary-optical font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
             >
               <span>Get in Touch</span>
-              <ArrowUpRight
-                className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-[3px]"
-                strokeWidth={1.5}
+              <motion.span
+                variants={ARROW_NUDGE_X}
+                className="inline-flex shrink-0 will-change-transform"
                 aria-hidden="true"
-              />
-            </a>
+              >
+                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+              </motion.span>
+            </motion.a>
           </div>
 
           {/* Mobile Drawer Trigger */}
           <motion.button
             type="button"
-            whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.14 }}
+            whileTap={reduceMotion ? undefined : { scale: TAP_SCALE.icon }}
+            transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-panel"
@@ -365,7 +383,7 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
                 ? "Close navigation menu"
                 : "Open navigation menu"
             }
-            className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg btn-optical transition-colors duration-200"
+            className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg btn-optical transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
           >
             {mobileMenuOpen ? (
               <X className="w-4 h-4" strokeWidth={1.25} aria-hidden="true" />
@@ -395,7 +413,7 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 0.28, ease: EASE_OUT }
+                : { duration: DURATION.panel, ease: EASE_OUT }
             }
             className="lg:hidden bg-[var(--bg-paper)] border-b border-[var(--border-hairline)] overflow-hidden will-change-transform"
           >
@@ -415,7 +433,7 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
                             : {
                                 y: "100%",
                                 transition: {
-                                  duration: 0.2,
+                                  duration: DURATION.fast,
                                   ease: EASE_OUT,
                                 },
                               }
@@ -424,17 +442,24 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
                           reduceMotion
                             ? { duration: 0 }
                             : {
-                                duration: 0.38,
+                                duration: DURATION.panel,
                                 delay: 0.06 + idx * 0.05,
                                 ease: EASE_OUT,
                               }
                         }
-                        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                        whileTap={
+                          reduceMotion
+                            ? undefined
+                            : {
+                                scale: TAP_SCALE.default,
+                                transition: SPRING_TACTILE,
+                              }
+                        }
                         onClick={(e) =>
                           handleAnchorClick(e, item.href, item.sectionId)
                         }
                         aria-current={isActive ? "page" : undefined}
-                        className={`min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] will-change-transform origin-left ${
+                        className={`min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] will-change-transform origin-left ${
                           isActive
                             ? "text-[var(--ink-primary)]"
                             : "text-[var(--ink-secondary)]"
@@ -463,17 +488,21 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
                 </li>
                 <li className="min-h-[48px] py-2 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                   <span>SEARCH</span>
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={
+                      reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                    }
+                    transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                     onClick={() => {
                       setMobileMenuOpen(false);
                       onOpenCommandPalette?.();
                     }}
-                    className="min-h-[40px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em]"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
                     <Search className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
                     <span>Quick Jump</span>
-                  </button>
+                  </motion.button>
                 </li>
                 <li className="min-h-[48px] py-2 flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                   <span>THEME</span>
@@ -492,7 +521,7 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
                         : {
                             y: "100%",
                             transition: {
-                              duration: 0.2,
+                              duration: DURATION.fast,
                               ease: EASE_OUT,
                             },
                           }
@@ -501,14 +530,21 @@ export default function Navbar({ onOpenCommandPalette }: NavbarProps = {}) {
                       reduceMotion
                         ? { duration: 0 }
                         : {
-                            duration: 0.38,
+                            duration: DURATION.panel,
                             delay: 0.06 + NAV_ITEMS.length * 0.05,
                             ease: EASE_OUT,
                           }
                     }
-                    whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+                    whileTap={
+                      reduceMotion
+                        ? undefined
+                        : {
+                            scale: TAP_SCALE.default,
+                            transition: SPRING_TACTILE,
+                          }
+                    }
                     onClick={() => setMobileMenuOpen(false)}
-                    className="min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] will-change-transform origin-left"
+                    className="min-h-[48px] py-3 flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] will-change-transform origin-left"
                   >
                     <span>RESUME PDF</span>
                     <ArrowUpRight

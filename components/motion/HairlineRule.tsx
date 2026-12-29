@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { EASE_EDITORIAL } from "@/lib/motion";
+import { motion, useInView } from "motion/react";
+import {
+  DURATION,
+  EASE_EDITORIAL,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 
 export interface HairlineRuleProps {
   className?: string;
@@ -21,18 +25,12 @@ export default function HairlineRule({
   strong = false,
   immediate = false,
   delay = 0,
-  duration = 0.85,
+  duration = DURATION.slow,
 }: HairlineRuleProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [hasMounted, setHasMounted] = useState(false);
   const [revealed, setRevealed] = useState(immediate);
 
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
   const isInView = useInView(containerRef, {
     once: true,
     amount: "some",

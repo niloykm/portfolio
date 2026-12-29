@@ -1,15 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import CopyEmailButton from "@/components/CopyEmailButton";
 import HeroShowcaseStack from "@/components/hero/HeroShowcaseStack";
 import InteractiveGridCanvas from "@/components/hero/InteractiveGridCanvas";
 import { MaskedText } from "@/components/motion";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import type { Project } from "@/data/projects";
-import { EASE_OUT, STAGGER } from "@/lib/motion";
+import {
+  ARROW_NUDGE_X,
+  ARROW_NUDGE_Y_DOWN,
+  DURATION,
+  EASE_OUT,
+  PRESS_VARIANTS,
+  SPRING_TACTILE,
+  STAGGER,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 import { useDhakaTime } from "@/lib/useDhakaTime";
 import { getPublicProjects } from "@/lib/projects";
 
@@ -25,22 +34,15 @@ export default function Hero({
   onOpenTeardown,
 }: HeroProps) {
   const resolvedLiveAppCount = liveAppCount ?? getPublicProjects().length;
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const { scrollTo } = useSmoothScroll();
   const { mounted, timeString } = useDhakaTime();
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   const handleExploreWork = () => {
     scrollTo("#work", {
-      immediate: Boolean(shouldReduceMotion),
+      immediate: reduceMotion,
     });
   };
 
@@ -65,7 +67,7 @@ export default function Hero({
           transition={
             reduceMotion
               ? { duration: 0 }
-              : { duration: 0.42, ease: EASE_OUT }
+              : { duration: DURATION.drawer, ease: EASE_OUT }
           }
           className="border-b border-[var(--border-hairline)] pb-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
         >
@@ -119,7 +121,7 @@ export default function Hero({
                 reduceMotion
                   ? { duration: 0 }
                   : {
-                      duration: 0.48,
+                      duration: DURATION.drawer,
                       delay: STAGGER.hero * 2,
                       ease: EASE_OUT,
                     }
@@ -133,55 +135,41 @@ export default function Hero({
 
             {/* Staggered B6 Action Bar (45ms cadence) */}
             <div className="mt-7 md:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
-              <motion.button
-                type="button"
-                onClick={handleExploreWork}
+              <motion.div
                 initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={
                   reduceMotion
                     ? { duration: 0 }
                     : {
-                        duration: 0.42,
+                        duration: DURATION.drawer,
                         delay: STAGGER.hero * 3,
                         ease: EASE_OUT,
                       }
                 }
-                className="group min-h-[44px] px-5 py-2.5 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap will-change-transform"
+                className="will-change-transform"
               >
-                <span>Explore Work</span>
-                <ArrowDown
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-y-[2px]"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </motion.button>
-
-              <motion.a
-                href="/niloy.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Resume PDF"
-                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : {
-                        duration: 0.42,
-                        delay: STAGGER.hero * 4,
-                        ease: EASE_OUT,
-                      }
-                }
-                className="group min-h-[44px] px-5 py-2.5 rounded-lg btn-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap will-change-transform"
-              >
-                <span>Resume PDF</span>
-                <ArrowUpRight
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </motion.a>
+                <motion.button
+                  type="button"
+                  onClick={handleExploreWork}
+                  variants={PRESS_VARIANTS}
+                  initial="rest"
+                  animate="rest"
+                  whileHover={reduceMotion ? undefined : "hover"}
+                  whileTap={reduceMotion ? undefined : "tap"}
+                  transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                >
+                  <span>Explore Work</span>
+                  <motion.span
+                    variants={ARROW_NUDGE_Y_DOWN}
+                    className="inline-flex shrink-0 will-change-transform"
+                    aria-hidden="true"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </motion.span>
+                </motion.button>
+              </motion.div>
 
               <motion.div
                 initial={reduceMotion ? false : { opacity: 0, y: 10 }}
@@ -190,7 +178,45 @@ export default function Hero({
                   reduceMotion
                     ? { duration: 0 }
                     : {
-                        duration: 0.42,
+                        duration: DURATION.drawer,
+                        delay: STAGGER.hero * 4,
+                        ease: EASE_OUT,
+                      }
+                }
+                className="will-change-transform"
+              >
+                <motion.a
+                  href="/niloy.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open Resume PDF"
+                  variants={PRESS_VARIANTS}
+                  initial="rest"
+                  animate="rest"
+                  whileHover={reduceMotion ? undefined : "hover"}
+                  whileTap={reduceMotion ? undefined : "tap"}
+                  transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-lg btn-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                >
+                  <span>Resume PDF</span>
+                  <motion.span
+                    variants={ARROW_NUDGE_X}
+                    className="inline-flex shrink-0 will-change-transform"
+                    aria-hidden="true"
+                  >
+                    <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </motion.span>
+                </motion.a>
+              </motion.div>
+
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: DURATION.drawer,
                         delay: STAGGER.hero * 5,
                         ease: EASE_OUT,
                       }
@@ -218,7 +244,11 @@ export default function Hero({
           transition={
             reduceMotion
               ? { duration: 0 }
-              : { duration: 0.44, delay: STAGGER.hero * 6, ease: EASE_OUT }
+              : {
+                  duration: DURATION.drawer,
+                  delay: STAGGER.hero * 6,
+                  ease: EASE_OUT,
+                }
           }
           className="border-t border-[var(--border-hairline)] pt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
         >

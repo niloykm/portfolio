@@ -10,12 +10,20 @@ import {
   Loader2,
   Send,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import CopyEmailButton from "@/components/CopyEmailButton";
 import { HairlineRule, MaskedText } from "@/components/motion";
 import PortfolioLogo from "@/components/PortfolioLogo";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
-import { SPRING_TACTILE } from "@/lib/motion";
+import {
+  ARROW_NUDGE_X,
+  ARROW_NUDGE_Y_DOWN,
+  ARROW_NUDGE_Y_UP,
+  PRESS_VARIANTS,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 
 const CONTACT_EMAIL = "niloykumarmohonta@gmail.com";
 const GITHUB_URL = "https://github.com/niloykm";
@@ -77,6 +85,7 @@ function validateContactForm(values: FormValues): {
 }
 
 export default function DirectContact() {
+  const reduceMotion = useReducedMotionSafe();
   const [values, setValues] = useState<FormValues>({
     name: "",
     email: "",
@@ -189,7 +198,7 @@ export default function DirectContact() {
   };
 
   const inputBaseClass =
-    "input-field w-full min-h-[46px] px-4 py-3 rounded-lg bg-[var(--bg-raised)] border text-[0.95rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color,box-shadow,background-color] duration-150";
+    "input-field w-full min-h-[46px] px-4 py-3 rounded-lg bg-[var(--bg-raised)] border text-[0.95rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color,box-shadow,background-color] duration-micro ease-ui";
 
   return (
     <section
@@ -235,12 +244,16 @@ export default function DirectContact() {
 
             {/* 1-Click Copy Email Plate */}
             <div className="mt-7 p-2.5 pl-4 rounded-xl bg-[var(--bg-raised)] optical-frame flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <a
+              <motion.a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="min-h-[44px] flex items-center font-mono text-[12px] sm:text-[13px] text-[var(--ink-primary)] hover:text-[var(--accent-hover)] transition-colors duration-150 truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                whileTap={
+                  reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                }
+                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                className="min-h-[44px] flex items-center rounded-sm font-mono text-[12px] sm:text-[13px] text-[var(--ink-primary)] hover:text-[var(--accent-hover)] transition-colors duration-micro ease-ui truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 {CONTACT_EMAIL}
-              </a>
+              </motion.a>
 
               <CopyEmailButton className="shrink-0" />
             </div>
@@ -249,52 +262,85 @@ export default function DirectContact() {
             <nav aria-label="Direct profile and resume links" className="mt-6">
               <ul className="space-y-2.5">
                 <li>
-                  <a
+                  <motion.a
                     href={GITHUB_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em]"
+                    variants={PRESS_VARIANTS}
+                    initial="rest"
+                    animate="rest"
+                    whileHover={reduceMotion ? undefined : "hover"}
+                    whileTap={reduceMotion ? undefined : "tap"}
+                    transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
                     <span className="truncate">GitHub · github.com/niloykm</span>
-                    <ArrowUpRight
-                      className="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--accent)] shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
-                      strokeWidth={1.5}
+                    <motion.span
+                      variants={ARROW_NUDGE_X}
+                      className="inline-flex shrink-0 will-change-transform"
                       aria-hidden="true"
-                    />
-                  </a>
+                    >
+                      <ArrowUpRight
+                        className="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--accent)] transition-colors duration-micro ease-ui"
+                        strokeWidth={1.5}
+                      />
+                    </motion.span>
+                  </motion.a>
                 </li>
                 <li>
-                  <a
+                  <motion.a
                     href={LINKEDIN_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em]"
+                    variants={PRESS_VARIANTS}
+                    initial="rest"
+                    animate="rest"
+                    whileHover={reduceMotion ? undefined : "hover"}
+                    whileTap={reduceMotion ? undefined : "tap"}
+                    transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
                     <span className="truncate">
                       LinkedIn · /in/niloykumarmohonta000
                     </span>
-                    <ArrowUpRight
-                      className="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--accent)] shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
-                      strokeWidth={1.5}
+                    <motion.span
+                      variants={ARROW_NUDGE_X}
+                      className="inline-flex shrink-0 will-change-transform"
                       aria-hidden="true"
-                    />
-                  </a>
+                    >
+                      <ArrowUpRight
+                        className="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--accent)] transition-colors duration-micro ease-ui"
+                        strokeWidth={1.5}
+                      />
+                    </motion.span>
+                  </motion.a>
                 </li>
                 <li>
-                  <a
+                  <motion.a
                     href="/niloy.pdf"
                     download="Niloy_Kumar_Mohonta_Resume.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em]"
+                    variants={PRESS_VARIANTS}
+                    initial="rest"
+                    animate="rest"
+                    whileHover={reduceMotion ? undefined : "hover"}
+                    whileTap={reduceMotion ? undefined : "tap"}
+                    transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
                     <span>Resume PDF</span>
-                    <Download
-                      className="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--accent)] shrink-0 transition-transform duration-150 group-hover:translate-y-[2px]"
-                      strokeWidth={1.5}
+                    <motion.span
+                      variants={ARROW_NUDGE_Y_DOWN}
+                      className="inline-flex shrink-0 will-change-transform"
                       aria-hidden="true"
-                    />
-                  </a>
+                    >
+                      <Download
+                        className="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--accent)] transition-colors duration-micro ease-ui"
+                        strokeWidth={1.5}
+                      />
+                    </motion.span>
+                  </motion.a>
                 </li>
               </ul>
             </nav>
@@ -431,11 +477,19 @@ export default function DirectContact() {
                   Replies within 24 hours
                 </span>
 
-                <button
+                <motion.button
                   type="submit"
                   disabled={isSubmitting}
                   aria-label={isSubmitting ? "Sending message" : "Send message"}
-                  className="group min-h-[48px] px-7 py-3 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap"
+                  variants={PRESS_VARIANTS}
+                  initial="rest"
+                  animate="rest"
+                  whileHover={
+                    reduceMotion || isSubmitting ? undefined : "hover"
+                  }
+                  whileTap={reduceMotion || isSubmitting ? undefined : "tap"}
+                  transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                  className="min-h-[48px] px-7 py-3 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap will-change-transform"
                 >
                   {isSubmitting ? (
                     <>
@@ -449,14 +503,16 @@ export default function DirectContact() {
                   ) : (
                     <>
                       <span>Send Message</span>
-                      <Send
-                        className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
-                        strokeWidth={1.5}
+                      <motion.span
+                        variants={ARROW_NUDGE_X}
+                        className="inline-flex shrink-0 will-change-transform"
                         aria-hidden="true"
-                      />
+                      >
+                        <Send className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      </motion.span>
                     </>
                   )}
-                </button>
+                </motion.button>
               </div>
 
               <div aria-live="polite" aria-atomic="true">
@@ -507,15 +563,8 @@ export default function DirectContact() {
 }
 
 export function ColophonFooter() {
-  const shouldReduceMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = useState(false);
+  const reduceMotion = useReducedMotionSafe();
   const { scrollTo } = useSmoothScroll();
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   return (
     <footer
@@ -546,17 +595,23 @@ export function ColophonFooter() {
 
         <motion.button
           type="button"
-          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-          transition={SPRING_TACTILE}
+          variants={PRESS_VARIANTS}
+          initial="rest"
+          animate="rest"
+          whileHover={reduceMotion ? undefined : "hover"}
+          whileTap={reduceMotion ? undefined : "tap"}
+          transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
           onClick={() => scrollTo(0, { immediate: reduceMotion })}
-          className="group self-start md:self-auto min-h-[44px] px-4 py-2 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap"
+          className="self-start md:self-auto min-h-[44px] px-4 py-2 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
         >
           <span>Back to Top</span>
-          <ArrowUp
-            className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:-translate-y-[2px]"
-            strokeWidth={1.5}
+          <motion.span
+            variants={ARROW_NUDGE_Y_UP}
+            className="inline-flex shrink-0 will-change-transform"
             aria-hidden="true"
-          />
+          >
+            <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.5} />
+          </motion.span>
         </motion.button>
       </div>
     </footer>

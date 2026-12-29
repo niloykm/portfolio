@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
 import SectionRail from "@/components/SectionRail";
-import { EASE_OUT } from "@/lib/motion";
+import {
+  DURATION,
+  EASE_OUT,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 
 interface CapabilityItem {
   index: string;
@@ -60,14 +66,7 @@ const CAPABILITY_ITEMS: readonly CapabilityItem[] = [
 export default function CapabilitiesMatrix() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [openIndex, setOpenIndex] = useState<string | null>("01");
-  const shouldReduceMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
+  const reduceMotion = useReducedMotionSafe();
 
   const handleToggle = (index: string) => {
     setOpenIndex((prev) => (prev === index ? null : index));
@@ -115,11 +114,17 @@ export default function CapabilitiesMatrix() {
                 const panelId = `capability-panel-${item.index}`;
 
                 return (
-                  <div
+                  <motion.div
                     key={item.index}
+                    layout={reduceMotion ? false : "position"}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { duration: DURATION.panel, ease: EASE_OUT }
+                    }
                     data-capability-row={item.index}
                     data-expanded={isOpen ? "true" : "false"}
-                    className={`group rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-200 ${
+                    className={`group rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-fast ease-ui will-change-transform ${
                       isOpen
                         ? "bg-[var(--bg-raised)] border-[var(--accent-border)]"
                         : "bg-[var(--bg-raised)] hover:border-[var(--accent-border)]"
@@ -131,16 +136,18 @@ export default function CapabilitiesMatrix() {
                         id={triggerId}
                         aria-expanded={isOpen}
                         aria-controls={panelId}
-                        whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+                        whileTap={
+                          reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                        }
                         transition={
-                          reduceMotion ? { duration: 0 } : { duration: 0.12 }
+                          reduceMotion ? { duration: 0 } : SPRING_TACTILE
                         }
                         onClick={() => handleToggle(item.index)}
-                        className="w-full min-h-[72px] px-5 md:px-6 py-4 md:py-5 text-left flex items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
+                        className="w-full min-h-[72px] px-5 md:px-6 py-4 md:py-5 text-left flex items-center justify-between gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] will-change-transform"
                       >
                         <span className="flex items-baseline gap-3.5 md:gap-5 min-w-0">
                           <span
-                            className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-200 ${
+                            className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-fast ease-ui ${
                               isOpen
                                 ? "text-[var(--accent)] font-medium"
                                 : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
@@ -149,14 +156,14 @@ export default function CapabilitiesMatrix() {
                             {item.index}
                           </span>
 
-                          <span className="font-display font-semibold text-[clamp(1.125rem,2vw,1.625rem)] leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent-hover)] transition-colors duration-200">
+                          <span className="font-display font-semibold text-[clamp(1.125rem,2vw,1.625rem)] leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent-hover)] transition-colors duration-fast ease-ui">
                             {item.title}
                           </span>
                         </span>
 
                         <span
                           aria-hidden="true"
-                          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 transition-colors duration-200 ${
+                          className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 transition-colors duration-fast ease-ui ${
                             isOpen
                               ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                               : "border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent)]"
@@ -167,7 +174,7 @@ export default function CapabilitiesMatrix() {
                             transition={
                               reduceMotion
                                 ? { duration: 0 }
-                                : { duration: 0.24, ease: EASE_OUT }
+                                : { duration: DURATION.fast, ease: EASE_OUT }
                             }
                             className="inline-flex items-center justify-center will-change-transform"
                           >
@@ -186,21 +193,33 @@ export default function CapabilitiesMatrix() {
                           key={`panel-${item.index}`}
                           initial={
                             reduceMotion
-                              ? { opacity: 1, height: "auto" }
-                              : { opacity: 0, height: 0 }
+                              ? { opacity: 1 }
+                              : {
+                                  opacity: 0,
+                                  y: -6,
+                                  clipPath: "inset(0% 0% 100% 0%)",
+                                }
                           }
-                          animate={{ opacity: 1, height: "auto" }}
+                          animate={{
+                            opacity: 1,
+                            y: 0,
+                            clipPath: "inset(0% 0% 0% 0%)",
+                          }}
                           exit={
                             reduceMotion
-                              ? { opacity: 0, height: 0 }
-                              : { opacity: 0, height: 0 }
+                              ? { opacity: 0 }
+                              : {
+                                  opacity: 0,
+                                  y: -4,
+                                  clipPath: "inset(0% 0% 100% 0%)",
+                                }
                           }
                           transition={
                             reduceMotion
                               ? { duration: 0 }
-                              : { duration: 0.32, ease: EASE_OUT }
+                              : { duration: DURATION.panel, ease: EASE_OUT }
                           }
-                          className="overflow-hidden"
+                          className="overflow-hidden will-change-transform"
                         >
                           <div className="px-5 md:px-6 pb-6 pt-1 border-t border-[var(--border-hairline)]">
                             <ul className="mt-4 space-y-3 max-w-[62ch]">
@@ -232,7 +251,7 @@ export default function CapabilitiesMatrix() {
                         </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>

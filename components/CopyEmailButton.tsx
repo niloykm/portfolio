@@ -2,8 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { EASE_OUT } from "@/lib/motion";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  DURATION,
+  EASE_OUT,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 
 export interface CopyEmailButtonProps {
   email?: string;
@@ -24,21 +30,17 @@ export default function CopyEmailButton({
   copiedLabel = "Copied",
   className = "",
 }: CopyEmailButtonProps) {
-  const shouldReduceMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = useState(false);
+  const reduceMotion = useReducedMotionSafe();
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    setHasMounted(true);
     return () => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
     };
   }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   const handleCopy = async () => {
     let didCopy = false;
@@ -81,9 +83,11 @@ export default function CopyEmailButton({
 
   return (
     <>
-      <button
+      <motion.button
         type="button"
         onClick={handleCopy}
+        whileTap={reduceMotion ? undefined : { scale: TAP_SCALE.default }}
+        transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
         data-copy-email="true"
         data-copied={copied ? "true" : "false"}
         aria-label={
@@ -91,7 +95,7 @@ export default function CopyEmailButton({
             ? `Email copied: ${email}`
             : `Copy email address ${email}`
         }
-        className={`btn-optical min-h-[44px] px-4 sm:px-5 py-2.5 rounded-lg inline-flex items-center justify-center font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${className}`.trim()}
+        className={`btn-optical min-h-[44px] px-4 sm:px-5 py-2.5 rounded-lg inline-flex items-center justify-center font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${className}`.trim()}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
@@ -108,7 +112,9 @@ export default function CopyEmailButton({
                 : { opacity: 0, filter: "blur(2px)", y: -2 }
             }
             transition={
-              reduceMotion ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: DURATION.fast, ease: EASE_OUT }
             }
             className="inline-flex items-center gap-2 will-change-transform"
           >
@@ -133,7 +139,7 @@ export default function CopyEmailButton({
             )}
           </motion.span>
         </AnimatePresence>
-      </button>
+      </motion.button>
 
       <span className="sr-only" role="status" aria-live="polite">
         {copied ? `Email address ${email} copied to clipboard.` : ""}

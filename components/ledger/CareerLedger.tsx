@@ -5,13 +5,20 @@ import { Download } from "lucide-react";
 import {
   motion,
   useInView,
-  useReducedMotion,
   useScroll,
   useSpring,
 } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
 import SectionRail from "@/components/SectionRail";
-import { EASE_OUT, useIsMobileViewport } from "@/lib/motion";
+import {
+  ARROW_NUDGE_Y_DOWN,
+  DURATION,
+  EASE_OUT,
+  PRESS_VARIANTS,
+  SPRING_TACTILE,
+  useIsMobileViewport,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 
 interface LedgerEntry {
   index: string;
@@ -180,9 +187,9 @@ function LedgerMilestoneItem({
         transition={
           reduceMotion
             ? { duration: 0 }
-            : { duration: 0.42, times: [0, 0.55, 1], ease: EASE_OUT }
+            : { duration: DURATION.drawer, times: [0, 0.55, 1], ease: EASE_OUT }
         }
-        className={`absolute left-0 top-6 w-2.5 h-2.5 -ml-[4.5px] rounded-full border transition-colors duration-200 will-change-transform ${
+        className={`absolute left-0 top-6 w-2.5 h-2.5 -ml-[4.5px] rounded-full border transition-colors duration-fast ease-ui will-change-transform ${
           shouldIgnite
             ? entry.isCurrent
               ? "bg-[var(--status-live)] border-[var(--status-live)]"
@@ -198,9 +205,11 @@ function LedgerMilestoneItem({
           shouldReveal ? { opacity: 1, x: 0 } : { opacity: 0, x: offsetX }
         }
         transition={
-          reduceMotion ? { duration: 0 } : { duration: 0.46, ease: EASE_OUT }
+          reduceMotion
+            ? { duration: 0 }
+            : { duration: DURATION.drawer, ease: EASE_OUT }
         }
-        className="rounded-xl bg-[var(--bg-raised)] optical-frame p-5 md:p-6 transition-colors duration-200 hover:border-[var(--accent-border)] will-change-transform"
+        className="rounded-xl bg-[var(--bg-raised)] optical-frame p-5 md:p-6 transition-colors duration-fast ease-ui hover:border-[var(--accent-border)] will-change-transform"
       >
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4">
           <div className="flex items-baseline gap-3 min-w-0">
@@ -266,15 +275,8 @@ function LedgerMilestoneItem({
 export default function CareerLedger() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const timelineRef = useRef<HTMLDivElement | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const isMobile = useIsMobileViewport();
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   const { scrollYProgress } = useScroll({
     target: timelineRef,
@@ -308,18 +310,26 @@ export default function CareerLedger() {
             meta={LEDGER_META}
             description="Verified production timelines and computer science foundations without inflated titles."
             footer={
-              <a
+              <motion.a
                 href="/niloy.pdf"
                 download="Niloy_Kumar_Mohonta_Resume.pdf"
-                className="group min-h-[44px] px-4 py-2.5 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                variants={PRESS_VARIANTS}
+                initial="rest"
+                animate="rest"
+                whileHover={reduceMotion ? undefined : "hover"}
+                whileTap={reduceMotion ? undefined : "tap"}
+                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                className="min-h-[44px] px-4 py-2.5 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 <span>Download CV</span>
-                <Download
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-y-[2px]"
-                  strokeWidth={1.5}
+                <motion.span
+                  variants={ARROW_NUDGE_Y_DOWN}
+                  className="inline-flex shrink-0 will-change-transform"
                   aria-hidden="true"
-                />
-              </a>
+                >
+                  <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </motion.span>
+              </motion.a>
             }
           />
 

@@ -51,6 +51,16 @@ const tailwindConfig = {
         sans: ["var(--font-sans)", "Manrope", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
+      transitionTimingFunction: {
+        DEFAULT: "var(--ease-ui)",
+        ui: "var(--ease-ui)",
+        drawer: "var(--ease-drawer)",
+      },
+      transitionDuration: {
+        micro: "var(--duration-micro)",
+        fast: "var(--duration-fast)",
+        panel: "var(--duration-panel)",
+      },
     },
   },
   plugins: [],

@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState, type ReactNode, type RefObject } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from "motion/react";
+import type { ReactNode, RefObject } from "react";
+import { motion, useScroll, useSpring } from "motion/react";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import {
+  ARROW_NUDGE_X_SM,
+  PRESS_VARIANTS,
+  SPRING_TACTILE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 
 export interface SectionRailProps {
   index: "01" | "02" | "03";
@@ -38,15 +39,8 @@ export default function SectionRail({
   description,
   footer,
 }: SectionRailProps) {
-  const shouldReduceMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = useState(false);
+  const reduceMotion = useReducedMotionSafe();
   const { scrollTo } = useSmoothScroll();
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -113,8 +107,14 @@ export default function SectionRail({
               const isActive = item.index === index;
               return (
                 <li key={item.index}>
-                  <a
+                  <motion.a
                     href={item.href}
+                    variants={PRESS_VARIANTS}
+                    initial="rest"
+                    animate="rest"
+                    whileHover={reduceMotion ? undefined : "hover"}
+                    whileTap={reduceMotion ? undefined : "tap"}
+                    transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                     onClick={(e) => {
                       e.preventDefault();
                       if (typeof window !== "undefined") {
@@ -123,14 +123,14 @@ export default function SectionRail({
                       scrollTo(item.href, { immediate: reduceMotion });
                     }}
                     aria-current={isActive ? "location" : undefined}
-                    className={`group min-h-[34px] inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                    className={`group min-h-[34px] inline-flex items-center gap-2.5 rounded-sm font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${
                       isActive
                         ? "text-[var(--ink-primary)] font-medium"
                         : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
                     <span
-                      className={`tabular-nums transition-colors duration-150 ${
+                      className={`tabular-nums transition-colors duration-micro ease-ui ${
                         isActive
                           ? "text-[var(--accent)]"
                           : "text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
@@ -138,10 +138,13 @@ export default function SectionRail({
                     >
                       {item.index}
                     </span>
-                    <span className="transition-transform duration-150 group-hover:translate-x-[2px]">
+                    <motion.span
+                      variants={ARROW_NUDGE_X_SM}
+                      className="inline-block will-change-transform"
+                    >
                       {item.label}
-                    </span>
-                  </a>
+                    </motion.span>
+                  </motion.a>
                 </li>
               );
             })}

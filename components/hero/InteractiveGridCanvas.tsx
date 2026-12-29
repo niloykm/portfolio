@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { useReducedMotion } from "motion/react";
+import { useReducedMotionSafe } from "@/lib/motion";
 import { useTheme, type Theme } from "@/components/ThemeProvider";
 
 export interface InteractiveGridCanvasProps {
@@ -81,7 +81,7 @@ export default function InteractiveGridCanvas({
 }: InteractiveGridCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { theme } = useTheme();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotionSafe();
 
   const themeRef = useRef<Theme>(theme);
   const reducedMotionRef = useRef<boolean>(Boolean(shouldReduceMotion));

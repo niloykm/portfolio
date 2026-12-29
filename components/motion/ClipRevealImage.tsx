@@ -5,11 +5,14 @@ import Image from "next/image";
 import {
   motion,
   useInView,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
-import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
+import {
+  DURATION,
+  EASE_EDITORIAL,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 
 export interface ClipRevealImageProps {
   src: string;
@@ -44,14 +47,12 @@ export default function ClipRevealImage({
   delay = 0,
   duration = DURATION.slow,
 }: ClipRevealImageProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [hasMounted, setHasMounted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
   const [revealed, setRevealed] = useState(immediate);
 
   useEffect(() => {
-    setHasMounted(true);
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(min-width: 1024px)");
     const update = () => setIsDesktop(mq.matches);
@@ -59,8 +60,6 @@ export default function ClipRevealImage({
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
 
   const isInView = useInView(containerRef, {
     once: true,

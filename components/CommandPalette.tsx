@@ -13,9 +13,15 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { Project } from "@/data/projects";
-import { EASE_OUT } from "@/lib/motion";
+import {
+  DURATION,
+  EASE_OUT,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 import { semanticFallbackSearch } from "@/lib/projectSearch";
 import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
@@ -84,7 +90,7 @@ export default function CommandPalette({
   projects,
   onSelectProject,
 }: CommandPaletteProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const { scrollTo } = useSmoothScroll();
   const { theme, toggleTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -104,8 +110,6 @@ export default function CommandPalette({
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
-
-  const reduceMotion = mounted && Boolean(shouldReduceMotion);
 
   const unlockScroll = useCallback(() => {
     if (!isScrollLockedRef.current) return;
@@ -362,7 +366,9 @@ export default function CommandPalette({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={
-              reduceMotion ? { duration: 0 } : { duration: 0.2, ease: EASE_OUT }
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: DURATION.fast, ease: EASE_OUT }
             }
             className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
           />
@@ -386,7 +392,7 @@ export default function CommandPalette({
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 0.22, ease: EASE_OUT }
+                : { duration: DURATION.fast, ease: EASE_OUT }
             }
             className="relative z-10 w-full max-w-[600px] rounded-xl bg-[var(--bg-raised)] border border-[var(--border-hairline)] shadow-[inset_0_1px_0_var(--specular-top)] overflow-hidden will-change-transform"
           >
@@ -409,15 +415,17 @@ export default function CommandPalette({
                 placeholder="Jump to section, action, or search all shipped projects..."
                 className="w-full bg-transparent text-[0.95rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
               />
-              <button
+              <motion.button
                 type="button"
                 onClick={onClose}
+                whileTap={reduceMotion ? undefined : { scale: TAP_SCALE.icon }}
+                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                 aria-label="Close command palette"
-                className="min-h-[34px] min-w-[34px] px-2 rounded-md btn-optical inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.06em] shrink-0"
+                className="min-h-[34px] min-w-[34px] px-2 rounded-md btn-optical inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.06em] shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 <span className="hidden sm:inline mr-1">ESC</span>
                 <X className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-              </button>
+              </motion.button>
             </div>
 
             {/* Results List */}
@@ -427,13 +435,17 @@ export default function CommandPalette({
                   <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                     No matching commands or projects
                   </p>
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => setQuery("")}
-                    className="mt-3 min-h-[38px] px-3.5 py-1.5 rounded-lg btn-optical font-mono text-[11px] uppercase tracking-[0.07em]"
+                    whileTap={
+                      reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                    }
+                    transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                    className="mt-3 min-h-[38px] px-3.5 py-1.5 rounded-lg btn-optical font-mono text-[11px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
                     Clear Search
-                  </button>
+                  </motion.button>
                 </div>
               ) : (
                 grouped.map(({ group, items }) => (
@@ -501,19 +513,27 @@ export default function CommandPalette({
                             </button>
 
                             {item.kind === "project" && item.project && (
-                              <a
+                              <motion.a
                                 href={item.project.liveUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                whileTap={
+                                  reduceMotion
+                                    ? undefined
+                                    : { scale: TAP_SCALE.icon }
+                                }
+                                transition={
+                                  reduceMotion ? { duration: 0 } : SPRING_TACTILE
+                                }
                                 aria-label={`Open live demo for ${item.project.title}`}
-                                className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors shrink-0"
+                                className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors duration-micro ease-ui shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                               >
                                 <ArrowUpRight
                                   className="w-3.5 h-3.5"
                                   strokeWidth={1.5}
                                   aria-hidden="true"
                                 />
-                              </a>
+                              </motion.a>
                             )}
                           </li>
                         );

@@ -8,12 +8,13 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import {
   DURATION,
   EASE_OUT,
   STAGGER,
   useIsMobileViewport,
+  useReducedMotionSafe,
 } from "@/lib/motion";
 
 export interface MaskedTextProps {
@@ -45,17 +46,11 @@ export default function MaskedText({
   stagger = STAGGER.lines,
   immediate = false,
 }: MaskedTextProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const isMobile = useIsMobileViewport();
   const containerRef = useRef<HTMLElement | null>(null);
-  const [hasMounted, setHasMounted] = useState(false);
   const [revealed, setRevealed] = useState(immediate);
 
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
   const isInView = useInView(containerRef, {
     once: true,
     amount: "some",

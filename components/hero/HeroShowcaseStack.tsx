@@ -3,9 +3,19 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { Project } from "@/data/projects";
-import { EASE_OUT, SPRING_PILL } from "@/lib/motion";
+import {
+  ARROW_NUDGE_X,
+  DURATION,
+  EASE_OUT,
+  ICON_ROTATE_90,
+  PRESS_VARIANTS,
+  SPRING_PILL,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 import ProjectLogoBadge from "@/components/work/ProjectLogo";
 
 export interface HeroShowcaseStackProps {
@@ -25,7 +35,7 @@ export default function HeroShowcaseStack({
   projects,
   onOpenTeardown,
 }: HeroShowcaseStackProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const [hasMounted, setHasMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -34,7 +44,6 @@ export default function HeroShowcaseStack({
     setHasMounted(true);
   }, []);
 
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
   const count = projects.length;
   const safeIndex = count > 0 ? activeIndex % count : 0;
   const activeProject = count > 0 ? projects[safeIndex] : null;
@@ -61,7 +70,7 @@ export default function HeroShowcaseStack({
       transition={
         reduceMotion
           ? { duration: 0 }
-          : { duration: 0.56, delay: 0.14, ease: EASE_OUT }
+          : { duration: DURATION.base, delay: 0.14, ease: EASE_OUT }
       }
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -147,7 +156,7 @@ export default function HeroShowcaseStack({
               transition={
                 reduceMotion
                   ? { duration: 0 }
-                  : { duration: 0.42, ease: EASE_OUT }
+                  : { duration: DURATION.drawer, ease: EASE_OUT }
               }
               className="absolute inset-0 will-change-transform"
             >
@@ -183,17 +192,21 @@ export default function HeroShowcaseStack({
               {projects.map((proj, idx) => {
                 const isSelected = idx === safeIndex;
                 return (
-                  <button
+                  <motion.button
                     key={proj.id}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
                     aria-label={`Preview ${proj.title}`}
+                    whileTap={
+                      reduceMotion ? undefined : { scale: TAP_SCALE.icon }
+                    }
+                    transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                     onClick={() => setActiveIndex(idx)}
-                    className="relative min-w-[32px] min-h-[36px] inline-flex items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
+                    className="relative min-w-[32px] min-h-[36px] inline-flex items-center justify-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
                     <span
-                      className={`relative h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                      className={`relative h-1.5 rounded-full transition-colors duration-fast ease-ui ${
                         isSelected
                           ? "w-6 bg-[var(--border-hairline)] overflow-hidden"
                           : "w-1.5 bg-[var(--border-hairline)] hover:bg-[var(--ink-muted)]"
@@ -209,38 +222,54 @@ export default function HeroShowcaseStack({
                         />
                       )}
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <a
+              <motion.a
                 href={activeProject.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group min-h-[38px] px-3 py-1.5 rounded-lg btn-primary-optical inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.07em] whitespace-nowrap"
+                variants={PRESS_VARIANTS}
+                initial="rest"
+                animate="rest"
+                whileHover={reduceMotion ? undefined : "hover"}
+                whileTap={reduceMotion ? undefined : "tap"}
+                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                className="min-h-[38px] px-3 py-1.5 rounded-lg btn-primary-optical inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 <span>Live Demo</span>
-                <ArrowUpRight
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
-                  strokeWidth={1.5}
+                <motion.span
+                  variants={ARROW_NUDGE_X}
+                  className="inline-flex shrink-0 will-change-transform"
                   aria-hidden="true"
-                />
-              </a>
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </motion.span>
+              </motion.a>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={() => onOpenTeardown(activeProject)}
-                className="group min-h-[38px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.07em] whitespace-nowrap"
+                variants={PRESS_VARIANTS}
+                initial="rest"
+                animate="rest"
+                whileHover={reduceMotion ? undefined : "hover"}
+                whileTap={reduceMotion ? undefined : "tap"}
+                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                className="min-h-[38px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 <span>Teardown</span>
-                <Plus
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:rotate-90"
-                  strokeWidth={1.5}
+                <motion.span
+                  variants={ICON_ROTATE_90}
+                  className="inline-flex shrink-0 will-change-transform"
                   aria-hidden="true"
-                />
-              </button>
+                >
+                  <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </motion.span>
+              </motion.button>
             </div>
           </div>
         </div>

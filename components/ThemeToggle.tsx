@@ -1,8 +1,14 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { EASE_EDITORIAL, THEME } from "@/lib/motion";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  DURATION,
+  EASE_EDITORIAL,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 import { useTheme } from "@/components/ThemeProvider";
 
 export interface ThemeToggleProps {
@@ -15,7 +21,7 @@ export default function ThemeToggle({
   className,
 }: ThemeToggleProps) {
   const { theme, toggleTheme, mounted } = useTheme();
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
 
   const isDark = theme === "dark";
   const label = mounted
@@ -32,20 +38,20 @@ export default function ThemeToggle({
         key={isDark ? "sun" : "moon"}
         className="inline-flex items-center justify-center will-change-transform"
         initial={
-          shouldReduceMotion
+          reduceMotion
             ? { opacity: 1 }
             : { opacity: 0, rotate: -90, scale: 0.72 }
         }
         animate={{ opacity: 1, rotate: 0, scale: 1 }}
         exit={
-          shouldReduceMotion
+          reduceMotion
             ? { opacity: 1 }
             : { opacity: 0, rotate: 90, scale: 0.72 }
         }
         transition={
-          shouldReduceMotion
+          reduceMotion
             ? { duration: 0 }
-            : { duration: THEME.crossfade * 0.65, ease: EASE_EDITORIAL }
+            : { duration: DURATION.fast, ease: EASE_EDITORIAL }
         }
       >
         {isDark ? (
@@ -59,34 +65,38 @@ export default function ThemeToggle({
 
   if (variant === "mobile") {
     return (
-      <button
+      <motion.button
         type="button"
         onClick={toggleTheme}
+        whileTap={reduceMotion ? undefined : { scale: TAP_SCALE.default }}
+        transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
         aria-pressed={mounted ? isDark : false}
         aria-label={label}
         title={label}
-        className={`min-h-[44px] min-w-[44px] inline-flex items-center gap-2.5 px-3.5 py-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] active:scale-[0.98] transition-[background-color,color,border-color,transform] duration-200 ${
+        className={`min-h-[44px] min-w-[44px] inline-flex items-center gap-2.5 px-3.5 py-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] transition-[background-color,color,border-color] duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${
           className ?? ""
         }`.trim()}
       >
         <span>{mounted ? (isDark ? "DARK" : "LIGHT") : "THEME"}</span>
         {icon}
-      </button>
+      </motion.button>
     );
   }
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={toggleTheme}
+      whileTap={reduceMotion ? undefined : { scale: TAP_SCALE.icon }}
+      transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
       aria-pressed={mounted ? isDark : false}
       aria-label={label}
       title={label}
-      className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 md:min-w-[36px] md:min-h-[36px] md:w-9 md:h-9 rounded-lg btn-optical ${
+      className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 md:min-w-[36px] md:min-h-[36px] md:w-9 md:h-9 rounded-lg btn-optical focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${
         className ?? ""
       }`.trim()}
     >
       {icon}
-    </button>
+    </motion.button>
   );
 }

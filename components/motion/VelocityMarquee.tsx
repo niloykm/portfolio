@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import {
   motion,
   useAnimationFrame,
   useInView,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   useVelocity,
 } from "motion/react";
+import { useReducedMotionSafe } from "@/lib/motion";
 
 const MARQUEE_ITEMS = [
   "NEXT.JS 15",
@@ -39,14 +39,7 @@ export default function VelocityMarquee({
   className = "",
 }: VelocityMarqueeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const shouldReduceMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
-
-  const reduceMotion = hasMounted && Boolean(shouldReduceMotion);
+  const reduceMotion = useReducedMotionSafe();
   const isInView = useInView(containerRef, { amount: "some" });
 
   const { scrollY } = useScroll();

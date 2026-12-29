@@ -4,10 +4,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ArrowUpRight, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import type { Project } from "@/data/projects";
-import { DURATION, EASE_DRAWER, EASE_OUT } from "@/lib/motion";
+import {
+  ARROW_NUDGE_X,
+  DURATION,
+  EASE_DRAWER,
+  EASE_OUT,
+  PRESS_VARIANTS,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import ProjectLogoBadge from "./ProjectLogo";
 
@@ -33,7 +42,7 @@ export default function TeardownDrawer({
   onClose,
   returnFocusTo = null,
 }: TeardownDrawerProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const { stop, start } = useSmoothScroll();
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -79,8 +88,6 @@ export default function TeardownDrawer({
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-
-  const reduceMotion = mounted && Boolean(shouldReduceMotion);
 
   // Lock body scroll independently of project switches; always restore on close or unmount.
   useEffect(() => {
@@ -203,7 +210,7 @@ export default function TeardownDrawer({
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 0.3, ease: EASE_OUT }
+                : { duration: DURATION.panel, ease: EASE_OUT }
             }
             className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
           />
@@ -254,12 +261,16 @@ export default function TeardownDrawer({
                   </span>
                 </div>
 
-                <button
+                <motion.button
                   ref={closeButtonRef}
                   type="button"
                   onClick={onClose}
+                  whileTap={
+                    reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                  }
+                  transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                   aria-label="Close technical teardown"
-                  className="btn-optical min-h-[44px] min-w-[44px] px-3 rounded-lg inline-flex items-center justify-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.07em] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  className="btn-optical min-h-[44px] min-w-[44px] px-3 rounded-lg inline-flex items-center justify-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.07em] shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                 >
                   <span className="sm:hidden">CLOSE</span>
                   <span className="hidden sm:inline">ESC</span>
@@ -268,7 +279,7 @@ export default function TeardownDrawer({
                     strokeWidth={1.5}
                     aria-hidden="true"
                   />
-                </button>
+                </motion.button>
               </div>
             </div>
 
@@ -323,7 +334,11 @@ export default function TeardownDrawer({
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.34, delay: 0.08, ease: EASE_OUT }
+                      : {
+                          duration: DURATION.panel,
+                          delay: 0.08,
+                          ease: EASE_OUT,
+                        }
                   }
                   className="px-6 py-6 will-change-transform"
                 >
@@ -349,7 +364,11 @@ export default function TeardownDrawer({
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.34, delay: 0.14, ease: EASE_OUT }
+                      : {
+                          duration: DURATION.panel,
+                          delay: 0.14,
+                          ease: EASE_OUT,
+                        }
                   }
                   className="px-6 py-6 will-change-transform"
                 >
@@ -381,7 +400,11 @@ export default function TeardownDrawer({
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.34, delay: 0.2, ease: EASE_OUT }
+                      : {
+                          duration: DURATION.panel,
+                          delay: 0.2,
+                          ease: EASE_OUT,
+                        }
                   }
                   className="px-6 py-6 will-change-transform"
                 >
@@ -402,7 +425,11 @@ export default function TeardownDrawer({
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.34, delay: 0.26, ease: EASE_OUT }
+                      : {
+                          duration: DURATION.panel,
+                          delay: 0.26,
+                          ease: EASE_OUT,
+                        }
                   }
                   className="px-6 py-6 will-change-transform"
                 >
@@ -425,19 +452,27 @@ export default function TeardownDrawer({
 
             {/* Bottom CTA Bar (Live Deployment only — zero GitHub source links) */}
             <div className="px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] shrink-0">
-              <a
+              <motion.a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group w-full min-h-[48px] px-5 py-3 rounded-lg btn-primary-optical inline-flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                variants={PRESS_VARIANTS}
+                initial="rest"
+                animate="rest"
+                whileHover={reduceMotion ? undefined : "hover"}
+                whileTap={reduceMotion ? undefined : "tap"}
+                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                className="w-full min-h-[48px] px-5 py-3 rounded-lg btn-primary-optical inline-flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 <span>Visit Live Deployment</span>
-                <ArrowUpRight
-                  className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
-                  strokeWidth={1.5}
+                <motion.span
+                  variants={ARROW_NUDGE_X}
+                  className="inline-flex shrink-0 will-change-transform"
                   aria-hidden="true"
-                />
-              </a>
+                >
+                  <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+                </motion.span>
+              </motion.a>
             </div>
           </motion.aside>
         </div>

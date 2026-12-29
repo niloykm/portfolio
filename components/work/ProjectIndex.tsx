@@ -7,7 +7,6 @@ import {
   AnimatePresence,
   motion,
   useInView,
-  useReducedMotion,
 } from "motion/react";
 import { MaskedText } from "@/components/motion";
 import SectionRail from "@/components/SectionRail";
@@ -18,9 +17,17 @@ import {
   type Project,
 } from "@/data/projects";
 import {
+  ARROW_NUDGE_X,
+  ARROW_NUDGE_X_SM,
+  DURATION,
   EASE_OUT,
+  ICON_ROTATE_90,
+  PRESS_VARIANTS,
   SPRING_PILL,
+  SPRING_TACTILE,
+  TAP_SCALE,
   useIsMobileViewport,
+  useReducedMotionSafe,
 } from "@/lib/motion";
 import { getPublicProjects } from "@/lib/projects";
 import { semanticFallbackSearch } from "@/lib/projectSearch";
@@ -91,6 +98,7 @@ function FeaturedProjectPlate({
 }: FeaturedProjectPlateProps) {
   const plateRef = useRef<HTMLElement | null>(null);
   const [revealed, setRevealed] = useState(priority);
+  const [isPlateHovered, setIsPlateHovered] = useState(false);
   const isInView = useInView(plateRef, { once: true, amount: "some" });
 
   useEffect(() => {
@@ -136,29 +144,46 @@ function FeaturedProjectPlate({
       animate={
         shouldShow ? { opacity: 1, y: 0 } : { opacity: 0, y: hiddenY }
       }
+      whileHover={
+        reduceMotion
+          ? undefined
+          : { y: -2, transition: { duration: DURATION.fast, ease: EASE_OUT } }
+      }
+      onHoverStart={() => setIsPlateHovered(true)}
+      onHoverEnd={() => setIsPlateHovered(false)}
       transition={
         reduceMotion
           ? { duration: 0 }
-          : { duration: 0.48, ease: EASE_OUT }
+          : { duration: DURATION.drawer, ease: EASE_OUT }
       }
-      className="group rounded-xl bg-[var(--bg-raised)] optical-frame p-2.5 sm:p-3 lg:p-3.5 transition-[border-color,background-color] duration-200 hover:border-[var(--accent-border)] will-change-transform"
+      className="group rounded-xl bg-[var(--bg-raised)] optical-frame p-2.5 sm:p-3 lg:p-3.5 transition-[border-color,background-color] duration-fast ease-ui hover:border-[var(--accent-border)] will-change-transform"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
         {/* Always-Visible 16:10 Live Screenshot Plate */}
         <div className="lg:col-span-6 min-w-0">
           <div className="relative w-full aspect-[16/10] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
-            <Image
-              src={project.image}
-              alt={
-                project.imageAlt ||
-                `${project.title} live production screenshot`
+            <motion.div
+              animate={{ scale: isPlateHovered && !reduceMotion ? 1.025 : 1 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: DURATION.base, ease: EASE_OUT }
               }
-              width={1280}
-              height={800}
-              priority={priority}
-              sizes="(min-width: 1024px) 38vw, 94vw"
-              className="w-full h-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.025]"
-            />
+              className="w-full h-full will-change-transform"
+            >
+              <Image
+                src={project.image}
+                alt={
+                  project.imageAlt ||
+                  `${project.title} live production screenshot`
+                }
+                width={1280}
+                height={800}
+                priority={priority}
+                sizes="(min-width: 1024px) 38vw, 94vw"
+                className="w-full h-full object-cover object-top"
+              />
+            </motion.div>
           </div>
         </div>
 
@@ -230,34 +255,50 @@ function FeaturedProjectPlate({
 
             {/* Live Demo + Teardown Actions (Zero GitHub source links) */}
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
-              <a
+              <motion.a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open live deployment for ${project.title}`}
-                className="group/btn min-h-[44px] px-4 py-2 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                variants={PRESS_VARIANTS}
+                initial="rest"
+                animate="rest"
+                whileHover={reduceMotion ? undefined : "hover"}
+                whileTap={reduceMotion ? undefined : "tap"}
+                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                className="min-h-[44px] px-4 py-2 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 <span>Live Demo</span>
-                <ArrowUpRight
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover/btn:translate-x-[3px]"
-                  strokeWidth={1.5}
+                <motion.span
+                  variants={ARROW_NUDGE_X}
+                  className="inline-flex shrink-0 will-change-transform"
                   aria-hidden="true"
-                />
-              </a>
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </motion.span>
+              </motion.a>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={(e) => onOpenTeardown(project, e.currentTarget)}
                 aria-label={`Open technical teardown for ${project.title}`}
-                className="group/btn min-h-[44px] px-4 py-2 rounded-lg btn-optical inline-flex items-center justify-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                variants={PRESS_VARIANTS}
+                initial="rest"
+                animate="rest"
+                whileHover={reduceMotion ? undefined : "hover"}
+                whileTap={reduceMotion ? undefined : "tap"}
+                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                className="min-h-[44px] px-4 py-2 rounded-lg btn-optical inline-flex items-center justify-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 <span>Teardown</span>
-                <Plus
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover/btn:rotate-90"
-                  strokeWidth={1.5}
+                <motion.span
+                  variants={ICON_ROTATE_90}
+                  className="inline-flex shrink-0 will-change-transform"
                   aria-hidden="true"
-                />
-              </button>
+                >
+                  <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </motion.span>
+              </motion.button>
             </div>
           </div>
         </div>
@@ -281,16 +322,9 @@ export default function ProjectIndex({
   externalSelectedProject = null,
   onExternalProjectHandled,
 }: ProjectIndexProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const isMobile = useIsMobileViewport();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const reduceMotion = mounted && Boolean(shouldReduceMotion);
 
   const publicProjects = useMemo(() => {
     const source =
@@ -574,15 +608,21 @@ export default function ProjectIndex({
                   const isSelected = activeCategory === category;
                   const count = categoryCounts.get(category) ?? 0;
                   return (
-                    <button
+                    <motion.button
                       key={category}
                       type="button"
                       role="tab"
                       aria-selected={isSelected}
                       data-category-tab={category}
                       data-category-count={count}
+                      whileTap={
+                        reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                      }
+                      transition={
+                        reduceMotion ? { duration: 0 } : SPRING_TACTILE
+                      }
                       onClick={() => setActiveCategory(category)}
-                      className={`relative min-h-[38px] px-3 py-1.5 rounded-lg inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] ${
+                      className={`relative min-h-[38px] px-3 py-1.5 rounded-lg inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-micro ease-ui whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform ${
                         isSelected
                           ? "text-[var(--ink-primary)] font-medium"
                           : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
@@ -604,7 +644,7 @@ export default function ProjectIndex({
                           {count}
                         </span>
                       </span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -622,15 +662,23 @@ export default function ProjectIndex({
                     const isActive = activeStackTag === chip.key;
                     const isDisabled = chip.count === 0 && !isActive;
                     return (
-                      <button
+                      <motion.button
                         key={chip.key}
                         type="button"
                         disabled={isDisabled}
                         aria-pressed={isActive}
                         data-stack-chip={chip.key}
                         data-stack-count={chip.count}
+                        whileTap={
+                          reduceMotion || isDisabled
+                            ? undefined
+                            : { scale: TAP_SCALE.default }
+                        }
+                        transition={
+                          reduceMotion ? { duration: 0 } : SPRING_TACTILE
+                        }
                         onClick={() => handleToggleStack(chip.key)}
-                        className={`min-h-[34px] px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 font-mono text-[11px] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] ${
+                        className={`min-h-[34px] px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 font-mono text-[11px] transition-[background-color,border-color,color] duration-micro ease-ui whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform ${
                           isActive
                             ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)] font-medium"
                             : isDisabled
@@ -642,19 +690,25 @@ export default function ProjectIndex({
                         <span className="text-[10px] text-[var(--ink-muted)] tabular-nums">
                           {chip.count}
                         </span>
-                      </button>
+                      </motion.button>
                     );
                   })}
 
                   {isFiltered && (
-                    <button
+                    <motion.button
                       type="button"
                       onClick={handleResetFilters}
-                      className="min-h-[34px] px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--bg-elevated)] inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors"
+                      whileTap={
+                        reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                      }
+                      transition={
+                        reduceMotion ? { duration: 0 } : SPRING_TACTILE
+                      }
+                      className="min-h-[34px] px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--bg-elevated)] inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform"
                     >
                       <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                       <span>Clear All</span>
-                    </button>
+                    </motion.button>
                   )}
                 </div>
 
@@ -674,17 +728,23 @@ export default function ProjectIndex({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search projects or stack..."
-                    className="input-field w-full min-h-[40px] pl-9 pr-9 py-1.5 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-input)] text-[0.875rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color,box-shadow] duration-150"
+                    className="input-field w-full min-h-[40px] pl-9 pr-9 py-1.5 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-input)] text-[0.875rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color,box-shadow] duration-micro ease-ui"
                   />
                   {searchQuery && (
-                    <button
+                    <motion.button
                       type="button"
                       onClick={() => setSearchQuery("")}
+                      whileTap={
+                        reduceMotion ? undefined : { scale: TAP_SCALE.icon }
+                      }
+                      transition={
+                        reduceMotion ? { duration: 0 } : SPRING_TACTILE
+                      }
                       aria-label="Clear search query"
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-7 h-7 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-7 h-7 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform"
                     >
-                      <X className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    </button>
+                      <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    </motion.button>
                   )}
                 </div>
               </div>
@@ -704,13 +764,17 @@ export default function ProjectIndex({
                   criteria. Reset filters to inspect all {totalCount} live
                   deployments.
                 </p>
-                <button
+                <motion.button
                   type="button"
                   onClick={handleResetFilters}
-                  className="mt-5 min-h-[44px] px-5 py-2.5 rounded-lg btn-primary-optical font-mono text-[12px] font-medium uppercase tracking-[0.07em]"
+                  whileTap={
+                    reduceMotion ? undefined : { scale: TAP_SCALE.default }
+                  }
+                  transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                  className="mt-5 min-h-[44px] px-5 py-2.5 rounded-lg btn-primary-optical font-mono text-[12px] font-medium uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                 >
                   Reset Filters
-                </button>
+                </motion.button>
               </div>
             ) : (
               <>
@@ -746,12 +810,20 @@ export default function ProjectIndex({
                         <span>{archiveRangeLabel}</span>
                       </div>
                     ) : (
-                      <button
+                      <motion.button
                         type="button"
                         aria-expanded={showArchive}
                         aria-controls="archive-deployments-panel"
+                        variants={PRESS_VARIANTS}
+                        initial="rest"
+                        animate="rest"
+                        whileHover={reduceMotion ? undefined : "hover"}
+                        whileTap={reduceMotion ? undefined : "tap"}
+                        transition={
+                          reduceMotion ? { duration: 0 } : SPRING_TACTILE
+                        }
                         onClick={() => setArchiveExpanded((prev) => !prev)}
-                        className="group w-full min-h-[56px] px-5 py-4 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] font-medium uppercase tracking-[0.07em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                        className="w-full min-h-[56px] px-5 py-4 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] font-medium uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                       >
                         <span className="inline-flex items-center gap-2.5 text-left min-w-0">
                           <span className="truncate">
@@ -766,18 +838,23 @@ export default function ProjectIndex({
                               aria-hidden="true"
                             />
                           ) : (
-                            <Plus
-                              className="w-4 h-4 shrink-0 text-[var(--accent)] transition-transform duration-150 group-hover:rotate-90"
-                              strokeWidth={1.5}
+                            <motion.span
+                              variants={ICON_ROTATE_90}
+                              className="inline-flex shrink-0 will-change-transform"
                               aria-hidden="true"
-                            />
+                            >
+                              <Plus
+                                className="w-4 h-4 text-[var(--accent)]"
+                                strokeWidth={1.5}
+                              />
+                            </motion.span>
                           )}
                         </span>
 
                         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums shrink-0">
                           {archiveRangeLabel}
                         </span>
-                      </button>
+                      </motion.button>
                     )}
 
                     <AnimatePresence initial={false}>
@@ -791,19 +868,19 @@ export default function ProjectIndex({
                           }
                           initial={
                             reduceMotion || isFiltered
-                              ? { opacity: 1, height: "auto" }
-                              : { opacity: 0, height: 0 }
+                              ? { opacity: 1, y: 0 }
+                              : { opacity: 0, y: -8 }
                           }
-                          animate={{ opacity: 1, height: "auto" }}
+                          animate={{ opacity: 1, y: 0 }}
                           exit={
                             reduceMotion
-                              ? { opacity: 0, height: 0 }
-                              : { opacity: 0, height: 0 }
+                              ? { opacity: 0 }
+                              : { opacity: 0, y: -6 }
                           }
                           transition={
                             reduceMotion
                               ? { duration: 0 }
-                              : { duration: 0.34, ease: EASE_OUT }
+                              : { duration: DURATION.panel, ease: EASE_OUT }
                           }
                           onAnimationComplete={() => {
                             if (showArchive) {
@@ -812,8 +889,8 @@ export default function ProjectIndex({
                           }}
                           className={
                             archiveOverflowVisible
-                              ? "overflow-x-clip overflow-y-visible"
-                              : "overflow-hidden"
+                              ? "overflow-x-clip overflow-y-visible will-change-transform"
+                              : "overflow-hidden will-change-transform"
                           }
                         >
                           <div className={isFiltered ? "pt-1" : "pt-6"}>
@@ -831,23 +908,43 @@ export default function ProjectIndex({
                                     activeArchiveProject?.id === project.id;
 
                                   return (
-                                    <li
+                                    <motion.li
                                       key={project.id}
                                       data-project-id={project.id}
                                       data-display-index={rowIndex}
                                       data-active={isActive ? "true" : "false"}
+                                      tabIndex={0}
+                                      whileTap={
+                                        reduceMotion
+                                          ? undefined
+                                          : { scale: TAP_SCALE.default }
+                                      }
+                                      transition={
+                                        reduceMotion
+                                          ? { duration: 0 }
+                                          : SPRING_TACTILE
+                                      }
                                       onMouseEnter={() =>
                                         setActiveArchiveProjectId(project.id)
                                       }
                                       onFocus={() =>
                                         setActiveArchiveProjectId(project.id)
                                       }
+                                      onKeyDown={(e) => {
+                                        if (
+                                          e.target === e.currentTarget &&
+                                          (e.key === "Enter" || e.key === " ")
+                                        ) {
+                                          e.preventDefault();
+                                          setActiveArchiveProjectId(project.id);
+                                        }
+                                      }}
                                       onClick={(e) => {
                                         const target = e.target as HTMLElement;
                                         if (target.closest("a, button")) return;
                                         setActiveArchiveProjectId(project.id);
                                       }}
-                                      className={`group cursor-pointer rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-200 ${
+                                      className={`group cursor-pointer rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-fast ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${
                                         isActive
                                           ? "xl:bg-[var(--bg-elevated)] xl:border-[var(--accent-border)] bg-[var(--bg-raised)]"
                                           : "bg-[var(--bg-raised)] hover:border-[var(--accent-border)]"
@@ -898,22 +995,49 @@ export default function ProjectIndex({
                                           </div>
 
                                           <div className="hidden xl:flex items-center gap-2 shrink-0">
-                                            <a
+                                            <motion.a
                                               href={project.liveUrl}
                                               target="_blank"
                                               rel="noopener noreferrer"
                                               aria-label={`Open live deployment for ${project.title}`}
-                                              className="group/btn min-h-[36px] px-3 py-1.5 rounded-lg btn-primary-optical inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
+                                              onPointerDown={(e) =>
+                                                e.stopPropagation()
+                                              }
+                                              variants={PRESS_VARIANTS}
+                                              initial="rest"
+                                              animate="rest"
+                                              whileHover={
+                                                reduceMotion
+                                                  ? undefined
+                                                  : "hover"
+                                              }
+                                              whileTap={
+                                                reduceMotion ? undefined : "tap"
+                                              }
+                                              transition={
+                                                reduceMotion
+                                                  ? { duration: 0 }
+                                                  : SPRING_TACTILE
+                                              }
+                                              className="min-h-[36px] px-3 py-1.5 rounded-lg btn-primary-optical inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                                             >
                                               <span>Live</span>
-                                              <ArrowUpRight
-                                                className="w-3.5 h-3.5 transition-transform duration-150 group-hover/btn:translate-x-[2px]"
-                                                strokeWidth={1.5}
+                                              <motion.span
+                                                variants={ARROW_NUDGE_X_SM}
+                                                className="inline-flex shrink-0 will-change-transform"
                                                 aria-hidden="true"
-                                              />
-                                            </a>
-                                            <button
+                                              >
+                                                <ArrowUpRight
+                                                  className="w-3.5 h-3.5"
+                                                  strokeWidth={1.5}
+                                                />
+                                              </motion.span>
+                                            </motion.a>
+                                            <motion.button
                                               type="button"
+                                              onPointerDown={(e) =>
+                                                e.stopPropagation()
+                                              }
                                               onClick={(e) =>
                                                 handleOpenTeardown(
                                                   project,
@@ -921,15 +1045,36 @@ export default function ProjectIndex({
                                                 )
                                               }
                                               aria-label={`Open technical teardown for ${project.title}`}
-                                              className="group/btn min-h-[36px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
+                                              variants={PRESS_VARIANTS}
+                                              initial="rest"
+                                              animate="rest"
+                                              whileHover={
+                                                reduceMotion
+                                                  ? undefined
+                                                  : "hover"
+                                              }
+                                              whileTap={
+                                                reduceMotion ? undefined : "tap"
+                                              }
+                                              transition={
+                                                reduceMotion
+                                                  ? { duration: 0 }
+                                                  : SPRING_TACTILE
+                                              }
+                                              className="min-h-[36px] px-3 py-1.5 rounded-lg btn-optical inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                                             >
                                               <span>Teardown</span>
-                                              <Plus
-                                                className="w-3.5 h-3.5 transition-transform duration-150 group-hover/btn:rotate-90"
-                                                strokeWidth={1.5}
+                                              <motion.span
+                                                variants={ICON_ROTATE_90}
+                                                className="inline-flex shrink-0 will-change-transform"
                                                 aria-hidden="true"
-                                              />
-                                            </button>
+                                              >
+                                                <Plus
+                                                  className="w-3.5 h-3.5"
+                                                  strokeWidth={1.5}
+                                                />
+                                              </motion.span>
+                                            </motion.button>
                                           </div>
                                         </div>
 
@@ -938,39 +1083,83 @@ export default function ProjectIndex({
                                         </p>
 
                                         <div className="xl:hidden grid grid-cols-2 gap-2 pt-1">
-                                          <a
+                                          <motion.a
                                             href={project.liveUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="min-h-[44px] px-3 py-2 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
+                                            onPointerDown={(e) =>
+                                              e.stopPropagation()
+                                            }
+                                            variants={PRESS_VARIANTS}
+                                            initial="rest"
+                                            animate="rest"
+                                            whileHover={
+                                              reduceMotion ? undefined : "hover"
+                                            }
+                                            whileTap={
+                                              reduceMotion ? undefined : "tap"
+                                            }
+                                            transition={
+                                              reduceMotion
+                                                ? { duration: 0 }
+                                                : SPRING_TACTILE
+                                            }
+                                            className="min-h-[44px] px-3 py-2 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                                           >
                                             <span>Live Demo</span>
-                                            <ArrowUpRight
-                                              className="w-3.5 h-3.5"
-                                              strokeWidth={1.5}
+                                            <motion.span
+                                              variants={ARROW_NUDGE_X}
+                                              className="inline-flex shrink-0 will-change-transform"
                                               aria-hidden="true"
-                                            />
-                                          </a>
-                                          <button
+                                            >
+                                              <ArrowUpRight
+                                                className="w-3.5 h-3.5"
+                                                strokeWidth={1.5}
+                                              />
+                                            </motion.span>
+                                          </motion.a>
+                                          <motion.button
                                             type="button"
+                                            onPointerDown={(e) =>
+                                              e.stopPropagation()
+                                            }
                                             onClick={(e) =>
                                               handleOpenTeardown(
                                                 project,
                                                 e.currentTarget
                                               )
                                             }
-                                            className="min-h-[44px] px-3 py-2 rounded-lg btn-optical inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
+                                            variants={PRESS_VARIANTS}
+                                            initial="rest"
+                                            animate="rest"
+                                            whileHover={
+                                              reduceMotion ? undefined : "hover"
+                                            }
+                                            whileTap={
+                                              reduceMotion ? undefined : "tap"
+                                            }
+                                            transition={
+                                              reduceMotion
+                                                ? { duration: 0 }
+                                                : SPRING_TACTILE
+                                            }
+                                            className="min-h-[44px] px-3 py-2 rounded-lg btn-optical inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                                           >
                                             <span>Teardown</span>
-                                            <Plus
-                                              className="w-3.5 h-3.5"
-                                              strokeWidth={1.5}
+                                            <motion.span
+                                              variants={ICON_ROTATE_90}
+                                              className="inline-flex shrink-0 will-change-transform"
                                               aria-hidden="true"
-                                            />
-                                          </button>
+                                            >
+                                              <Plus
+                                                className="w-3.5 h-3.5"
+                                                strokeWidth={1.5}
+                                              />
+                                            </motion.span>
+                                          </motion.button>
                                         </div>
                                       </div>
-                                    </li>
+                                    </motion.li>
                                   );
                                 })}
                               </ol>
@@ -1042,7 +1231,7 @@ export default function ProjectIndex({
                                             reduceMotion
                                               ? { duration: 0 }
                                               : {
-                                                  duration: 0.36,
+                                                  duration: DURATION.panel,
                                                   ease: EASE_OUT,
                                                 }
                                           }
@@ -1077,20 +1266,39 @@ export default function ProjectIndex({
                                     </ul>
 
                                     <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-                                      <a
+                                      <motion.a
                                         href={activeArchiveProject.liveUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group/btn min-h-[44px] px-3 py-2 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.07em]"
+                                        variants={PRESS_VARIANTS}
+                                        initial="rest"
+                                        animate="rest"
+                                        whileHover={
+                                          reduceMotion ? undefined : "hover"
+                                        }
+                                        whileTap={
+                                          reduceMotion ? undefined : "tap"
+                                        }
+                                        transition={
+                                          reduceMotion
+                                            ? { duration: 0 }
+                                            : SPRING_TACTILE
+                                        }
+                                        className="min-h-[44px] px-3 py-2 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                                       >
                                         <span>Live Demo</span>
-                                        <ArrowUpRight
-                                          className="w-3.5 h-3.5 transition-transform duration-150 group-hover/btn:translate-x-[3px]"
-                                          strokeWidth={1.5}
+                                        <motion.span
+                                          variants={ARROW_NUDGE_X}
+                                          className="inline-flex shrink-0 will-change-transform"
                                           aria-hidden="true"
-                                        />
-                                      </a>
-                                      <button
+                                        >
+                                          <ArrowUpRight
+                                            className="w-3.5 h-3.5"
+                                            strokeWidth={1.5}
+                                          />
+                                        </motion.span>
+                                      </motion.a>
+                                      <motion.button
                                         type="button"
                                         onClick={(e) =>
                                           handleOpenTeardown(
@@ -1098,15 +1306,34 @@ export default function ProjectIndex({
                                             e.currentTarget
                                           )
                                         }
-                                        className="group/btn min-h-[44px] px-3 py-2 rounded-lg btn-optical inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.07em]"
+                                        variants={PRESS_VARIANTS}
+                                        initial="rest"
+                                        animate="rest"
+                                        whileHover={
+                                          reduceMotion ? undefined : "hover"
+                                        }
+                                        whileTap={
+                                          reduceMotion ? undefined : "tap"
+                                        }
+                                        transition={
+                                          reduceMotion
+                                            ? { duration: 0 }
+                                            : SPRING_TACTILE
+                                        }
+                                        className="min-h-[44px] px-3 py-2 rounded-lg btn-optical inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                                       >
                                         <span>Teardown</span>
-                                        <Plus
-                                          className="w-3.5 h-3.5 transition-transform duration-150 group-hover/btn:rotate-90"
-                                          strokeWidth={1.5}
+                                        <motion.span
+                                          variants={ICON_ROTATE_90}
+                                          className="inline-flex shrink-0 will-change-transform"
                                           aria-hidden="true"
-                                        />
-                                      </button>
+                                        >
+                                          <Plus
+                                            className="w-3.5 h-3.5"
+                                            strokeWidth={1.5}
+                                          />
+                                        </motion.span>
+                                      </motion.button>
                                     </div>
                                   </div>
                                 </aside>

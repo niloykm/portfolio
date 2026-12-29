@@ -1,7 +1,12 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { SPRING_LOGO } from "@/lib/motion";
+import { motion } from "motion/react";
+import {
+  SPRING_LOGO,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  useReducedMotionSafe,
+} from "@/lib/motion";
 
 export interface ProjectLogoMarkProps {
   projectId: string;
@@ -450,7 +455,7 @@ export default function ProjectLogoBadge({
   active = false,
   className = "",
 }: ProjectLogoBadgeProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
   const dims = SIZE_CLASSES[size];
 
   return (
@@ -458,15 +463,20 @@ export default function ProjectLogoBadge({
       data-project-logo-badge={projectId}
       aria-hidden="true"
       animate={
-        shouldReduceMotion
+        reduceMotion
           ? undefined
           : active
           ? { y: -1.5, scale: 1.04 }
           : { y: 0, scale: 1 }
       }
-      whileHover={shouldReduceMotion ? undefined : { y: -1.5, scale: 1.04 }}
-      transition={shouldReduceMotion ? { duration: 0 } : SPRING_LOGO}
-      className={`inline-flex items-center justify-center shrink-0 rounded-lg bg-[var(--bg-elevated)] border transition-[border-color,box-shadow,background-color] duration-200 will-change-transform ${
+      whileHover={reduceMotion ? undefined : { y: -1.5, scale: 1.04 }}
+      whileTap={
+        reduceMotion
+          ? undefined
+          : { scale: TAP_SCALE.icon, transition: SPRING_TACTILE }
+      }
+      transition={reduceMotion ? { duration: 0 } : SPRING_LOGO}
+      className={`inline-flex items-center justify-center shrink-0 rounded-lg bg-[var(--bg-elevated)] border transition-[border-color,box-shadow,background-color] duration-fast ease-ui will-change-transform ${
         dims.box
       } ${
         active
