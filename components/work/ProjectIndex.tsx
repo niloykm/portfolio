@@ -26,11 +26,15 @@ import {
   SPRING_PILL,
   SPRING_TACTILE,
   TAP_SCALE,
+  useCanHover,
   useIsMobileViewport,
   useReducedMotionSafe,
 } from "@/lib/motion";
 import { getPublicProjects } from "@/lib/projects";
-import { semanticFallbackSearch } from "@/lib/projectSearch";
+import {
+  EMPTY_STATE_SUGGESTIONS,
+  semanticFallbackSearch,
+} from "@/lib/projectSearch";
 import ProjectLogoBadge from "./ProjectLogo";
 import TeardownDrawer from "./TeardownDrawer";
 
@@ -117,6 +121,7 @@ interface FeaturedProjectPlateProps {
   project: Project;
   displayIndex: string;
   reduceMotion: boolean;
+  canHover: boolean;
   isMobile: boolean;
   priority: boolean;
   onOpenTeardown: (project: Project, trigger: HTMLElement | null) => void;
@@ -126,6 +131,7 @@ function FeaturedProjectPlate({
   project,
   displayIndex,
   reduceMotion,
+  canHover,
   isMobile,
   priority,
   onOpenTeardown,
@@ -179,11 +185,13 @@ function FeaturedProjectPlate({
         shouldShow ? { opacity: 1, y: 0 } : { opacity: 0, y: hiddenY }
       }
       whileHover={
-        reduceMotion
-          ? undefined
-          : { y: -2, transition: { duration: DURATION.fast, ease: EASE_OUT } }
+        canHover && !reduceMotion
+          ? { y: -2, transition: { duration: DURATION.fast, ease: EASE_OUT } }
+          : undefined
       }
-      onHoverStart={() => setIsPlateHovered(true)}
+      onHoverStart={() => {
+        if (canHover) setIsPlateHovered(true);
+      }}
       onHoverEnd={() => setIsPlateHovered(false)}
       transition={
         reduceMotion
@@ -193,11 +201,18 @@ function FeaturedProjectPlate({
       className="group rounded-xl bg-[var(--bg-raised)] optical-frame p-2.5 sm:p-3 lg:p-3.5 transition-[border-color,background-color] duration-fast ease-ui hover:border-[var(--accent-border)] will-change-transform"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
-        {/* Always-Visible 16:10 Live Screenshot Plate */}
+        {/* Always-Visible 16:10 Live Screenshot Plate (tap opens teardown) */}
         <div className="lg:col-span-6 min-w-0">
-          <div className="relative w-full aspect-[16/10] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+          <button
+            type="button"
+            onClick={(e) => onOpenTeardown(project, e.currentTarget)}
+            aria-label={`Inspect technical teardown for ${project.title}`}
+            className="block w-full text-left relative aspect-[16/10] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
             <motion.div
-              animate={{ scale: isPlateHovered && !reduceMotion ? 1.025 : 1 }}
+              animate={{
+                scale: canHover && isPlateHovered && !reduceMotion ? 1.025 : 1,
+              }}
               transition={
                 reduceMotion
                   ? { duration: 0 }
@@ -218,7 +233,7 @@ function FeaturedProjectPlate({
                 className="w-full h-full object-cover object-top"
               />
             </motion.div>
-          </div>
+          </button>
         </div>
 
         {/* Project Identity, Readable Summary, Stack Pills & Actions */}
@@ -239,7 +254,7 @@ function FeaturedProjectPlate({
                       {project.category}
                     </span>
                   </div>
-                  <h3 className="mt-0.5 font-display font-semibold text-[1.25rem] sm:text-[1.45rem] leading-[1.15] tracking-[-0.025em] text-[var(--ink-primary)] truncate">
+                  <h3 className="mt-0.5 font-display font-semibold text-[1.25rem] sm:text-[1.45rem] leading-[1.15] tracking-[-0.025em] text-[var(--ink-primary)] sm:truncate">
                     {project.title}
                   </h3>
                 </div>
@@ -301,7 +316,7 @@ function FeaturedProjectPlate({
                 variants={PRESS_VARIANTS}
                 initial="rest"
                 animate="rest"
-                whileHover={reduceMotion ? undefined : "hover"}
+                whileHover={canHover && !reduceMotion ? "hover" : undefined}
                 whileTap={reduceMotion ? undefined : "tap"}
                 transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                 className="min-h-[44px] px-4 py-2 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
@@ -323,7 +338,7 @@ function FeaturedProjectPlate({
                 variants={PRESS_VARIANTS}
                 initial="rest"
                 animate="rest"
-                whileHover={reduceMotion ? undefined : "hover"}
+                whileHover={canHover && !reduceMotion ? "hover" : undefined}
                 whileTap={reduceMotion ? undefined : "tap"}
                 transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                 className="min-h-[44px] px-4 py-2 rounded-lg btn-optical inline-flex items-center justify-center gap-1.5 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
@@ -361,8 +376,11 @@ export default function ProjectIndex({
   onExternalProjectHandled,
 }: ProjectIndexProps) {
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const isMobile = useIsMobileViewport();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const archiveOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const archiveCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const publicProjects = useMemo(() => {
     const source =
@@ -384,6 +402,8 @@ export default function ProjectIndex({
   const [activeStackTag, setActiveStackTag] = useState<string>(externalStackTag);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [archiveExpanded, setArchiveExpanded] = useState(false);
+  const [archiveRendered, setArchiveRendered] = useState(false);
+  const [archiveVisualOpen, setArchiveVisualOpen] = useState(false);
   const [archiveOverflowVisible, setArchiveOverflowVisible] = useState(false);
   const [activeArchiveProjectId, setActiveArchiveProjectId] = useState<string>(
     () => archiveProjects[0]?.id ?? ""
@@ -481,13 +501,59 @@ export default function ProjectIndex({
   const showArchive =
     filteredArchiveProjects.length > 0 && (archiveExpanded || isFiltered);
 
+  // Smooth GPU + CSS grid-row disclosure state machine for both open AND close.
   useEffect(() => {
-    if (!showArchive) {
-      setArchiveOverflowVisible(false);
-    } else if (reduceMotion) {
-      setArchiveOverflowVisible(true);
+    if (archiveOpenTimerRef.current) {
+      clearTimeout(archiveOpenTimerRef.current);
+      archiveOpenTimerRef.current = null;
     }
-  }, [showArchive, reduceMotion]);
+    if (archiveCloseTimerRef.current) {
+      clearTimeout(archiveCloseTimerRef.current);
+      archiveCloseTimerRef.current = null;
+    }
+
+    let raf1 = 0;
+    let raf2 = 0;
+
+    if (showArchive) {
+      setArchiveRendered(true);
+      if (reduceMotion || isFiltered) {
+        setArchiveVisualOpen(true);
+        setArchiveOverflowVisible(true);
+      } else {
+        raf1 = window.requestAnimationFrame(() => {
+          raf2 = window.requestAnimationFrame(() => {
+            setArchiveVisualOpen(true);
+          });
+        });
+        archiveOpenTimerRef.current = setTimeout(() => {
+          setArchiveOverflowVisible(true);
+        }, 350);
+      }
+    } else {
+      setArchiveOverflowVisible(false);
+      setArchiveVisualOpen(false);
+      if (reduceMotion) {
+        setArchiveRendered(false);
+      } else {
+        archiveCloseTimerRef.current = setTimeout(() => {
+          setArchiveRendered(false);
+        }, 360);
+      }
+    }
+
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+    };
+  }, [showArchive, reduceMotion, isFiltered]);
+
+  useEffect(() => {
+    return () => {
+      if (archiveOpenTimerRef.current) clearTimeout(archiveOpenTimerRef.current);
+      if (archiveCloseTimerRef.current) clearTimeout(archiveCloseTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (filteredArchiveProjects.length === 0) return;
@@ -575,7 +641,7 @@ export default function ProjectIndex({
       aria-labelledby="work-heading"
       className="bg-[var(--bg-canvas)] text-[var(--ink-primary)] scroll-mt-14"
     >
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14 py-12 sm:py-16 md:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-10">
           {/* Sticky Left Architectural Rail (25% desktop column) */}
           <SectionRail
@@ -636,11 +702,11 @@ export default function ProjectIndex({
 
             {/* Canonical Category Tabs + Search + Dynamic Stack Chips */}
             <div className="mt-7 pb-5 border-b border-[var(--border-hairline)] space-y-3.5">
-              {/* Row 1: Full-width Mutually Exclusive Domain Tabs (single row on desktop/tablet) */}
+              {/* Row 1: Full-width Mutually Exclusive Domain Tabs (scrollable rail on mobile, single row on desktop) */}
               <div
                 role="tablist"
                 aria-label="Filter projects by domain"
-                className="w-full md:w-fit flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-[var(--bg-raised)] optical-frame"
+                className="w-full lg:w-fit flex flex-nowrap lg:flex-wrap items-center gap-1 p-1.5 rounded-xl bg-[var(--bg-raised)] optical-frame overflow-x-auto lg:overflow-visible no-scrollbar snap-x scroll-rail-fade pr-6 lg:pr-1.5"
               >
                 {filterCategories.map((category) => {
                   const isSelected = activeCategory === category;
@@ -660,7 +726,7 @@ export default function ProjectIndex({
                         reduceMotion ? { duration: 0 } : SPRING_TACTILE
                       }
                       onClick={() => setActiveCategory(category)}
-                      className={`relative min-h-[38px] px-3 py-1.5 rounded-lg inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-micro ease-ui whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform ${
+                      className={`relative min-h-[44px] lg:min-h-[38px] px-3.5 lg:px-3 py-1.5 rounded-lg inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-micro ease-ui whitespace-nowrap snap-start shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform ${
                         isSelected
                           ? "text-[var(--ink-primary)] font-medium"
                           : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
@@ -691,63 +757,65 @@ export default function ProjectIndex({
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div
                   aria-label="Filter projects by technology stack"
-                  className="flex flex-wrap items-center gap-1.5 min-w-0"
+                  className="flex items-center gap-1.5 min-w-0"
                 >
-                  <span className="font-mono text-[11px] uppercase tracking-[0.07em] text-[var(--ink-muted)] mr-1">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.07em] text-[var(--ink-muted)] mr-1 shrink-0">
                     Stack:
                   </span>
-                  {stackChipCounts.map((chip) => {
-                    const isActive = activeStackTag === chip.key;
-                    const isDisabled = chip.count === 0 && !isActive;
-                    return (
+                  <div className="flex flex-nowrap lg:flex-wrap items-center gap-1.5 min-w-0 overflow-x-auto lg:overflow-visible no-scrollbar snap-x scroll-rail-fade py-0.5 pr-6 lg:pr-0">
+                    {stackChipCounts.map((chip) => {
+                      const isActive = activeStackTag === chip.key;
+                      const isDisabled = chip.count === 0 && !isActive;
+                      return (
+                        <motion.button
+                          key={chip.key}
+                          type="button"
+                          disabled={isDisabled}
+                          aria-pressed={isActive}
+                          data-stack-chip={chip.key}
+                          data-stack-count={chip.count}
+                          whileTap={
+                            reduceMotion || isDisabled
+                              ? undefined
+                              : { scale: TAP_SCALE.default }
+                          }
+                          transition={
+                            reduceMotion ? { duration: 0 } : SPRING_TACTILE
+                          }
+                          onClick={() => handleToggleStack(chip.key)}
+                          className={`min-h-[44px] lg:min-h-[34px] px-3 lg:px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 font-mono text-[11px] transition-[background-color,border-color,color] duration-micro ease-ui whitespace-nowrap shrink-0 snap-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform ${
+                            isActive
+                              ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)] font-medium"
+                              : isDisabled
+                              ? "bg-[var(--bg-raised)] border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-45 cursor-not-allowed"
+                              : "bg-[var(--bg-raised)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)]"
+                          }`}
+                        >
+                          <span>{chip.label}</span>
+                          <span className="text-[10px] text-[var(--ink-muted)] tabular-nums">
+                            {chip.count}
+                          </span>
+                        </motion.button>
+                      );
+                    })}
+
+                    {isFiltered && (
                       <motion.button
-                        key={chip.key}
                         type="button"
-                        disabled={isDisabled}
-                        aria-pressed={isActive}
-                        data-stack-chip={chip.key}
-                        data-stack-count={chip.count}
+                        onClick={handleResetFilters}
                         whileTap={
-                          reduceMotion || isDisabled
-                            ? undefined
-                            : { scale: TAP_SCALE.default }
+                          reduceMotion ? undefined : { scale: TAP_SCALE.default }
                         }
                         transition={
                           reduceMotion ? { duration: 0 } : SPRING_TACTILE
                         }
-                        onClick={() => handleToggleStack(chip.key)}
-                        className={`min-h-[34px] px-2.5 py-1 rounded-md border inline-flex items-center gap-1.5 font-mono text-[11px] transition-[background-color,border-color,color] duration-micro ease-ui whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform ${
-                          isActive
-                            ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--ink-primary)] font-medium"
-                            : isDisabled
-                            ? "bg-[var(--bg-raised)] border-[var(--border-hairline)] text-[var(--ink-muted)] opacity-45 cursor-not-allowed"
-                            : "bg-[var(--bg-raised)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)]"
-                        }`}
+                        className="min-h-[44px] lg:min-h-[34px] px-3 lg:px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--bg-elevated)] inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent)] hover:text-[var(--accent-hover)] whitespace-nowrap shrink-0 snap-start transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform"
                       >
-                        <span>{chip.label}</span>
-                        <span className="text-[10px] text-[var(--ink-muted)] tabular-nums">
-                          {chip.count}
-                        </span>
+                        <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Clear All</span>
                       </motion.button>
-                    );
-                  })}
-
-                  {isFiltered && (
-                    <motion.button
-                      type="button"
-                      onClick={handleResetFilters}
-                      whileTap={
-                        reduceMotion ? undefined : { scale: TAP_SCALE.default }
-                      }
-                      transition={
-                        reduceMotion ? { duration: 0 } : SPRING_TACTILE
-                      }
-                      className="min-h-[34px] px-2.5 py-1 rounded-md border border-[var(--accent-border)] bg-[var(--bg-elevated)] inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform"
-                    >
-                      <X className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Clear All</span>
-                    </motion.button>
-                  )}
+                    )}
+                  </div>
                 </div>
 
                 {/* Instant Search Input */}
@@ -766,7 +834,7 @@ export default function ProjectIndex({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search projects or stack..."
-                    className="input-field w-full min-h-[40px] pl-9 pr-9 py-1.5 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-input)] text-[0.875rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color,box-shadow] duration-micro ease-ui"
+                    className="input-field w-full min-h-[44px] lg:min-h-[40px] pl-10 lg:pl-9 pr-11 lg:pr-9 py-2 lg:py-1.5 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-input)] text-[16px] lg:text-[0.875rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color,box-shadow] duration-micro ease-ui"
                   />
                   {searchQuery && (
                     <motion.button
@@ -779,9 +847,9 @@ export default function ProjectIndex({
                         reduceMotion ? { duration: 0 } : SPRING_TACTILE
                       }
                       aria-label="Clear search query"
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-7 h-7 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform"
+                      className="absolute right-0 lg:right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 lg:w-7 lg:h-7 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] will-change-transform"
                     >
-                      <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <X className="w-4 h-4 lg:w-3.5 lg:h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     </motion.button>
                   )}
                 </div>
@@ -792,16 +860,33 @@ export default function ProjectIndex({
             {matchingCount === 0 ? (
               <div
                 data-empty-state="true"
-                className="mt-7 rounded-xl bg-[var(--bg-raised)] optical-frame p-8 md:p-10"
+                className="mt-7 rounded-xl bg-[var(--bg-raised)] optical-frame p-6 sm:p-8 md:p-10"
               >
                 <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
                   00 / NO MATCHING SYSTEMS
                 </p>
                 <p className="mt-2.5 text-[0.95rem] text-[var(--ink-secondary)] max-w-[54ch]">
                   No shipped projects match the current domain, stack, or search
-                  criteria. Reset filters to inspect all {totalCount} live
-                  deployments.
+                  criteria. Reset filters or try a quick search below to inspect
+                  all {totalCount} live deployments.
                 </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {EMPTY_STATE_SUGGESTIONS.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory("All");
+                        setActiveStackTag("");
+                        onClearStackTag?.();
+                        setSearchQuery(suggestion);
+                      }}
+                      className="min-h-[44px] px-3 py-2 rounded-lg btn-optical font-mono text-[11px] text-[var(--ink-secondary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
                 <motion.button
                   type="button"
                   onClick={handleResetFilters}
@@ -828,6 +913,7 @@ export default function ProjectIndex({
                           formatIndex(idx + 1)
                         }
                         reduceMotion={reduceMotion}
+                        canHover={canHover}
                         isMobile={isMobile}
                         priority={idx === 0}
                         onOpenTeardown={handleOpenTeardown}
@@ -855,16 +941,18 @@ export default function ProjectIndex({
                         variants={PRESS_VARIANTS}
                         initial="rest"
                         animate="rest"
-                        whileHover={reduceMotion ? undefined : "hover"}
+                        whileHover={
+                          canHover && !reduceMotion ? "hover" : undefined
+                        }
                         whileTap={reduceMotion ? undefined : "tap"}
                         transition={
                           reduceMotion ? { duration: 0 } : SPRING_TACTILE
                         }
                         onClick={() => setArchiveExpanded((prev) => !prev)}
-                        className="w-full min-h-[56px] px-5 py-4 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] font-medium uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                        className="w-full min-h-[56px] px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl btn-optical flex items-center justify-between gap-3 font-mono text-[12px] font-medium uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                       >
                         <span className="inline-flex items-center gap-2.5 text-left min-w-0">
-                          <span className="truncate">
+                          <span className="leading-snug sm:truncate">
                             {showArchive
                               ? `Collapse Archive (${filteredArchiveProjects.length})`
                               : `View All ${matchingCount} Shipped Projects (+${filteredArchiveProjects.length} Archive)`}
@@ -895,99 +983,88 @@ export default function ProjectIndex({
                       </motion.button>
                     )}
 
-                    <AnimatePresence initial={false}>
-                      {showArchive && (
-                        <motion.div
-                          id="archive-deployments-panel"
-                          key="archive-panel"
-                          data-open="true"
-                          data-overflow-visible={
-                            archiveOverflowVisible ? "true" : "false"
-                          }
-                          initial={
-                            reduceMotion || isFiltered
-                              ? { opacity: 1, y: 0 }
-                              : { opacity: 0, y: -8 }
-                          }
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={
-                            reduceMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, y: -6 }
-                          }
-                          transition={
-                            reduceMotion
-                              ? { duration: 0 }
-                              : { duration: DURATION.panel, ease: EASE_OUT }
-                          }
-                          onAnimationComplete={() => {
-                            if (showArchive) {
-                              setArchiveOverflowVisible(true);
-                            }
-                          }}
-                          className={
-                            archiveOverflowVisible
-                              ? "overflow-x-clip overflow-y-visible will-change-transform"
-                              : "overflow-hidden will-change-transform"
-                          }
-                        >
-                          <div className={isFiltered ? "pt-1" : "pt-6"}>
-                            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                              {/* Archive Ledger Rows (Desktop) / Full-Bleed Cards (Mobile) */}
-                              <ol
-                                data-tier="archive"
-                                className="xl:col-span-7 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4 xl:gap-2.5"
-                              >
-                                {filteredArchiveProjects.map((project, idx) => {
-                                  const rowIndex =
-                                    visibleIndexById.get(project.id) ||
-                                    formatIndex(archiveStartNum + idx);
-                                  const isActive =
-                                    activeArchiveProject?.id === project.id;
+                    {archiveRendered && (
+                      <div
+                        id="archive-deployments-panel"
+                        data-open={archiveVisualOpen ? "true" : "false"}
+                        data-overflow-visible={
+                          archiveOverflowVisible ? "true" : "false"
+                        }
+                        aria-hidden={!archiveVisualOpen}
+                        className="disclosure-grid"
+                      >
+                        <div className="disclosure-grid-inner">
+                          <div className="disclosure-grid-content">
+                            <div className={isFiltered ? "pt-1" : "pt-6"}>
+                              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                                {/* Archive Ledger Rows (Desktop) / Full-Bleed Cards (Mobile) */}
+                                <ol
+                                  data-tier="archive"
+                                  className="xl:col-span-7 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4 xl:gap-2.5"
+                                >
+                                  {filteredArchiveProjects.map((project, idx) => {
+                                    const rowIndex =
+                                      visibleIndexById.get(project.id) ||
+                                      formatIndex(archiveStartNum + idx);
+                                    const isActive =
+                                      activeArchiveProject?.id === project.id;
 
-                                  return (
-                                    <motion.li
-                                      key={project.id}
-                                      data-project-id={project.id}
-                                      data-display-index={rowIndex}
-                                      data-active={isActive ? "true" : "false"}
-                                      tabIndex={0}
-                                      whileTap={
-                                        reduceMotion
-                                          ? undefined
-                                          : { scale: TAP_SCALE.default }
-                                      }
-                                      transition={
-                                        reduceMotion
-                                          ? { duration: 0 }
-                                          : SPRING_TACTILE
-                                      }
-                                      onMouseEnter={() =>
-                                        setActiveArchiveProjectId(project.id)
-                                      }
-                                      onFocus={() =>
-                                        setActiveArchiveProjectId(project.id)
-                                      }
-                                      onKeyDown={(e) => {
-                                        if (
-                                          e.target === e.currentTarget &&
-                                          (e.key === "Enter" || e.key === " ")
-                                        ) {
-                                          e.preventDefault();
-                                          setActiveArchiveProjectId(project.id);
+                                    return (
+                                      <motion.li
+                                        key={project.id}
+                                        data-project-id={project.id}
+                                        data-display-index={rowIndex}
+                                        data-active={isActive ? "true" : "false"}
+                                        tabIndex={0}
+                                        whileTap={
+                                          canHover && !reduceMotion
+                                            ? { scale: TAP_SCALE.default }
+                                            : undefined
                                         }
-                                      }}
-                                      onClick={(e) => {
-                                        const target = e.target as HTMLElement;
-                                        if (target.closest("a, button")) return;
-                                        setActiveArchiveProjectId(project.id);
-                                      }}
-                                      className={`group cursor-pointer rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-fast ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${
-                                        isActive
-                                          ? "xl:bg-[var(--bg-elevated)] xl:border-[var(--accent-border)] bg-[var(--bg-raised)]"
-                                          : "bg-[var(--bg-raised)] hover:border-[var(--accent-border)]"
-                                      }`}
-                                    >
+                                        transition={
+                                          reduceMotion
+                                            ? { duration: 0 }
+                                            : SPRING_TACTILE
+                                        }
+                                        onMouseEnter={() => {
+                                          if (canHover) {
+                                            setActiveArchiveProjectId(project.id);
+                                          }
+                                        }}
+                                        onFocus={() =>
+                                          setActiveArchiveProjectId(project.id)
+                                        }
+                                        onKeyDown={(e) => {
+                                          if (
+                                            e.target === e.currentTarget &&
+                                            (e.key === "Enter" || e.key === " ")
+                                          ) {
+                                            e.preventDefault();
+                                            setActiveArchiveProjectId(project.id);
+                                          }
+                                        }}
+                                        onClick={(e) => {
+                                          const target = e.target as HTMLElement;
+                                          if (target.closest("a, button")) return;
+                                          if (
+                                            typeof window !== "undefined" &&
+                                            !window.matchMedia("(min-width: 1280px)")
+                                              .matches
+                                          ) {
+                                            handleOpenTeardown(
+                                              project,
+                                              e.currentTarget
+                                            );
+                                            return;
+                                          }
+                                          setActiveArchiveProjectId(project.id);
+                                        }}
+                                        className={`group cursor-pointer rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-fast ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${
+                                          isActive
+                                            ? "xl:bg-[var(--bg-elevated)] xl:border-[var(--accent-border)] bg-[var(--bg-raised)]"
+                                            : "bg-[var(--bg-raised)] hover:border-[var(--accent-border)]"
+                                        }`}
+                                      >
                                       {/* Mobile / Tablet Inline 16:10 Screenshot */}
                                       <div className="xl:hidden p-2 pb-0">
                                         <div className="relative w-full aspect-[16/10] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
@@ -1016,7 +1093,7 @@ export default function ProjectIndex({
                                                 active={isActive}
                                               />
                                               <div className="min-w-0">
-                                                <h3 className="font-display font-semibold text-[1.05rem] leading-tight text-[var(--ink-primary)] truncate">
+                                                <h3 className="font-display font-semibold text-[1.05rem] leading-tight text-[var(--ink-primary)] sm:truncate">
                                                   {project.title}
                                                 </h3>
                                                 <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] truncate">
@@ -1046,9 +1123,9 @@ export default function ProjectIndex({
                                                 initial="rest"
                                                 animate="rest"
                                                 whileHover={
-                                                  reduceMotion
-                                                    ? undefined
-                                                    : "hover"
+                                                  canHover && !reduceMotion
+                                                    ? "hover"
+                                                    : undefined
                                                 }
                                                 whileTap={
                                                   reduceMotion ? undefined : "tap"
@@ -1088,9 +1165,9 @@ export default function ProjectIndex({
                                                 initial="rest"
                                                 animate="rest"
                                                 whileHover={
-                                                  reduceMotion
-                                                    ? undefined
-                                                    : "hover"
+                                                  canHover && !reduceMotion
+                                                    ? "hover"
+                                                    : undefined
                                                 }
                                                 whileTap={
                                                   reduceMotion ? undefined : "tap"
@@ -1142,7 +1219,7 @@ export default function ProjectIndex({
                                             initial="rest"
                                             animate="rest"
                                             whileHover={
-                                              reduceMotion ? undefined : "hover"
+                                              canHover && !reduceMotion ? "hover" : undefined
                                             }
                                             whileTap={
                                               reduceMotion ? undefined : "tap"
@@ -1181,7 +1258,7 @@ export default function ProjectIndex({
                                             initial="rest"
                                             animate="rest"
                                             whileHover={
-                                              reduceMotion ? undefined : "hover"
+                                              canHover && !reduceMotion ? "hover" : undefined
                                             }
                                             whileTap={
                                               reduceMotion ? undefined : "tap"
@@ -1330,7 +1407,7 @@ export default function ProjectIndex({
                                         initial="rest"
                                         animate="rest"
                                         whileHover={
-                                          reduceMotion ? undefined : "hover"
+                                          canHover && !reduceMotion ? "hover" : undefined
                                         }
                                         whileTap={
                                           reduceMotion ? undefined : "tap"
@@ -1366,7 +1443,7 @@ export default function ProjectIndex({
                                         initial="rest"
                                         animate="rest"
                                         whileHover={
-                                          reduceMotion ? undefined : "hover"
+                                          canHover && !reduceMotion ? "hover" : undefined
                                         }
                                         whileTap={
                                           reduceMotion ? undefined : "tap"
@@ -1394,11 +1471,12 @@ export default function ProjectIndex({
                                   </div>
                                 </aside>
                               )}
+                              </div>
                             </div>
                           </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </>

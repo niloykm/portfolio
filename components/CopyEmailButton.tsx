@@ -8,6 +8,7 @@ import {
   EASE_OUT,
   SPRING_TACTILE,
   TAP_SCALE,
+  useIsMobileViewport,
   useReducedMotionSafe,
 } from "@/lib/motion";
 
@@ -22,7 +23,7 @@ const DEFAULT_EMAIL = "niloykumarmohonta@gmail.com";
 
 /**
  * B6 Atmospheric Optical-Border email copy button with a smooth 2px-blur
- * AnimatePresence morph between idle and "Copied ✓" states plus live ARIA status.
+ * AnimatePresence morph on desktop (GPU opacity/y on mobile) plus live ARIA status.
  */
 export default function CopyEmailButton({
   email = DEFAULT_EMAIL,
@@ -31,6 +32,7 @@ export default function CopyEmailButton({
   className = "",
 }: CopyEmailButtonProps) {
   const reduceMotion = useReducedMotionSafe();
+  const isMobile = useIsMobileViewport();
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -103,12 +105,20 @@ export default function CopyEmailButton({
             initial={
               reduceMotion
                 ? { opacity: 1 }
+                : isMobile
+                ? { opacity: 0, y: 2 }
                 : { opacity: 0, filter: "blur(2px)", y: 2 }
             }
-            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+            animate={
+              isMobile
+                ? { opacity: 1, y: 0 }
+                : { opacity: 1, filter: "blur(0px)", y: 0 }
+            }
             exit={
               reduceMotion
                 ? { opacity: 1 }
+                : isMobile
+                ? { opacity: 0, y: -2 }
                 : { opacity: 0, filter: "blur(2px)", y: -2 }
             }
             transition={

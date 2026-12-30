@@ -20,6 +20,7 @@ import {
   EASE_OUT,
   SPRING_TACTILE,
   TAP_SCALE,
+  useCanHover,
   useReducedMotionSafe,
 } from "@/lib/motion";
 import { semanticFallbackSearch } from "@/lib/projectSearch";
@@ -29,6 +30,13 @@ import { useTheme } from "@/components/ThemeProvider";
 import ProjectLogoBadge from "@/components/work/ProjectLogo";
 
 const CONTACT_EMAIL = "niloykumarmohonta@gmail.com";
+
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -91,13 +99,20 @@ export default function CommandPalette({
   onSelectProject,
 }: CommandPaletteProps) {
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const { scrollTo } = useSmoothScroll();
   const { theme, toggleTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [viewportStyle, setViewportStyle] = useState<{
+    top: number;
+    height: number;
+  } | null>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const skipReturnFocusRef = useRef(false);
@@ -106,10 +121,49 @@ export default function CommandPalette({
 
   useEffect(() => {
     setMounted(true);
+    if (typeof window !== "undefined" && window.matchMedia) {
+      const mq = window.matchMedia("(max-width: 639px)");
+      const update = () => setIsMobile(mq.matches);
+      update();
+      mq.addEventListener("change", update);
+      return () => {
+        mq.removeEventListener("change", update);
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      };
+    }
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  // Track visualViewport on mobile so the bottom-sheet stays clear of the software keyboard
+  useEffect(() => {
+    if (!open || !isMobile || typeof window === "undefined") {
+      setViewportStyle(null);
+      return;
+    }
+
+    const vv = window.visualViewport;
+    if (!vv) {
+      setViewportStyle(null);
+      return;
+    }
+
+    const syncViewport = () => {
+      setViewportStyle({
+        top: Math.max(0, Math.round(vv.offsetTop)),
+        height: Math.max(240, Math.round(vv.height)),
+      });
+    };
+
+    syncViewport();
+    vv.addEventListener("resize", syncViewport);
+    vv.addEventListener("scroll", syncViewport);
+    return () => {
+      vv.removeEventListener("resize", syncViewport);
+      vv.removeEventListener("scroll", syncViewport);
+    };
+  }, [open, isMobile]);
 
   const unlockScroll = useCallback(() => {
     if (!isScrollLockedRef.current) return;
@@ -294,7 +348,7 @@ export default function CommandPalette({
     [onClose, scrollTo, reduceMotion, toggleTheme, onSelectProject]
   );
 
-  // Keyboard navigation inside open modal
+  // Keyboard navigation + focus trap inside open modal
   useEffect(() => {
     if (!open) return;
 
@@ -302,6 +356,33 @@ export default function CommandPalette({
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter(
+          (el) =>
+            !el.hasAttribute("disabled") &&
+            el.getAttribute("aria-hidden") !== "true" &&
+            el.offsetParent !== null
+        );
+        if (focusables.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey) {
+          if (active === first || !dialogRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !dialogRef.current.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
         return;
       }
       if (event.key === "ArrowDown") {
@@ -339,7 +420,10 @@ export default function CommandPalette({
 
   if (!mounted) return null;
 
-  const grouped: Array<{ group: CommandGroup; items: Array<{ item: CommandItem; flatIdx: number }> }> = [];
+  const grouped: Array<{
+    group: CommandGroup;
+    items: Array<{ item: CommandItem; flatIdx: number }>;
+  }> = [];
   const groupOrder: CommandGroup[] = [
     "Navigation",
     "Quick Actions",
@@ -358,7 +442,14 @@ export default function CommandPalette({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[10vh] sm:pt-[12vh]">
+        <div
+          style={
+            isMobile && viewportStyle
+              ? { top: viewportStyle.top, height: viewportStyle.height }
+              : undefined
+          }
+          className="fixed inset-x-0 top-0 bottom-0 z-[80] flex items-end sm:items-start justify-center sm:px-4 sm:pt-[12vh]"
+        >
           <motion.div
             aria-hidden="true"
             onClick={onClose}
@@ -374,30 +465,50 @@ export default function CommandPalette({
           />
 
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Quick command palette"
             data-command-palette="true"
+            data-palette-mode={isMobile ? "bottom-sheet" : "modal"}
             initial={
               reduceMotion
                 ? { opacity: 0 }
+                : isMobile
+                ? { y: "100%", opacity: 1 }
                 : { opacity: 0, scale: 0.97, y: -8 }
             }
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            animate={
+              reduceMotion
+                ? { opacity: 1 }
+                : isMobile
+                ? { y: "0%", opacity: 1 }
+                : { opacity: 1, scale: 1, y: 0 }
+            }
             exit={
               reduceMotion
                 ? { opacity: 0 }
+                : isMobile
+                ? { y: "100%", opacity: 1 }
                 : { opacity: 0, scale: 0.97, y: -8 }
             }
             transition={
               reduceMotion
                 ? { duration: 0 }
+                : isMobile
+                ? { duration: DURATION.panel, ease: [0.32, 0.72, 0, 1] }
                 : { duration: DURATION.fast, ease: EASE_OUT }
             }
-            className="relative z-10 w-full max-w-[600px] rounded-xl bg-[var(--bg-raised)] border border-[var(--border-hairline)] shadow-[inset_0_1px_0_var(--specular-top)] overflow-hidden will-change-transform"
+            className="relative z-10 w-full sm:max-w-[600px] max-h-[88dvh] sm:max-h-none flex flex-col rounded-t-2xl sm:rounded-xl bg-[var(--bg-raised)] border-t sm:border border-[var(--border-hairline)] shadow-[inset_0_1px_0_var(--specular-top)] overflow-hidden will-change-transform"
           >
+            {/* Mobile Sheet Handle */}
+            <div
+              aria-hidden="true"
+              className="sm:hidden mx-auto mt-2.5 mb-0.5 h-1 w-10 rounded-full bg-[var(--border-input)] shrink-0"
+            />
+
             {/* Search Header */}
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-hairline)]">
+            <div className="flex items-center gap-2 sm:gap-3 px-4 py-1.5 sm:py-3 border-b border-[var(--border-hairline)] shrink-0">
               <Search
                 className="w-4 h-4 text-[var(--ink-muted)] shrink-0"
                 strokeWidth={1.5}
@@ -412,24 +523,41 @@ export default function CommandPalette({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to section, action, or search all shipped projects..."
-                className="w-full bg-transparent text-[0.95rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+                placeholder="Search projects, stack, or jump..."
+                className="w-full min-w-0 min-h-[44px] sm:min-h-[28px] bg-transparent text-[16px] sm:text-[0.95rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
               />
+              {query && (
+                <motion.button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    inputRef.current?.focus();
+                  }}
+                  whileTap={
+                    reduceMotion ? undefined : { scale: TAP_SCALE.icon }
+                  }
+                  transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+                  aria-label="Clear command search"
+                  className="min-h-[44px] min-w-[44px] sm:min-h-[34px] sm:min-w-[34px] rounded-md text-[var(--ink-muted)] active:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] inline-flex items-center justify-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                >
+                  <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                </motion.button>
+              )}
               <motion.button
                 type="button"
                 onClick={onClose}
                 whileTap={reduceMotion ? undefined : { scale: TAP_SCALE.icon }}
                 transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                 aria-label="Close command palette"
-                className="min-h-[34px] min-w-[34px] px-2 rounded-md btn-optical inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.06em] shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                className="min-h-[44px] min-w-[44px] sm:min-h-[34px] sm:min-w-[34px] px-2 rounded-lg sm:rounded-md btn-optical inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.06em] shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 <span className="hidden sm:inline mr-1">ESC</span>
-                <X className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
+                <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" strokeWidth={1.5} aria-hidden="true" />
               </motion.button>
             </div>
 
             {/* Results List */}
-            <div className="max-h-[64vh] overflow-y-auto overscroll-contain p-2 pb-3">
+            <div className="flex-1 min-h-0 sm:flex-none sm:max-h-[64vh] overflow-y-auto overscroll-contain p-2 pb-3">
               {grouped.length === 0 ? (
                 <div className="px-4 py-10 text-center">
                   <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
@@ -442,7 +570,7 @@ export default function CommandPalette({
                       reduceMotion ? undefined : { scale: TAP_SCALE.default }
                     }
                     transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
-                    className="mt-3 min-h-[38px] px-3.5 py-1.5 rounded-lg btn-optical font-mono text-[11px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                    className="mt-3 min-h-[44px] sm:min-h-[38px] px-4 sm:px-3.5 py-2 sm:py-1.5 rounded-lg btn-optical font-mono text-[11px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
                     Clear Search
                   </motion.button>
@@ -461,17 +589,19 @@ export default function CommandPalette({
                             key={item.id}
                             role="option"
                             aria-selected={isSelected}
-                            onMouseEnter={() => setActiveIndex(flatIdx)}
-                            className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 transition-colors ${
+                            onMouseEnter={() => {
+                              if (canHover) setActiveIndex(flatIdx);
+                            }}
+                            className={`flex items-center justify-between gap-2 rounded-lg px-2 sm:px-2.5 py-0.5 sm:py-1.5 transition-colors ${
                               isSelected
                                 ? "bg-[var(--bg-elevated)] text-[var(--ink-primary)]"
-                                : "text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)]"
+                                : "text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)] active:bg-[var(--bg-elevated)]"
                             }`}
                           >
                             <button
                               type="button"
                               onClick={() => void executeItem(item)}
-                              className="flex items-center gap-3 min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-md"
+                              className="flex items-center gap-3 min-w-0 flex-1 min-h-[44px] py-2 sm:min-h-0 sm:py-0 text-left focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-md"
                             >
                               {item.kind === "project" && item.project ? (
                                 <ProjectLogoBadge
@@ -526,7 +656,7 @@ export default function CommandPalette({
                                   reduceMotion ? { duration: 0 } : SPRING_TACTILE
                                 }
                                 aria-label={`Open live demo for ${item.project.title}`}
-                                className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors duration-micro ease-ui shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] inline-flex items-center justify-center rounded-lg sm:rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors duration-micro ease-ui shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                               >
                                 <ArrowUpRight
                                   className="w-3.5 h-3.5"
@@ -545,8 +675,9 @@ export default function CommandPalette({
             </div>
 
             {/* Footer Hints */}
-            <div className="px-4 py-2.5 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-              <span>↑↓ Navigate · Enter Select · Esc Close</span>
+            <div className="px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:pb-2.5 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)] shrink-0">
+              <span className="sm:hidden">Tap to jump · ↗ opens live app</span>
+              <span className="hidden sm:inline">↑↓ Navigate · Enter Select · Esc Close</span>
               <span className="tabular-nums">{projects.length} Live Systems</span>
             </div>
           </motion.div>

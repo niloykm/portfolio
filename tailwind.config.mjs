@@ -61,6 +61,14 @@ const tailwindConfig = {
         fast: "var(--duration-fast)",
         panel: "var(--duration-panel)",
       },
+      minHeight: {
+        dvh: "100dvh",
+        svh: "100svh",
+      },
+      padding: {
+        "safe-b": "env(safe-area-inset-bottom, 0px)",
+        "safe-t": "env(safe-area-inset-top, 0px)",
+      },
     },
   },
   plugins: [],

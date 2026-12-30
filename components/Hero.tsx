@@ -17,6 +17,7 @@ import {
   PRESS_VARIANTS,
   SPRING_TACTILE,
   STAGGER,
+  useCanHover,
   useReducedMotionSafe,
 } from "@/lib/motion";
 import { useDhakaTime } from "@/lib/useDhakaTime";
@@ -35,6 +36,7 @@ export default function Hero({
 }: HeroProps) {
   const resolvedLiveAppCount = liveAppCount ?? getPublicProjects().length;
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const { scrollTo } = useSmoothScroll();
   const { mounted, timeString } = useDhakaTime();
 
@@ -58,7 +60,7 @@ export default function Hero({
 
       <div
         data-hero-content="true"
-        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-6 md:py-8 lg:py-10 flex flex-col justify-between gap-8 lg:gap-10"
+        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14 py-5 sm:py-7 md:py-8 lg:py-10 flex flex-col justify-between gap-6 sm:gap-8 lg:gap-10"
       >
         {/* Top Telemetry Strip */}
         <motion.div
@@ -69,11 +71,11 @@ export default function Hero({
               ? { duration: 0 }
               : { duration: DURATION.drawer, ease: EASE_OUT }
           }
-          className="border-b border-[var(--border-hairline)] pb-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
+          className="border-b border-[var(--border-hairline)] pb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 font-mono text-[11px] sm:text-[12px] uppercase tracking-[0.06em] sm:tracking-[0.08em] tabular-nums"
         >
-          <div className="inline-flex items-start sm:items-center gap-2.5 min-w-0">
+          <div className="inline-flex items-center gap-2 min-w-0">
             <span
-              className="mt-1 sm:mt-0 inline-block h-2 w-2 rounded-full bg-[var(--status-live)] shrink-0"
+              className="inline-block h-2 w-2 rounded-full bg-[var(--status-live)] shrink-0"
               aria-hidden="true"
             />
             <span className="text-[var(--ink-secondary)] leading-snug">
@@ -93,7 +95,7 @@ export default function Hero({
         </motion.div>
 
         {/* Balanced 12-Col Split Hero (Eliminates Empty Right Void) */}
-        <div className="my-auto grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-10 xl:gap-x-12 items-center">
+        <div className="my-auto grid grid-cols-1 lg:grid-cols-12 gap-y-8 sm:gap-y-10 lg:gap-x-10 xl:gap-x-12 items-center">
           {/* Left 7 Columns: Monumental Display Lockup + Upright Lead + Staggered CTAs */}
           <div className="lg:col-span-7 min-w-0">
             <h1
@@ -126,7 +128,7 @@ export default function Hero({
                       ease: EASE_OUT,
                     }
               }
-              className="mt-5 md:mt-6 font-sans text-[clamp(1rem,1.25vw,1.125rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[58ch] will-change-transform"
+              className="mt-4 sm:mt-5 md:mt-6 font-sans text-[clamp(0.95rem,1.25vw,1.125rem)] leading-[1.6] text-[var(--ink-secondary)] max-w-[58ch] will-change-transform"
             >
               Full-Stack Software Engineer building production SaaS platforms,
               multi-tenant RBAC backends, and sub-1.5s web systems across
@@ -134,7 +136,7 @@ export default function Hero({
             </motion.p>
 
             {/* Staggered B6 Action Bar (45ms cadence) */}
-            <div className="mt-7 md:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="mt-6 sm:mt-7 md:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
               <motion.div
                 initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -155,10 +157,10 @@ export default function Hero({
                   variants={PRESS_VARIANTS}
                   initial="rest"
                   animate="rest"
-                  whileHover={reduceMotion ? undefined : "hover"}
+                  whileHover={canHover && !reduceMotion ? "hover" : undefined}
                   whileTap={reduceMotion ? undefined : "tap"}
                   transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
-                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                  className="w-full sm:w-auto min-h-[44px] px-3 sm:px-5 py-2.5 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                 >
                   <span>Explore Work</span>
                   <motion.span
@@ -193,10 +195,10 @@ export default function Hero({
                   variants={PRESS_VARIANTS}
                   initial="rest"
                   animate="rest"
-                  whileHover={reduceMotion ? undefined : "hover"}
+                  whileHover={canHover && !reduceMotion ? "hover" : undefined}
                   whileTap={reduceMotion ? undefined : "tap"}
                   transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
-                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-lg btn-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                  className="w-full sm:w-auto min-h-[44px] px-3 sm:px-5 py-2.5 rounded-lg btn-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                 >
                   <span>Resume PDF</span>
                   <motion.span
@@ -250,20 +252,20 @@ export default function Hero({
                   ease: EASE_OUT,
                 }
           }
-          className="border-t border-[var(--border-hairline)] pt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums"
+          className="border-t border-[var(--border-hairline)] pt-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-x-6 gap-y-1.5 sm:gap-y-2 font-mono text-[11px] sm:text-[12px] uppercase tracking-[0.07em] sm:tracking-[0.08em] tabular-nums"
         >
-          <p className="text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <p className="text-[var(--ink-secondary)] flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2.5 gap-y-1">
             <span className="text-[var(--ink-primary)] font-medium">
               SCHOLARPASS
             </span>
-            <span aria-hidden="true" className="text-[var(--ink-muted)]">
+            <span aria-hidden="true" className="hidden sm:inline text-[var(--ink-muted)]">
               ·
             </span>
             <span>
               TRIPBOOKING.AI{" "}
               <span className="text-[var(--ink-primary)]">3.2s → 1.5s LCP</span>
             </span>
-            <span aria-hidden="true" className="text-[var(--ink-muted)]">
+            <span aria-hidden="true" className="hidden sm:inline text-[var(--ink-muted)]">
               ·
             </span>
             <span className="text-[var(--ink-primary)]">

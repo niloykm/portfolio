@@ -1,5 +1,6 @@
 let lockCount = 0;
 let savedOverflow = "";
+let savedOverscroll = "";
 
 /**
  * Reference-counted body scroll lock so transitioning directly from one modal
@@ -12,6 +13,10 @@ export function acquireScrollLock(): void {
     const current = document.body.style.overflow;
     savedOverflow = current === "hidden" ? "" : current;
     document.body.style.overflow = "hidden";
+
+    const currentOverscroll = document.documentElement.style.overscrollBehavior;
+    savedOverscroll = currentOverscroll === "none" ? "" : currentOverscroll;
+    document.documentElement.style.overscrollBehavior = "none";
   }
   lockCount += 1;
 }
@@ -26,5 +31,12 @@ export function releaseScrollLock(): void {
       document.body.style.removeProperty("overflow");
     }
     savedOverflow = "";
+
+    if (savedOverscroll) {
+      document.documentElement.style.overscrollBehavior = savedOverscroll;
+    } else {
+      document.documentElement.style.removeProperty("overscroll-behavior");
+    }
+    savedOverscroll = "";
   }
 }

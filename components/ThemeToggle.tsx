@@ -73,7 +73,7 @@ export default function ThemeToggle({
         aria-pressed={mounted ? isDark : false}
         aria-label={label}
         title={label}
-        className={`min-h-[44px] min-w-[44px] inline-flex items-center gap-2.5 px-3.5 py-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] transition-[background-color,color,border-color] duration-micro ease-ui focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${
+        className={`min-h-[44px] min-w-[44px] inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg btn-optical font-mono text-[12px] uppercase tracking-[0.08em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${
           className ?? ""
         }`.trim()}
       >

@@ -7,6 +7,7 @@ import {
   ARROW_NUDGE_X_SM,
   PRESS_VARIANTS,
   SPRING_TACTILE,
+  useCanHover,
   useReducedMotionSafe,
 } from "@/lib/motion";
 
@@ -17,6 +18,7 @@ export interface SectionRailProps {
   meta?: string;
   description?: string;
   footer?: ReactNode;
+  hideMobileFooter?: boolean;
 }
 
 const RAIL_SECTIONS = [
@@ -38,8 +40,10 @@ export default function SectionRail({
   meta,
   description,
   footer,
+  hideMobileFooter = false,
 }: SectionRailProps) {
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const { scrollTo } = useSmoothScroll();
 
   const { scrollYProgress } = useScroll({
@@ -112,7 +116,7 @@ export default function SectionRail({
                     variants={PRESS_VARIANTS}
                     initial="rest"
                     animate="rest"
-                    whileHover={reduceMotion ? undefined : "hover"}
+                    whileHover={canHover && !reduceMotion ? "hover" : undefined}
                     whileTap={reduceMotion ? undefined : "tap"}
                     transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                     onClick={(e) => {
@@ -155,7 +159,9 @@ export default function SectionRail({
       </div>
 
       {/* Mobile optional footer action (e.g., Download CV) */}
-      {footer && <div className="mt-4 lg:hidden">{footer}</div>}
+      {footer && !hideMobileFooter && (
+        <div className="mt-4 lg:hidden">{footer}</div>
+      )}
     </aside>
   );
 }

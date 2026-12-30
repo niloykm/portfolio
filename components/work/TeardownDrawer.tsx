@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ArrowUpRight, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import type { Project } from "@/data/projects";
 import {
@@ -15,6 +15,7 @@ import {
   PRESS_VARIANTS,
   SPRING_TACTILE,
   TAP_SCALE,
+  useCanHover,
   useReducedMotionSafe,
 } from "@/lib/motion";
 import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
@@ -43,6 +44,7 @@ export default function TeardownDrawer({
   returnFocusTo = null,
 }: TeardownDrawerProps) {
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const { stop, start } = useSmoothScroll();
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -56,6 +58,8 @@ export default function TeardownDrawer({
   const stopRef = useRef(stop);
   const startRef = useRef(start);
   const isScrollLockedRef = useRef(false);
+  const dragY = useMotionValue(0);
+  const dragStartRef = useRef<{ y: number; time: number } | null>(null);
 
   const isOpen = Boolean(project);
 
@@ -88,6 +92,49 @@ export default function TeardownDrawer({
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
+
+  // Reset drag offset whenever a new project opens or drawer closes
+  useEffect(() => {
+    dragY.set(0);
+    dragStartRef.current = null;
+  }, [project, dragY]);
+
+  const handleDragStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!isMobile || reduceMotion || e.touches.length !== 1) return;
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    dragStartRef.current = {
+      y: e.touches[0].clientY,
+      time: performance.now(),
+    };
+  };
+
+  const handleDragMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const startState = dragStartRef.current;
+    if (!startState || !isMobile || reduceMotion || e.touches.length !== 1) return;
+    const rawDelta = e.touches[0].clientY - startState.y;
+    if (rawDelta >= 0) {
+      dragY.set(rawDelta);
+    } else {
+      // Gently damp upward over-drag
+      dragY.set(Math.max(-16, rawDelta * 0.15));
+    }
+  };
+
+  const handleDragEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const startState = dragStartRef.current;
+    dragStartRef.current = null;
+    if (!startState || !isMobile || reduceMotion) return;
+    const endY = e.changedTouches[0]?.clientY ?? startState.y;
+    const delta = endY - startState.y;
+    const elapsedSec = Math.max(0.016, (performance.now() - startState.time) / 1000);
+    const velocity = delta / elapsedSec;
+
+    if (delta > 90 || (delta > 30 && velocity > 450)) {
+      onCloseRef.current();
+    } else {
+      animate(dragY, 0, SPRING_TACTILE);
+    }
+  };
 
   // Lock body scroll independently of project switches; always restore on close or unmount.
   useEffect(() => {
@@ -222,6 +269,7 @@ export default function TeardownDrawer({
             aria-modal="true"
             aria-labelledby="teardown-drawer-title"
             data-drawer-mode={isMobile ? "bottom-sheet" : "side-sheet"}
+            style={isMobile && !reduceMotion ? { y: dragY } : undefined}
             initial={
               reduceMotion
                 ? { opacity: 0 }
@@ -244,8 +292,14 @@ export default function TeardownDrawer({
             }
             className="relative z-10 w-full sm:max-w-[580px] h-[92dvh] max-h-[92dvh] sm:h-[100dvh] sm:max-h-none bg-[var(--bg-raised)] text-[var(--ink-primary)] border-t sm:border-t-0 sm:border-l border-[var(--border-hairline)] shadow-[inset_0_1px_0_var(--specular-top)] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-none will-change-transform"
           >
-            {/* Top Sticky Header Bar */}
-            <div className="border-b border-[var(--border-hairline)] shrink-0 bg-[var(--bg-raised)]">
+            {/* Top Sticky Header Bar (Drag-to-dismiss handle on mobile) */}
+            <div
+              onTouchStart={handleDragStart}
+              onTouchMove={handleDragMove}
+              onTouchEnd={handleDragEnd}
+              onTouchCancel={handleDragEnd}
+              className="border-b border-[var(--border-hairline)] shrink-0 bg-[var(--bg-raised)] touch-none sm:touch-auto select-none sm:select-auto"
+            >
               <div
                 aria-hidden="true"
                 className="sm:hidden mx-auto mt-2.5 mb-0.5 h-1 w-10 rounded-full bg-[var(--border-input)]"
@@ -286,7 +340,7 @@ export default function TeardownDrawer({
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto overscroll-contain">
               {/* Title & Summary */}
-              <div className="px-6 pt-6 pb-5 border-b border-[var(--border-hairline)]">
+              <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-5 border-b border-[var(--border-hairline)]">
                 <div className="flex items-center gap-3">
                   <ProjectLogoBadge projectId={project.id} size="lg" active />
                   <div className="min-w-0">
@@ -307,7 +361,7 @@ export default function TeardownDrawer({
               </div>
 
               {/* 16:10 Live Screenshot Frame */}
-              <div className="px-6 py-5 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+              <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
                 <div className="relative w-full aspect-[16/10] overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
                   <Image
                     src={project.image}
@@ -340,7 +394,7 @@ export default function TeardownDrawer({
                           ease: EASE_OUT,
                         }
                   }
-                  className="px-6 py-6 will-change-transform"
+                  className="px-4 sm:px-6 py-5 sm:py-6 will-change-transform"
                 >
                   <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums mb-3">
                     01 / Architecture
@@ -370,7 +424,7 @@ export default function TeardownDrawer({
                           ease: EASE_OUT,
                         }
                   }
-                  className="px-6 py-6 will-change-transform"
+                  className="px-4 sm:px-6 py-5 sm:py-6 will-change-transform"
                 >
                   <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums mb-3">
                     02 / Key Engineering Decisions
@@ -406,7 +460,7 @@ export default function TeardownDrawer({
                           ease: EASE_OUT,
                         }
                   }
-                  className="px-6 py-6 will-change-transform"
+                  className="px-4 sm:px-6 py-5 sm:py-6 will-change-transform"
                 >
                   <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums mb-3">
                     03 / Measurable Outcome
@@ -431,7 +485,7 @@ export default function TeardownDrawer({
                           ease: EASE_OUT,
                         }
                   }
-                  className="px-6 py-6 will-change-transform"
+                  className="px-4 sm:px-6 py-5 sm:py-6 will-change-transform"
                 >
                   <h3 className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)] tabular-nums mb-3">
                     04 / Stack Specification
@@ -451,7 +505,7 @@ export default function TeardownDrawer({
             </div>
 
             {/* Bottom CTA Bar (Live Deployment only — zero GitHub source links) */}
-            <div className="px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] shrink-0">
+            <div className="px-4 sm:px-6 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] shrink-0">
               <motion.a
                 href={project.liveUrl}
                 target="_blank"
@@ -459,7 +513,7 @@ export default function TeardownDrawer({
                 variants={PRESS_VARIANTS}
                 initial="rest"
                 animate="rest"
-                whileHover={reduceMotion ? undefined : "hover"}
+                whileHover={canHover && !reduceMotion ? "hover" : undefined}
                 whileTap={reduceMotion ? undefined : "tap"}
                 transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                 className="w-full min-h-[48px] px-5 py-3 rounded-lg btn-primary-optical inline-flex items-center justify-between font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"

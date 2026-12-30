@@ -22,6 +22,7 @@ import {
   PRESS_VARIANTS,
   SPRING_TACTILE,
   TAP_SCALE,
+  useCanHover,
   useReducedMotionSafe,
 } from "@/lib/motion";
 
@@ -86,6 +87,7 @@ function validateContactForm(values: FormValues): {
 
 export default function DirectContact() {
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const [values, setValues] = useState<FormValues>({
     name: "",
     email: "",
@@ -198,7 +200,7 @@ export default function DirectContact() {
   };
 
   const inputBaseClass =
-    "input-field w-full min-h-[46px] px-4 py-3 rounded-lg bg-[var(--bg-raised)] border text-[0.95rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color,box-shadow,background-color] duration-micro ease-ui";
+    "input-field w-full min-h-[46px] px-4 py-3 rounded-lg bg-[var(--bg-raised)] border text-[16px] lg:text-[0.95rem] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color,box-shadow,background-color] duration-micro ease-ui";
 
   return (
     <section
@@ -206,11 +208,11 @@ export default function DirectContact() {
       aria-labelledby="contact-heading"
       className="bg-[var(--bg-canvas)] text-[var(--ink-primary)] scroll-mt-14"
     >
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14">
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14 py-12 sm:py-16 md:py-24">
         {/* Clean Non-Overlapping Display Finale Header */}
         <div data-contact-finale="true">
           <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-secondary)] tabular-nums">
@@ -224,38 +226,38 @@ export default function DirectContact() {
           <MaskedText
             as="h2"
             id="contact-heading"
-            className="mt-4 font-display font-bold uppercase text-[clamp(2rem,5.2vw,4.5rem)] leading-[1.04] md:leading-[0.98] tracking-[-0.035em] text-[var(--ink-primary)] [text-wrap:balance] max-w-[18ch]"
+            className="mt-4 font-display font-bold uppercase text-[clamp(1.85rem,1.1rem+3.8vw,3.25rem)] lg:text-[clamp(2rem,5.2vw,4.5rem)] leading-[1.04] md:leading-[0.98] tracking-[-0.035em] text-[var(--ink-primary)] [text-wrap:balance] max-w-[18ch]"
             lines={["LET'S BUILD", "SOMETHING REAL"]}
           />
         </div>
 
         {/* 5/7 Split Below Headline */}
-        <div className="mt-10 md:mt-14 pt-10 md:pt-12 border-t border-[var(--border-hairline)] grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-12 xl:gap-x-16 items-start">
+        <div className="mt-8 sm:mt-10 md:mt-14 pt-8 sm:pt-10 md:pt-12 border-t border-[var(--border-hairline)] grid grid-cols-1 lg:grid-cols-12 gap-y-8 sm:gap-y-10 lg:gap-x-12 xl:gap-x-16 items-start">
           {/* Left 5 Cols: Availability, Copy Email & External Profile Links */}
           <div className="lg:col-span-5 min-w-0">
-            <p className="font-sans text-[1rem] md:text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[46ch]">
+            <p className="font-sans text-[0.95rem] sm:text-[1rem] md:text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[46ch]">
               Open to full-stack engineering roles, product builds, and remote
               technical partnerships.
             </p>
 
-            <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
+            <p className="mt-3 font-mono text-[11px] sm:text-[12px] uppercase tracking-[0.07em] sm:tracking-[0.08em] text-[var(--ink-muted)] tabular-nums">
               Dhaka, Bangladesh · GMT+6 · Replies within 24h
             </p>
 
             {/* 1-Click Copy Email Plate */}
-            <div className="mt-7 p-2.5 pl-4 rounded-xl bg-[var(--bg-raised)] optical-frame flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="mt-6 sm:mt-7 p-3 sm:p-2.5 sm:pl-4 rounded-xl bg-[var(--bg-raised)] optical-frame flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <motion.a
                 href={`mailto:${CONTACT_EMAIL}`}
                 whileTap={
                   reduceMotion ? undefined : { scale: TAP_SCALE.default }
                 }
                 transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
-                className="min-h-[44px] flex items-center rounded-sm font-mono text-[12px] sm:text-[13px] text-[var(--ink-primary)] hover:text-[var(--accent-hover)] transition-colors duration-micro ease-ui truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                className="min-h-[44px] px-1 sm:px-0 flex items-center rounded-sm font-mono text-[12px] sm:text-[13px] text-[var(--ink-primary)] hover:text-[var(--accent-hover)] transition-colors duration-micro ease-ui truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
               >
                 {CONTACT_EMAIL}
               </motion.a>
 
-              <CopyEmailButton className="shrink-0" />
+              <CopyEmailButton className="w-full sm:w-auto shrink-0" />
             </div>
 
             {/* External Profile & Resume Links */}
@@ -269,12 +271,16 @@ export default function DirectContact() {
                     variants={PRESS_VARIANTS}
                     initial="rest"
                     animate="rest"
-                    whileHover={reduceMotion ? undefined : "hover"}
+                    whileHover={canHover && !reduceMotion ? "hover" : undefined}
                     whileTap={reduceMotion ? undefined : "tap"}
                     transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
-                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-3 sm:gap-4 font-mono text-[12px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
-                    <span className="truncate">GitHub · github.com/niloykm</span>
+                    <span className="min-w-0 flex items-center gap-2 truncate">
+                      <span className="shrink-0">GitHub</span>
+                      <span aria-hidden="true" className="text-[var(--ink-muted)]">·</span>
+                      <span className="text-[var(--ink-muted)] truncate">github.com/niloykm</span>
+                    </span>
                     <motion.span
                       variants={ARROW_NUDGE_X}
                       className="inline-flex shrink-0 will-change-transform"
@@ -295,13 +301,17 @@ export default function DirectContact() {
                     variants={PRESS_VARIANTS}
                     initial="rest"
                     animate="rest"
-                    whileHover={reduceMotion ? undefined : "hover"}
+                    whileHover={canHover && !reduceMotion ? "hover" : undefined}
                     whileTap={reduceMotion ? undefined : "tap"}
                     transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
-                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+                    className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-3 sm:gap-4 font-mono text-[12px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
                   >
-                    <span className="truncate">
-                      LinkedIn · /in/niloykumarmohonta000
+                    <span className="min-w-0 flex items-center gap-2 truncate">
+                      <span className="shrink-0">LinkedIn</span>
+                      <span aria-hidden="true" className="text-[var(--ink-muted)]">·</span>
+                      <span className="text-[var(--ink-muted)] truncate">
+                        /in/niloykumarmohonta000
+                      </span>
                     </span>
                     <motion.span
                       variants={ARROW_NUDGE_X}
@@ -324,7 +334,7 @@ export default function DirectContact() {
                     variants={PRESS_VARIANTS}
                     initial="rest"
                     animate="rest"
-                    whileHover={reduceMotion ? undefined : "hover"}
+                    whileHover={canHover && !reduceMotion ? "hover" : undefined}
                     whileTap={reduceMotion ? undefined : "tap"}
                     transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
                     className="group min-h-[48px] px-4 py-3 rounded-xl btn-optical flex items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.07em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
@@ -347,7 +357,7 @@ export default function DirectContact() {
           </div>
 
           {/* Right 7 Cols: Filled Raised-Surface Contact Form */}
-          <div className="lg:col-span-7 min-w-0 rounded-xl panel-muted-surface optical-frame p-5 sm:p-7">
+          <div className="lg:col-span-7 min-w-0 rounded-xl panel-muted-surface optical-frame p-4 sm:p-7">
             <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)]">
               PROJECT OR ROLE INQUIRY
             </p>
@@ -356,7 +366,7 @@ export default function DirectContact() {
               dispatch to inbox.
             </p>
 
-            <form onSubmit={onSubmit} noValidate className="mt-7 space-y-5">
+            <form onSubmit={onSubmit} noValidate className="mt-6 sm:mt-7 space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
@@ -407,6 +417,10 @@ export default function DirectContact() {
                     id="contact-email"
                     name="email"
                     type="email"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     autoComplete="email"
                     value={values.email}
                     onChange={handleChange}
@@ -485,11 +499,13 @@ export default function DirectContact() {
                   initial="rest"
                   animate="rest"
                   whileHover={
-                    reduceMotion || isSubmitting ? undefined : "hover"
+                    canHover && !reduceMotion && !isSubmitting
+                      ? "hover"
+                      : undefined
                   }
                   whileTap={reduceMotion || isSubmitting ? undefined : "tap"}
                   transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
-                  className="min-h-[48px] px-7 py-3 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap will-change-transform"
+                  className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-lg btn-primary-optical inline-flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] whitespace-nowrap will-change-transform"
                 >
                   {isSubmitting ? (
                     <>
@@ -564,6 +580,7 @@ export default function DirectContact() {
 
 export function ColophonFooter() {
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const { scrollTo } = useSmoothScroll();
 
   return (
@@ -571,7 +588,7 @@ export function ColophonFooter() {
       aria-label="Colophon"
       className="bg-[var(--bg-canvas)] text-[var(--ink-primary)] border-t border-[var(--border-hairline)]"
     >
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] md:py-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <PortfolioLogo
             size={20}
@@ -598,11 +615,11 @@ export function ColophonFooter() {
           variants={PRESS_VARIANTS}
           initial="rest"
           animate="rest"
-          whileHover={reduceMotion ? undefined : "hover"}
+          whileHover={canHover && !reduceMotion ? "hover" : undefined}
           whileTap={reduceMotion ? undefined : "tap"}
           transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
           onClick={() => scrollTo(0, { immediate: reduceMotion })}
-          className="self-start md:self-auto min-h-[44px] px-4 py-2 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
+          className="w-full sm:w-auto sm:self-start md:self-auto min-h-[44px] px-4 py-2 rounded-lg btn-optical inline-flex items-center justify-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
         >
           <span>Back to Top</span>
           <motion.span

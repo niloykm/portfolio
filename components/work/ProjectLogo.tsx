@@ -5,6 +5,7 @@ import {
   SPRING_LOGO,
   SPRING_TACTILE,
   TAP_SCALE,
+  useCanHover,
   useReducedMotionSafe,
 } from "@/lib/motion";
 
@@ -456,6 +457,7 @@ export default function ProjectLogoBadge({
   className = "",
 }: ProjectLogoBadgeProps) {
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const dims = SIZE_CLASSES[size];
 
   return (
@@ -469,7 +471,9 @@ export default function ProjectLogoBadge({
           ? { y: -1.5, scale: 1.04 }
           : { y: 0, scale: 1 }
       }
-      whileHover={reduceMotion ? undefined : { y: -1.5, scale: 1.04 }}
+      whileHover={
+        canHover && !reduceMotion ? { y: -1.5, scale: 1.04 } : undefined
+      }
       whileTap={
         reduceMotion
           ? undefined

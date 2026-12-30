@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { HairlineRule, MaskedText } from "@/components/motion";
 import SectionRail from "@/components/SectionRail";
 import {
@@ -79,12 +79,12 @@ export default function CapabilitiesMatrix() {
       aria-labelledby="services-heading"
       className="bg-[var(--bg-canvas)] text-[var(--ink-primary)] scroll-mt-14"
     >
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14">
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14 py-12 sm:py-16 md:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 sm:gap-y-8 lg:gap-x-10">
           {/* Sticky Left Architectural Rail */}
           <SectionRail
             index="03"
@@ -102,29 +102,23 @@ export default function CapabilitiesMatrix() {
               className="editorial-h2 font-display font-bold text-[var(--ink-primary)]"
               lines={["Technical Capabilities & Architecture"]}
             />
-            <p className="mt-3 font-sans text-[1rem] md:text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
+            <p className="mt-3 font-sans text-[0.95rem] sm:text-[1rem] md:text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
               Full-stack architecture, security boundaries, query tuning, and
               browser-verified delivery.
             </p>
 
-            <div className="mt-9 md:mt-11 space-y-3">
+            <div className="mt-8 sm:mt-9 md:mt-11 space-y-3">
               {CAPABILITY_ITEMS.map((item) => {
                 const isOpen = openIndex === item.index;
                 const triggerId = `capability-trigger-${item.index}`;
                 const panelId = `capability-panel-${item.index}`;
 
                 return (
-                  <motion.div
+                  <div
                     key={item.index}
-                    layout={reduceMotion ? false : "position"}
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : { duration: DURATION.panel, ease: EASE_OUT }
-                    }
                     data-capability-row={item.index}
                     data-expanded={isOpen ? "true" : "false"}
-                    className={`group rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-fast ease-ui will-change-transform ${
+                    className={`group rounded-xl optical-frame overflow-hidden transition-[background-color,border-color] duration-fast ease-ui ${
                       isOpen
                         ? "bg-[var(--bg-raised)] border-[var(--accent-border)]"
                         : "bg-[var(--bg-raised)] hover:border-[var(--accent-border)]"
@@ -143,9 +137,9 @@ export default function CapabilitiesMatrix() {
                           reduceMotion ? { duration: 0 } : SPRING_TACTILE
                         }
                         onClick={() => handleToggle(item.index)}
-                        className="w-full min-h-[72px] px-5 md:px-6 py-4 md:py-5 text-left flex items-center justify-between gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] will-change-transform"
+                        className="w-full min-h-[64px] sm:min-h-[72px] px-4 sm:px-5 md:px-6 py-3.5 sm:py-4 md:py-5 text-left flex items-center justify-between gap-3 sm:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] will-change-transform"
                       >
-                        <span className="flex items-baseline gap-3.5 md:gap-5 min-w-0">
+                        <span className="flex items-baseline gap-3 sm:gap-3.5 md:gap-5 min-w-0">
                           <span
                             className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 transition-colors duration-fast ease-ui ${
                               isOpen
@@ -156,7 +150,7 @@ export default function CapabilitiesMatrix() {
                             {item.index}
                           </span>
 
-                          <span className="font-display font-semibold text-[clamp(1.125rem,2vw,1.625rem)] leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent-hover)] transition-colors duration-fast ease-ui">
+                          <span className="font-display font-semibold text-[clamp(1.0625rem,2vw,1.625rem)] leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] group-hover:text-[var(--accent-hover)] transition-colors duration-fast ease-ui">
                             {item.title}
                           </span>
                         </span>
@@ -184,74 +178,45 @@ export default function CapabilitiesMatrix() {
                       </motion.button>
                     </h3>
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          id={panelId}
-                          role="region"
-                          aria-labelledby={triggerId}
-                          key={`panel-${item.index}`}
-                          initial={
-                            reduceMotion
-                              ? { opacity: 1 }
-                              : {
-                                  opacity: 0,
-                                  y: -6,
-                                  clipPath: "inset(0% 0% 100% 0%)",
-                                }
-                          }
-                          animate={{
-                            opacity: 1,
-                            y: 0,
-                            clipPath: "inset(0% 0% 0% 0%)",
-                          }}
-                          exit={
-                            reduceMotion
-                              ? { opacity: 0 }
-                              : {
-                                  opacity: 0,
-                                  y: -4,
-                                  clipPath: "inset(0% 0% 100% 0%)",
-                                }
-                          }
-                          transition={
-                            reduceMotion
-                              ? { duration: 0 }
-                              : { duration: DURATION.panel, ease: EASE_OUT }
-                          }
-                          className="overflow-hidden will-change-transform"
-                        >
-                          <div className="px-5 md:px-6 pb-6 pt-1 border-t border-[var(--border-hairline)]">
-                            <ul className="mt-4 space-y-3 max-w-[62ch]">
-                              {item.bullets.map((bullet, idx) => (
-                                <li
-                                  key={idx}
-                                  className="flex items-start gap-3 text-[0.95rem] leading-[1.6] text-[var(--ink-secondary)]"
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className="mt-[0.68em] h-px w-3 bg-[var(--accent)] shrink-0"
-                                  />
-                                  <span>{bullet}</span>
-                                </li>
-                              ))}
-                            </ul>
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={triggerId}
+                      aria-hidden={!isOpen}
+                      data-open={isOpen ? "true" : "false"}
+                      className="disclosure-grid"
+                    >
+                      <div className="disclosure-grid-inner">
+                        <div className="disclosure-grid-content px-4 sm:px-5 md:px-6 pb-5 sm:pb-6 pt-1 border-t border-[var(--border-hairline)]">
+                          <ul className="mt-4 space-y-3 max-w-[62ch]">
+                            {item.bullets.map((bullet, idx) => (
+                              <li
+                                key={idx}
+                                className="flex items-start gap-3 text-[0.9375rem] sm:text-[0.95rem] leading-[1.6] text-[var(--ink-secondary)]"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-[0.68em] h-px w-3 bg-[var(--accent)] shrink-0"
+                                />
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
 
-                            <ul className="mt-5 flex flex-wrap gap-1.5">
-                              {item.stack.map((tech) => (
-                                <li
-                                  key={tech}
-                                  className="px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-hairline)] font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-primary)]"
-                                >
-                                  {tech}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
+                          <ul className="mt-5 flex flex-wrap gap-1.5">
+                            {item.stack.map((tech) => (
+                              <li
+                                key={tech}
+                                className="px-2.5 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-hairline)] font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-primary)]"
+                              >
+                                {tech}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 );
               })}
             </div>

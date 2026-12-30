@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { DURATION, EASE_EDITORIAL } from "@/lib/motion";
+import { motion } from "motion/react";
+import { DURATION, EASE_EDITORIAL, useReducedMotionSafe } from "@/lib/motion";
 
 export default function NotFound() {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotionSafe();
 
   return (
-    <div className="min-h-screen bg-[var(--bg-paper)] text-[var(--ink-primary)] flex items-center justify-center px-5 py-12 font-sans">
+    <div className="min-h-[100dvh] bg-[var(--bg-paper)] text-[var(--ink-primary)] flex items-center justify-center px-4 sm:px-5 py-12 font-sans">
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -18,7 +18,7 @@ export default function NotFound() {
             ? { duration: 0 }
             : { duration: DURATION.fast, ease: EASE_EDITORIAL }
         }
-        className="max-w-lg w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 md:p-10"
+        className="max-w-lg w-full rounded-xl optical-frame bg-[var(--bg-surface)] p-6 sm:p-8 md:p-10"
       >
         <div className="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)] font-mono text-[12px] uppercase tracking-[0.08em]">
           <span className="text-[var(--ink-muted)]">STATUS / 404</span>
@@ -37,7 +37,7 @@ export default function NotFound() {
         <div className="mt-8 pt-6 border-t border-[var(--border-hairline)]">
           <Link
             href="/"
-            className="min-h-[44px] px-5 py-2.5 inline-flex items-center gap-2.5 bg-[var(--ink-primary)] text-[var(--bg-paper)] hover:bg-[var(--accent)] active:scale-[0.98] transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            className="min-h-[44px] px-5 py-2.5 rounded-lg btn-primary-optical inline-flex items-center gap-2.5 active:scale-[0.98] transition-[background-color,transform] duration-200 font-mono text-[12px] font-medium uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
             <ArrowLeft
               className="w-3.5 h-3.5 shrink-0"

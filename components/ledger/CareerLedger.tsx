@@ -16,6 +16,7 @@ import {
   EASE_OUT,
   PRESS_VARIANTS,
   SPRING_TACTILE,
+  useCanHover,
   useIsMobileViewport,
   useReducedMotionSafe,
 } from "@/lib/motion";
@@ -162,13 +163,13 @@ function LedgerMilestoneItem({
 
   const shouldReveal = revealed || reduceMotion || isInView;
   const shouldIgnite = ignited || reduceMotion || isNodeInView;
-  const offsetX = isMobile ? 10 : 18;
+  const hiddenState = isMobile ? { opacity: 0, y: 10, x: 0 } : { opacity: 0, x: 18, y: 0 };
 
   return (
     <li
       ref={itemRef}
       data-milestone={entry.index}
-      className="group relative pl-7 md:pl-10 pb-5 last:pb-0"
+      className="group relative pl-5 sm:pl-7 md:pl-10 pb-4 sm:pb-5 last:pb-0"
     >
       {/* Milestone dot anchored on scroll-drawn spine */}
       <motion.span
@@ -200,18 +201,56 @@ function LedgerMilestoneItem({
 
       <motion.div
         data-milestone-content={entry.index}
-        initial={reduceMotion ? false : { opacity: 0, x: offsetX }}
-        animate={
-          shouldReveal ? { opacity: 1, x: 0 } : { opacity: 0, x: offsetX }
-        }
+        initial={reduceMotion ? false : hiddenState}
+        animate={shouldReveal ? { opacity: 1, x: 0, y: 0 } : hiddenState}
         transition={
           reduceMotion
             ? { duration: 0 }
             : { duration: DURATION.drawer, ease: EASE_OUT }
         }
-        className="rounded-xl bg-[var(--bg-raised)] optical-frame p-5 md:p-6 transition-colors duration-fast ease-ui hover:border-[var(--accent-border)] will-change-transform"
+        className="rounded-xl bg-[var(--bg-raised)] optical-frame p-4 sm:p-5 md:p-6 transition-colors duration-fast ease-ui hover:border-[var(--accent-border)] will-change-transform"
       >
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4">
+        {/* Mobile stacked eyebrow (full-width h3 below) */}
+        <div className="sm:hidden">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span
+              className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 ${
+                entry.isCurrent
+                  ? "text-[var(--accent)] font-medium"
+                  : "text-[var(--ink-muted)]"
+              }`}
+            >
+              {entry.index}
+            </span>
+            <div className="inline-flex items-center gap-1.5 shrink-0">
+              {entry.isCurrent && (
+                <span
+                  className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--status-live)] shrink-0"
+                  aria-hidden="true"
+                />
+              )}
+              <span
+                className={`font-mono text-[11px] uppercase tracking-[0.07em] tabular-nums whitespace-nowrap ${
+                  entry.isCurrent
+                    ? "text-[var(--accent)] font-medium"
+                    : "text-[var(--ink-muted)]"
+                }`}
+              >
+                {entry.period}
+              </span>
+            </div>
+          </div>
+
+          <h3 className="editorial-h3 font-display font-semibold text-[var(--ink-primary)]">
+            {entry.role}{" "}
+            <span className="text-[var(--ink-secondary)] font-medium">
+              @ {entry.organization}
+            </span>
+          </h3>
+        </div>
+
+        {/* Tablet & Desktop side-by-side header (unchanged) */}
+        <div className="hidden sm:flex sm:items-baseline justify-between gap-4">
           <div className="flex items-baseline gap-3 min-w-0">
             <span
               className={`font-mono text-[12px] uppercase tracking-[0.08em] tabular-nums shrink-0 ${
@@ -230,7 +269,7 @@ function LedgerMilestoneItem({
             </h3>
           </div>
 
-          <div className="inline-flex items-center gap-2 shrink-0 pl-7 sm:pl-0">
+          <div className="inline-flex items-center gap-2 shrink-0">
             {entry.isCurrent && (
               <span
                 className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--status-live)] shrink-0"
@@ -253,7 +292,7 @@ function LedgerMilestoneItem({
           {entry.meta}
         </p>
 
-        <p className="mt-3 text-[0.95rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[64ch]">
+        <p className="mt-3 text-[0.9375rem] sm:text-[0.95rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[64ch]">
           {entry.summary}
         </p>
 
@@ -276,6 +315,7 @@ export default function CareerLedger() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const reduceMotion = useReducedMotionSafe();
+  const canHover = useCanHover();
   const isMobile = useIsMobileViewport();
 
   const { scrollYProgress } = useScroll({
@@ -289,6 +329,29 @@ export default function CareerLedger() {
     restDelta: 0.001,
   });
 
+  const downloadCvLink = (className = "") => (
+    <motion.a
+      href="/niloy.pdf"
+      download="Niloy_Kumar_Mohonta_Resume.pdf"
+      variants={PRESS_VARIANTS}
+      initial="rest"
+      animate="rest"
+      whileHover={canHover && !reduceMotion ? "hover" : undefined}
+      whileTap={reduceMotion ? undefined : "tap"}
+      transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
+      className={`min-h-[44px] px-4 py-2.5 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform ${className}`.trim()}
+    >
+      <span>Download CV</span>
+      <motion.span
+        variants={ARROW_NUDGE_Y_DOWN}
+        className="inline-flex shrink-0 will-change-transform"
+        aria-hidden="true"
+      >
+        <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
+      </motion.span>
+    </motion.a>
+  );
+
   return (
     <section
       id="about"
@@ -296,12 +359,12 @@ export default function CareerLedger() {
       aria-labelledby="about-heading"
       className="bg-[var(--bg-canvas)] text-[var(--ink-primary)] scroll-mt-14"
     >
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14">
         <HairlineRule />
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-14 py-16 md:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-5 md:px-10 lg:px-14 py-12 sm:py-16 md:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 sm:gap-y-8 lg:gap-x-10">
           {/* Sticky Left Architectural Rail */}
           <SectionRail
             index="02"
@@ -309,28 +372,8 @@ export default function CareerLedger() {
             sectionRef={sectionRef}
             meta={LEDGER_META}
             description="Verified production timelines and computer science foundations without inflated titles."
-            footer={
-              <motion.a
-                href="/niloy.pdf"
-                download="Niloy_Kumar_Mohonta_Resume.pdf"
-                variants={PRESS_VARIANTS}
-                initial="rest"
-                animate="rest"
-                whileHover={reduceMotion ? undefined : "hover"}
-                whileTap={reduceMotion ? undefined : "tap"}
-                transition={reduceMotion ? { duration: 0 } : SPRING_TACTILE}
-                className="min-h-[44px] px-4 py-2.5 rounded-lg btn-optical inline-flex items-center gap-2 font-mono text-[12px] font-medium uppercase tracking-[0.07em] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] will-change-transform"
-              >
-                <span>Download CV</span>
-                <motion.span
-                  variants={ARROW_NUDGE_Y_DOWN}
-                  className="inline-flex shrink-0 will-change-transform"
-                  aria-hidden="true"
-                >
-                  <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
-                </motion.span>
-              </motion.a>
-            }
+            hideMobileFooter
+            footer={downloadCvLink()}
           />
 
           {/* Main 9-Column Timeline */}
@@ -342,15 +385,18 @@ export default function CareerLedger() {
               lines={["Engineering Career Ledger"]}
             />
 
-            <p className="mt-3 font-sans text-[1rem] md:text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
+            <p className="mt-3 font-sans text-[0.95rem] sm:text-[1rem] md:text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)] max-w-[60ch]">
               Production roles and computer science foundations — verified
               timelines and measurable architectural impact.
             </p>
 
+            {/* Mobile Download CV in natural reading order below intro */}
+            <div className="mt-5 lg:hidden">{downloadCvLink()}</div>
+
             <div
               ref={timelineRef}
               data-career-timeline="true"
-              className="relative mt-9 md:mt-11"
+              className="relative mt-8 sm:mt-9 md:mt-11"
             >
               {/* Full-height hairline track */}
               <div

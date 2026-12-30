@@ -134,6 +134,41 @@ export function useReducedMotionSafe(): boolean {
   );
 }
 
+const CAN_HOVER_QUERY = "(hover: hover) and (pointer: fine)";
+
+function subscribeCanHover(callback: () => void): () => void {
+  if (typeof window === "undefined" || !window.matchMedia) {
+    return () => {};
+  }
+  const mq = window.matchMedia(CAN_HOVER_QUERY);
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getCanHoverSnapshot(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) {
+    return false;
+  }
+  return window.matchMedia(CAN_HOVER_QUERY).matches;
+}
+
+function getCanHoverServerSnapshot(): boolean {
+  return false;
+}
+
+/**
+ * Hydration-safe hover-capability hook backed by useSyncExternalStore.
+ * Prevents sticky hover states on touch devices by returning true only when
+ * the primary input supports true hover with a fine pointer.
+ */
+export function useCanHover(): boolean {
+  return useSyncExternalStore(
+    subscribeCanHover,
+    getCanHoverSnapshot,
+    getCanHoverServerSnapshot
+  );
+}
+
 /**
  * Returns true on mobile viewports (<768px) after hydration so motion
  * primitives can reduce translate distances by ~40% on small screens.
